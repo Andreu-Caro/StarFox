@@ -7,8 +7,8 @@ public class MoveShip : MonoBehaviour
     public float forwardSpeed, horizontalSpeed, verticalSpeed;
     public InputAction moveAction;
 
-    public float maxTiltAngle = 35f; // Angle màxim d'inclinació
-    public float tiltSpeed = 12f;    // Velocitat a la qual s'inclina
+    public float maxTiltAngle; // Angle màxim d'inclinació
+    public float tiltSpeed;    // Velocitat a la qual s'inclina
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -19,7 +19,7 @@ public class MoveShip : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        Vector3 velocity = transform.forward * forwardSpeed;
+        Vector3 velocity = Vector3.forward * forwardSpeed;
 
         Vector2 input = moveAction.ReadValue<Vector2>();
 
