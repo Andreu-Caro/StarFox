@@ -3,86 +3,42 @@ using UnityEngine.InputSystem;
 
 public class CrosshairFollow : MonoBehaviour
 {
-    public GameObject crosshairOuter;
-    public GameObject crosshairInner;
+    public RectTransform crosshairOuter;
+    public RectTransform crosshairInner;
 
-    public float lockOnRadius;
-    public string enemyTag;
+    public float aimSpeed;
+    public float targetDistance;
 
     private Camera mainCamera;
-    private Transform lockedEnemy;
+    private Vector3 currentVelocity;
 
     void Start()
     {
         mainCamera = Camera.main;
 
-        if (crosshairInner != null)
-        {
-            crosshairInner.SetActive(false);
-        }
+        if (crosshairOuter != null) crosshairOuter.gameObject.SetActive(true);
+        if (crosshairInner != null) crosshairInner.gameObject.SetActive(true);
     }
 
     void LateUpdate()
     {
+        if (mainCamera == null || Mouse.current == null) return;
 
-        bool isCharging = Mouse.current != null && Mouse.current.leftButton.isPressed;
+        Vector2 mousePos = Mouse.current.position.ReadValue();
 
-        if (isCharging)
+        Vector3 mouseRayPoint = mainCamera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, targetDistance));
+
+        transform.position = Vector3.Lerp(transform.position, mouseRayPoint, Time.deltaTime * aimSpeed);
+
+        if (crosshairOuter != null)
         {
-            if (lockedEnemy == null)
-            {
-                lockedEnemy = FindNearestEnemyToScreenPoint();
-            }
+            Vector3 screenPoint = mainCamera.WorldToScreenPoint(transform.position);
 
-            if (lockedEnemy != null)
+            if (screenPoint.z > 0f)
             {
-                if (crosshairInner != null)
-                {
-                    crosshairInner.SetActive(true);
-
-                    crosshairInner.transform.position = Vector3.Lerp(
-                        crosshairInner.transform.position,
-                        lockedEnemy.position,
-                        Time.deltaTime * 15f
-                    );
-                }
-            }
-            else
-            {
-                if (crosshairInner != null) crosshairInner.SetActive(false);
+                if (crosshairOuter != null) crosshairOuter.position = screenPoint;
+                if (crosshairInner != null) crosshairInner.position = screenPoint;
             }
         }
-        else
-        {
-            lockedEnemy = null;
-            if (crosshairInner != null)
-            {
-                crosshairInner.SetActive(false);
-            }
-        }
-    }
-
-    Transform FindNearestEnemyToScreenPoint()
-    {
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag(enemyTag);
-        Transform nearest = null;
-        float minDistance = lockOnRadius;
-        Vector3 screenCenter = mainCamera.WorldToScreenPoint(transform.position);
-
-        foreach (GameObject enemy in enemies)
-        {
-            Vector3 enemyScreenPoint = mainCamera.WorldToScreenPoint(enemy.transform.position);
-
-            if (enemyScreenPoint.z > 0f)
-            {
-                float dist = Vector2.Distance(screenCenter, enemyScreenPoint);
-                if (dist < minDistance)
-                {
-                    minDistance = dist;
-                    nearest = enemy.transform;
-                }
-            }
-        }
-        return nearest;
     }
 }
