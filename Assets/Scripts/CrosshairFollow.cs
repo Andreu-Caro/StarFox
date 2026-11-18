@@ -1,31 +1,44 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CrosshairFollow : MonoBehaviour
 {
-    public Transform aimPoint3D;
-    private RectTransform rectTransform;
+    public RectTransform crosshairOuter;
+    public RectTransform crosshairInner;
+
+    public float aimSpeed;
+    public float targetDistance;
+
     private Camera mainCamera;
+    private Vector3 currentVelocity;
 
     void Start()
     {
-        rectTransform = GetComponent<RectTransform>();
         mainCamera = Camera.main;
 
-        if (aimPoint3D == null)
-        {
-            GameObject found = GameObject.Find("AimPoint");
-            if (found != null) aimPoint3D = found.transform;
-        }
+        if (crosshairOuter != null) crosshairOuter.gameObject.SetActive(true);
+        if (crosshairInner != null) crosshairInner.gameObject.SetActive(true);
     }
 
     void LateUpdate()
     {
-        if (aimPoint3D == null || mainCamera == null) return;
-        Vector3 screenPoint = mainCamera.WorldToScreenPoint(aimPoint3D.position);
+        if (mainCamera == null || Mouse.current == null) return;
 
-        if (screenPoint.z > 0f)
+        Vector2 mousePos = Mouse.current.position.ReadValue();
+
+        Vector3 mouseRayPoint = mainCamera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, targetDistance));
+
+        transform.position = Vector3.Lerp(transform.position, mouseRayPoint, Time.deltaTime * aimSpeed);
+
+        if (crosshairOuter != null)
         {
-            rectTransform.position = screenPoint;
+            Vector3 screenPoint = mainCamera.WorldToScreenPoint(transform.position);
+
+            if (screenPoint.z > 0f)
+            {
+                if (crosshairOuter != null) crosshairOuter.position = screenPoint;
+                if (crosshairInner != null) crosshairInner.position = screenPoint;
+            }
         }
     }
 }

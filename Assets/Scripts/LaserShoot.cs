@@ -6,31 +6,25 @@ public class LaserShoot : MonoBehaviour
     public GameObject normalProjectilePrefab;
     public GameObject chargedProjectilePrefab;
 
-    public Transform[] gunPoints;
-    public Transform aimPoint;
+    [Header("Referències")]
+    public Transform[] gunPoints; // GunLeft i GunRight
+    public Transform aimPoint;    // L'esfera AimPoint
 
-    public float projectileSpeed;
-    public float chargedSpeed;
+    public float projectileSpeed = 80f;
+    public float chargedSpeed = 50f;
 
     public float holdTimer;
-    public float chargeThreshold;
+    public float chargeThreshold = 1.5f;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
     void Update()
     {
         HandleShootingInput();
-        
     }
 
     void HandleShootingInput()
     {
         if (Mouse.current == null) return;
+
         bool isPressing = Mouse.current.leftButton.isPressed;
         bool wasReleased = Mouse.current.leftButton.wasReleasedThisFrame;
 
@@ -38,6 +32,7 @@ public class LaserShoot : MonoBehaviour
         {
             holdTimer += Time.deltaTime;
         }
+
         if (wasReleased)
         {
             if (holdTimer >= chargeThreshold)
@@ -49,24 +44,27 @@ public class LaserShoot : MonoBehaviour
                 ShootNormalLaser();
             }
             holdTimer = 0.0f;
-        }   
+        }
     }
 
     void ShootNormalLaser()
     {
-        if(normalProjectilePrefab == null || gunPoints.Length == 0) return;
+        if (normalProjectilePrefab == null || gunPoints.Length == 0) return;
+
         foreach (Transform gunPoint in gunPoints)
         {
             Vector3 direction = (aimPoint != null) ? (aimPoint.position - gunPoint.position).normalized : gunPoint.forward;
             Quaternion rotation = Quaternion.LookRotation(direction);
+
             GameObject projectile = Instantiate(normalProjectilePrefab, gunPoint.position, rotation);
+
             Rigidbody rb = projectile.GetComponent<Rigidbody>();
             if (rb != null)
             {
                 rb.linearVelocity = direction * projectileSpeed;
             }
 
-            Destroy(projectile,  4.0f);
+            Destroy(projectile, 4.0f);
         }
     }
 
@@ -76,12 +74,13 @@ public class LaserShoot : MonoBehaviour
 
         if (prefabToUse == null || gunPoints.Length == 0) return;
 
-        foreach (Transform gun in gunPoints)
+        foreach (Transform gunPoint in gunPoints)
         {
-            Vector3 direction = (aimPoint != null) ? (aimPoint.position - gun.position).normalized : gun.forward;
+            Vector3 direction = (aimPoint != null) ? (aimPoint.position - gunPoint.position).normalized : gunPoint.forward;
             Quaternion rotation = Quaternion.LookRotation(direction);
 
-            GameObject heavyProjectile = Instantiate(prefabToUse, gun.position, rotation);
+            GameObject heavyProjectile = Instantiate(prefabToUse, gunPoint.position, rotation);
+
             Rigidbody rb = heavyProjectile.GetComponent<Rigidbody>();
             if (rb != null)
             {
