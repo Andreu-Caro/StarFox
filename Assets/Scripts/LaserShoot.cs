@@ -86,8 +86,8 @@ public class LaserShoot : MonoBehaviour
             {
                 rb.linearVelocity = direction * chargedSpeed;
             }
-
-            heavyProjectile.transform.localScale *= 1.5f; // Fem el tir carregat més gran
+            
+            heavyProjectile.transform.localScale *= 1.5f;
 
             Destroy(heavyProjectile, 5f);
         }
