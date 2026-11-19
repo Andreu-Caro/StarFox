@@ -9,8 +9,16 @@ public class CrosshairFollow : MonoBehaviour
     public float aimSpeed;
     public float targetDistance;
 
+    public float pullTowardCenter;
+    public Vector2 innerOffset = Vector2.zero;
+    public float horizontalLagOffset;
+    public float innerFollowSpeed;
+
     private Camera mainCamera;
     private Vector3 currentVelocity;
+
+    private Vector2 prevOuterPos;
+    private bool hasPrevPos = false;
 
     void Start()
     {
@@ -36,8 +44,33 @@ public class CrosshairFollow : MonoBehaviour
 
             if (screenPoint.z > 0f)
             {
-                if (crosshairOuter != null) crosshairOuter.position = screenPoint;
-                if (crosshairInner != null) crosshairInner.position = screenPoint;
+                Vector2 outerPos = new Vector2(screenPoint.x, screenPoint.y);
+                crosshairOuter.position = outerPos;
+                if (crosshairInner != null)
+                {
+                    if (!hasPrevPos)
+                    {
+                        prevOuterPos = outerPos;
+                        hasPrevPos = true;
+                    }
+
+                    float deltaX = outerPos.x - prevOuterPos.x;
+                    prevOuterPos = outerPos;
+
+                    Vector2 screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+                    Vector2 baseInnerPos = Vector2.Lerp(outerPos, screenCenter, pullTowardCenter) + innerOffset;
+
+                    float dynamicHorizontalShift = Mathf.Clamp(deltaX * 2.5f, -horizontalLagOffset, horizontalLagOffset);
+                    Vector2 targetInnerPos = baseInnerPos + new Vector2(dynamicHorizontalShift, 0f);
+
+                    float speed = innerFollowSpeed > 0f ? innerFollowSpeed : 10f;
+                    crosshairInner.position = Vector2.Lerp(
+                        crosshairInner.position,
+                        targetInnerPos,
+                        Time.deltaTime * speed
+                    );
+                }
+
             }
         }
     }
