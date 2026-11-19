@@ -139,8 +139,8 @@ public class MoveShip : MonoBehaviour
         //Limits en Y
         if (pos.y > 2.0f)
             pos.y = 2.0f;
-        if (pos.y < -2.0f)
-            pos.y = -2.0f;
+        if (pos.y < -1.0f)
+            pos.y = -1.0f;
 
         GetComponent<Rigidbody>().MovePosition(pos);
 
