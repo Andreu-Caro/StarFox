@@ -659,14 +659,31 @@ MonoBehaviour:
   aimPoint: {fileID: 1644840970}
   projectileSpeed: 80
   chargedSpeed: 50
+  normalDamage: 15
+  chargedDamage: 50
+  laserHitRadius: 0.8
+  bombPrefab: {fileID: 6960527060381286899, guid: 99a34f35aafd10f45af0fce1f8cde196, type: 3}
+  bombExplosionVfxPrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
+  bombSpawnPoint: {fileID: 1086039506}
+  currentBombs: 3
+  maxBombs: 5
+  bombSpeed: 25
+  bombDetonationDistance: 40
+  bombExplosionRadius: 12
+  bombDamage: 100
+  bombCooldown: 1
+  explosionLifetime: 3
   audioSource: {fileID: 640267271}
   normalLaserClip: {fileID: 8300000, guid: 8c3a104a7539ced4e81ea4c523aab8af, type: 3}
   chargedLaserClip: {fileID: 0}
   chargeStartClip: {fileID: 0}
   chargeReadyClip: {fileID: 0}
+  bombLaunchClip: {fileID: 0}
+  bombExplosionClip: {fileID: 8300000, guid: efbf0da89b73c6447b7bde3cea86e017, type: 3}
   normalVolume: 0.7
   chargedVolume: 0.9
   chargeSoundVolume: 0.7
+  bombVolume: 0.9
   pitchVariation: {x: 0.95, y: 1.05}
   holdTimer: 0
   chargeThreshold: 1.5
@@ -1214,6 +1231,11 @@ PrefabInstance:
 --- !u!4 &1040581982 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 75209b409a237b24eabc52982dcc2b77, type: 3}
+  m_PrefabInstance: {fileID: 1040581981}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1086039506 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2287902867055187991, guid: 75209b409a237b24eabc52982dcc2b77, type: 3}
   m_PrefabInstance: {fileID: 1040581981}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1395481532
