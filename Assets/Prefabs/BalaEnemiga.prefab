@@ -81,8 +81,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 2.5
-  m_Center: {x: 0, y: 0, z: -1.2430048}
+  m_Radius: 0.5080991
+  m_Center: {x: 0.10816121, y: 0, z: -1.1831822}
 --- !u!114 &3773544987667572757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -96,7 +96,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BalaEnemiga
   velocidad: 45
-  "da\xF1o": 10
+  danio: 10
   tiempoVida: 5
   efectoImpactoPrefab: {fileID: 0}
 --- !u!1 &5619113490743118204
@@ -127,7 +127,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0.12, y: 0, z: -1.17}
-  m_LocalScale: {x: 5, y: 5, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6250549887138359267}

@@ -3,7 +3,7 @@ using UnityEngine;
 public class BalaEnemiga : MonoBehaviour
 {
     public float velocidad = 45f;
-    public int daño = 10;
+    public int danio = 10;
     public float tiempoVida = 5f;
     public GameObject efectoImpactoPrefab; // Opcional: chispas al chocar
 
@@ -24,7 +24,7 @@ public class BalaEnemiga : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             // Avisa al jugador para que le reste escudo (si no está haciendo barrel roll)
-            other.SendMessage("RecibirDaño", daño, SendMessageOptions.DontRequireReceiver);
+            other.SendMessage("RecibirDanio", danio, SendMessageOptions.DontRequireReceiver);
 
             if (efectoImpactoPrefab != null)
             {

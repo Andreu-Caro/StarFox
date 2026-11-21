@@ -4,7 +4,7 @@ public class EnemigoA : MonoBehaviour
 {
     [Header("Estadísticas y Combate")]
     public int vida = 30;
-    public int dañoPorChoque = 20;
+    public int danioPorChoque = 20;
 
     [Header("Movimiento en el Raíl (Eje Z y Zigzag X)")]
     public float velocidadZ = 12f;          // Velocidad hacia el jugador (-Z)
@@ -89,7 +89,7 @@ public class EnemigoA : MonoBehaviour
     }
 
     // Este método lo llamará el láser o bomba del jugador al impactar
-    public void RecibirDaño(int cantidad)
+    public void RecibirDanio(int cantidad)
     {
         vida -= cantidad;
         if (vida <= 0)
@@ -131,7 +131,7 @@ public class EnemigoA : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             // Llama al método de recibir daño del script del jugador
-            other.SendMessage("RecibirDaño", dañoPorChoque, SendMessageOptions.DontRequireReceiver);
+            other.SendMessage("RecibirDanio", danioPorChoque, SendMessageOptions.DontRequireReceiver);
             Morir();
         }
     }
