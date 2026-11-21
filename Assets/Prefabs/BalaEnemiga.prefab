@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6250549887138359267}
   - component: {fileID: 1841919425746480017}
   - component: {fileID: 5893287089680273095}
-  - component: {fileID: 3773544987667572757}
+  - component: {fileID: -6588733858860689272}
   m_Layer: 0
   m_Name: BalaEnemiga
   m_TagString: Untagged
@@ -83,7 +83,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5080991
   m_Center: {x: 0.10816121, y: 0, z: -1.1831822}
---- !u!114 &3773544987667572757
+--- !u!114 &-6588733858860689272
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -165,7 +165,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 32a4d0098fe9c46429050afa319d605c, type: 2}
+  - {fileID: 5772735634338155522, guid: 75209b409a237b24eabc52982dcc2b77, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
