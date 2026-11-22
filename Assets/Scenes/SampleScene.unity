@@ -1605,7 +1605,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5816127411362645472, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -5
+      value: -8
       objectReference: {fileID: 0}
     - target: {fileID: 5816127411362645472, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1639,14 +1639,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6986824835740058463, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
-      propertyPath: nave
-      value: 
-      objectReference: {fileID: 640267266}
-    - target: {fileID: 6986824835740058463, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
-      propertyPath: camara
-      value: 
-      objectReference: {fileID: 330585546}
     - target: {fileID: 8334205274865066844, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
       propertyPath: m_Name
       value: Escenario_Nivel
