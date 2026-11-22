@@ -1,12 +1,17 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class MoveShip : MonoBehaviour
 {
     public float forwardSpeed, horizontalSpeed, verticalSpeed;
     public InputAction moveAction;
+
+    [Header("Límites de Movimiento")]
+    public float minX = -4.0f;
+    public float maxX = 4.0f;
+    public float minY = -1.0f;
+    public float maxY = 2.0f;
 
     public float maxTiltAngle; // Angle màxim d'inclinació
     public float tiltSpeed;    // Velocitat a la qual s'inclina
@@ -30,7 +35,6 @@ public class MoveShip : MonoBehaviour
     private float lastLeftTapTime = -10f;
     private float currentRollAngleZ = 0f;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         if (shipModel == null)
@@ -49,9 +53,7 @@ public class MoveShip : MonoBehaviour
     {
         if (Keyboard.current == null || !canStartRoll || isRolling) return;
 
-        // Doble pulsació a l'esquerra
-        bool leftTap =
-            Keyboard.current.spaceKey.wasPressedThisFrame;
+        bool leftTap = Keyboard.current.spaceKey.wasPressedThisFrame;
 
         if (leftTap)
         {
@@ -120,7 +122,6 @@ public class MoveShip : MonoBehaviour
         canStartRoll = true;
     }
 
-    // Update is called once per frame
     void FixedUpdate()
     {
         Vector3 velocity = Vector3.forward * forwardSpeed;
@@ -131,16 +132,8 @@ public class MoveShip : MonoBehaviour
         velocity += input.y * verticalSpeed * Vector3.up;
 
         Vector3 pos = shipModel.position + velocity * Time.fixedDeltaTime;
-        //Limits en X
-        if (pos.x > 2.0f)
-            pos.x = 2.0f;
-        if (pos.x < -2.0f)
-            pos.x = -2.0f;
-        //Limits en Y
-        if (pos.y > 2.0f)
-            pos.y = 2.0f;
-        if (pos.y < -1.0f)
-            pos.y = -1.0f;
+        pos.x = Mathf.Clamp(pos.x, minX, maxX);
+        pos.y = Mathf.Clamp(pos.y, minY, maxY);
 
         GetComponent<Rigidbody>().MovePosition(pos);
 
@@ -152,12 +145,6 @@ public class MoveShip : MonoBehaviour
 
             shipModel.localRotation = Quaternion.Slerp(shipModel.localRotation, targetRotation, tiltSpeed * Time.fixedDeltaTime);
         }
-    }
-
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (isInvulnerable || isRolling) return;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void OnEnable()
