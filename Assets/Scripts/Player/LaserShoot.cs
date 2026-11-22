@@ -28,8 +28,6 @@ public class LaserShoot : MonoBehaviour
     public float bombCooldown;
     public float explosionLifetime;
 
-
-
     public AudioSource audioSource;
     public AudioClip normalLaserClip;
     public AudioClip chargedLaserClip;
@@ -51,9 +49,16 @@ public class LaserShoot : MonoBehaviour
     private bool chargeReadyPlayed = false;
     private float nextBombTime = 0f;
 
+    // Estado inicial para reiniciar mejoras al morir
+    private GameObject defaultProjectilePrefab;
+    private float defaultProjectileSpeed;
+    private int defaultNormalDamage;
+    private bool[] defaultGunPointsActive;
+
     void Start()
     {
         currentBombs = Mathf.Clamp(currentBombs, 0, maxBombs);
+        GuardarEstadoInicialLaser();
     }
 
     void Update()
@@ -62,11 +67,48 @@ public class LaserShoot : MonoBehaviour
         HandleBombInput();
     }
 
+    private void GuardarEstadoInicialLaser()
+    {
+        defaultProjectilePrefab = normalProjectilePrefab;
+        defaultProjectileSpeed = projectileSpeed;
+        defaultNormalDamage = normalDamage;
+
+        if (gunPoints != null)
+        {
+            defaultGunPointsActive = new bool[gunPoints.Length];
+            for (int i = 0; i < gunPoints.Length; i++)
+            {
+                if (gunPoints[i] != null)
+                    defaultGunPointsActive[i] = gunPoints[i].gameObject.activeSelf;
+            }
+        }
+    }
+
+    public void ResetUpgrades()
+    {
+        normalProjectilePrefab = defaultProjectilePrefab;
+        projectileSpeed = defaultProjectileSpeed;
+        normalDamage = defaultNormalDamage;
+        holdTimer = 0f;
+        isCharging = false;
+        chargeReadyPlayed = false;
+
+        if (gunPoints != null && defaultGunPointsActive != null)
+        {
+            for (int i = 0; i < gunPoints.Length; i++)
+            {
+                if (gunPoints[i] != null && i < defaultGunPointsActive.Length)
+                    gunPoints[i].gameObject.SetActive(defaultGunPointsActive[i]);
+            }
+        }
+    }
+
     public void AddBombs(int amount)
     {
         if (amount <= 0) return;
         currentBombs = Mathf.Clamp(currentBombs + amount, 0, maxBombs);
     }
+
     void HandleBombInput()
     {
         if (Mouse.current == null) return;
@@ -84,13 +126,11 @@ public class LaserShoot : MonoBehaviour
         if (bombPrefab == null) return;
 
         Transform origin = bombSpawnPoint != null ? bombSpawnPoint : transform;
-
         Vector3 direction = (aimPoint != null) ? (aimPoint.position - origin.position).normalized : origin.forward.normalized;
 
         if (direction.sqrMagnitude < 0.0001f) direction = Vector3.forward;
 
         Quaternion rotation = Quaternion.LookRotation(direction);
-
         GameObject bomb = Instantiate(bombPrefab, origin.position, rotation);
 
         Rigidbody bombRb = bomb.GetComponent<Rigidbody>();
@@ -101,7 +141,6 @@ public class LaserShoot : MonoBehaviour
         }
 
         PlaySound(bombLaunchClip, bombVolume, useRandomPitch: false);
-
         StartCoroutine(BombFlightRoutine(bomb, origin.position, direction));
     }
 
@@ -142,7 +181,7 @@ public class LaserShoot : MonoBehaviour
         bool isPressing = Mouse.current.leftButton.isPressed;
         bool wasReleased = Mouse.current.leftButton.wasReleasedThisFrame;
 
-        if (isPressing)
+        if (wasPressed)
         {
             isCharging = true;
             chargeReadyPlayed = false;
@@ -185,6 +224,8 @@ public class LaserShoot : MonoBehaviour
 
         foreach (Transform gunPoint in gunPoints)
         {
+            if (!gunPoint.gameObject.activeInHierarchy) continue;
+
             Vector3 direction = (aimPoint != null) ? (aimPoint.position - gunPoint.position).normalized : gunPoint.forward;
             Quaternion rotation = Quaternion.LookRotation(direction);
 
@@ -210,6 +251,8 @@ public class LaserShoot : MonoBehaviour
 
         foreach (Transform gunPoint in gunPoints)
         {
+            if (!gunPoint.gameObject.activeInHierarchy) continue;
+
             Vector3 direction = (aimPoint != null) ? (aimPoint.position - gunPoint.position).normalized : gunPoint.forward;
             Quaternion rotation = Quaternion.LookRotation(direction);
 
@@ -221,7 +264,7 @@ public class LaserShoot : MonoBehaviour
                 rb.linearVelocity = direction * chargedSpeed;
             }
 
-            heavyProjectile.transform.localScale *= 1.5f; // Fem el tir carregat més gran
+            heavyProjectile.transform.localScale *= 1.5f;
 
             Destroy(heavyProjectile, 5f);
         }
