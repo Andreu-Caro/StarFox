@@ -4,11 +4,11 @@ using UnityEngine.UI;
 
 public class ShipHUD : MonoBehaviour
 {
-    public ShipHealthController shipHealth;
+    public SistemaEscudoYVidas sistemaEscudoYVidas;
     public LaserShoot laserShoot;
 
     public Image shieldBarImage;
-    public Color fullShieldColor;
+    public Color fullShieldColor = Color.blue;
     public Color midShieldColor = Color.yellow;
     public Color lowShieldColor = Color.red;
     public float midThreshold = 0.75f;
@@ -19,8 +19,8 @@ public class ShipHUD : MonoBehaviour
 
     void Start()
     {
-        if (shipHealth == null)
-            shipHealth = FindFirstObjectByType<ShipHealthController>();
+        if (sistemaEscudoYVidas == null)
+            sistemaEscudoYVidas = FindFirstObjectByType<SistemaEscudoYVidas>();
 
         if (laserShoot == null)
             laserShoot = FindFirstObjectByType<LaserShoot>();
@@ -28,10 +28,10 @@ public class ShipHUD : MonoBehaviour
 
     void Update()
     {
-        if (shipHealth != null)
+        if (sistemaEscudoYVidas != null)
         {
-            float ratio = shipHealth.maxShield > 0
-                ? Mathf.Clamp01((float)shipHealth.currentShield / shipHealth.maxShield)
+            float ratio = sistemaEscudoYVidas.escudoMaximo > 0
+                ? Mathf.Clamp01((float)sistemaEscudoYVidas.escudoActual / sistemaEscudoYVidas.escudoMaximo)
                 : 0f;
 
             if (shieldBarImage != null)
@@ -55,12 +55,12 @@ public class ShipHUD : MonoBehaviour
             }
 
             if (livesText != null)
-                livesText.text = $"x{shipHealth.currentLives}";
+                livesText.text = $"x {sistemaEscudoYVidas.vidasActuales}";
         }
 
         if (laserShoot != null && bombsText != null)
         {
-            bombsText.text = $"x{laserShoot.currentBombs}";
+            bombsText.text = $"x {laserShoot.currentBombs}";
         }
     }
 }
