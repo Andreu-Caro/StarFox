@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5893287089680273095}
   - component: {fileID: -6588733858860689272}
   m_Layer: 0
-  m_Name: BalaEnemiga
+  m_Name: EnemyBullet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

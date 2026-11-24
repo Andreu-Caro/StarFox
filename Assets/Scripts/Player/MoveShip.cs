@@ -13,10 +13,15 @@ public class MoveShip : MonoBehaviour
     public float minY = -1.0f;
     public float maxY = 2.0f;
 
-    public float maxTiltAngle; // Angle màxim d'inclinació
-    public float tiltSpeed;    // Velocitat a la qual s'inclina
+    [Header("Rebote al Chocar")]
+    public float fuerzaReboteFrontal = 26f; // Retroceso hacia atrás antes de atravesar (debe superar forwardSpeed)
+    public float fuerzaReboteLateral = 16f; // Empuje hacia fuera al chocar con las alas
+    public float amortiguacionRebote = 7f;  // Rapidez con la que se disipa el rebote
 
-    public Transform shipModel; // Model de la nau per inclinar-lo
+    public float maxTiltAngle = 15f; // Inclinación lateral suave
+    public float tiltSpeed = 8f;
+
+    public Transform shipModel;
 
     public float rollDuration;
     public float doubleTapWindow;
@@ -24,9 +29,9 @@ public class MoveShip : MonoBehaviour
     public bool isInvulnerable;
 
     /// Barrel Roll
-    public GameObject barrelRollEffectObject; // Objecte BarrelRoll 
-    public ParticleSystem barrelRollParticles; // VFX
-    public GameObject barrelRollVfxPrefab;    // Prefab VFX
+    public GameObject barrelRollEffectObject;
+    public ParticleSystem barrelRollParticles;
+    public GameObject barrelRollVfxPrefab;
     public AudioSource barrelRollAudioSource;
     public AudioClip barrelRollClip;
     public float barrelRollVolume = 0.8f;
@@ -35,8 +40,15 @@ public class MoveShip : MonoBehaviour
     private float lastLeftTapTime = -10f;
     private float currentRollAngleZ = 0f;
 
+    private Collider[] shipColliders;
+    private Vector3 velocidadRebote = Vector3.zero;
+    private float ultimoReboteFrontal = -10f;
+    private float ultimoReboteLateral = -10f;
+
     void Start()
     {
+        shipColliders = GetComponentsInChildren<Collider>();
+
         if (shipModel == null)
             shipModel = transform;
 
@@ -100,16 +112,14 @@ public class MoveShip : MonoBehaviour
             currentRollAngleZ = Mathf.Lerp(0f, 360f, t);
 
             float targetTilt = -moveAction.ReadValue<Vector2>().x * maxTiltAngle;
-            float targetPitch = moveAction.ReadValue<Vector2>().y * (maxTiltAngle / 2f);
-            shipModel.localRotation = Quaternion.Euler(targetPitch, 0f, targetTilt + currentRollAngleZ);
+            shipModel.localRotation = Quaternion.Euler(0f, 0f, targetTilt + currentRollAngleZ);
             yield return null;
         }
 
         currentRollAngleZ = 0f;
 
         float endTilt = -moveAction.ReadValue<Vector2>().x * maxTiltAngle;
-        float endPitch = moveAction.ReadValue<Vector2>().y * (maxTiltAngle / 2f);
-        shipModel.localRotation = Quaternion.Euler(endPitch, 0f, endTilt);
+        shipModel.localRotation = Quaternion.Euler(0f, 0f, endTilt);
 
         if (barrelRollEffectObject != null)
             barrelRollEffectObject.SetActive(false);
@@ -131,6 +141,10 @@ public class MoveShip : MonoBehaviour
         velocity += input.x * horizontalSpeed * Vector3.right;
         velocity += input.y * verticalSpeed * Vector3.up;
 
+        // Suma el rebote (frontal en -Z y/o lateral en X/Y) y lo amortigua suavemente
+        velocity += velocidadRebote;
+        velocidadRebote = Vector3.Lerp(velocidadRebote, Vector3.zero, amortiguacionRebote * Time.fixedDeltaTime);
+
         Vector3 pos = shipModel.position + velocity * Time.fixedDeltaTime;
         pos.x = Mathf.Clamp(pos.x, minX, maxX);
         pos.y = Mathf.Clamp(pos.y, minY, maxY);
@@ -140,11 +154,103 @@ public class MoveShip : MonoBehaviour
         if (!isRolling)
         {
             float targetTilt = -input.x * maxTiltAngle;
-            float targetPitch = input.y * (maxTiltAngle / 2f);
-            Quaternion targetRotation = Quaternion.Euler(targetPitch, 0f, targetTilt);
+            Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetTilt);
 
             shipModel.localRotation = Quaternion.Slerp(shipModel.localRotation, targetRotation, tiltSpeed * Time.fixedDeltaTime);
         }
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (!EsObstaculo(collision.transform) || collision.contactCount == 0) return;
+
+        Vector3 normal = collision.GetContact(0).normal;
+
+        // 1. CHOQUE FRONTAL: rebote hacia atrás + desactivar colisión para atravesar el edificio
+        if (normal.z < -0.55f)
+        {
+            AtravesarEdificio(collision.collider);
+
+            if (Time.time - ultimoReboteFrontal >= 0.4f)
+            {
+                velocidadRebote = new Vector3(
+                    normal.x * (fuerzaReboteLateral * 0.5f),
+                    normal.y * (fuerzaReboteLateral * 0.5f),
+                    -fuerzaReboteFrontal
+                );
+                ultimoReboteFrontal = Time.time;
+            }
+        }
+        // 2. CHOQUE LATERAL / CON LAS ALAS: rebote hacia el lado opuesto manteniendo la pared sólida
+        else if (Time.time - ultimoReboteLateral >= 0.15f)
+        {
+            velocidadRebote.x = normal.x * fuerzaReboteLateral;
+            velocidadRebote.y = normal.y * fuerzaReboteLateral;
+            ultimoReboteLateral = Time.time;
+        }
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        // Evita que las alas se queden rozando/pegadas si el jugador sigue pulsando hacia la pared
+        if (!EsObstaculo(collision.transform) || collision.contactCount == 0) return;
+
+        Vector3 normal = collision.GetContact(0).normal;
+        if (normal.z >= -0.55f)
+        {
+            velocidadRebote.x = normal.x * (fuerzaReboteLateral * 0.7f);
+            velocidadRebote.y = normal.y * (fuerzaReboteLateral * 0.7f);
+        }
+    }
+
+    private void AtravesarEdificio(Collider obstaculoCollider)
+    {
+        if (obstaculoCollider == null || shipColliders == null) return;
+
+        // Si el edificio tiene varios colliders hijos bajo el mismo DanioPorChoque, los ignora todos para atravesarlo entero
+        DanioPorChoque raizEdificio = obstaculoCollider.GetComponentInParent<DanioPorChoque>();
+        Collider[] collidersEdificio = raizEdificio != null
+            ? raizEdificio.GetComponentsInChildren<Collider>()
+            : new Collider[] { obstaculoCollider };
+
+        foreach (Collider colNave in shipColliders)
+        {
+            if (colNave == null || !colNave.enabled) continue;
+
+            foreach (Collider colEdificio in collidersEdificio)
+            {
+                if (colEdificio != null && colEdificio.enabled)
+                    Physics.IgnoreCollision(colNave, colEdificio, true);
+            }
+        }
+
+        StartCoroutine(ReactivarColisionesTrasPasar(collidersEdificio, 2.5f));
+    }
+
+    private IEnumerator ReactivarColisionesTrasPasar(Collider[] collidersEdificio, float retraso)
+    {
+        yield return new WaitForSeconds(retraso);
+
+        if (shipColliders == null || collidersEdificio == null) yield break;
+
+        foreach (Collider colNave in shipColliders)
+        {
+            if (colNave == null || !colNave.enabled) continue;
+
+            foreach (Collider colEdificio in collidersEdificio)
+            {
+                if (colEdificio != null && colEdificio.enabled)
+                    Physics.IgnoreCollision(colNave, colEdificio, false);
+            }
+        }
+    }
+
+    private bool EsObstaculo(Transform t)
+    {
+        if (t.CompareTag("Building") || t.CompareTag("Obstacle")) return true;
+        if (t.GetComponent<DanioPorChoque>() != null || t.GetComponentInParent<DanioPorChoque>() != null) return true;
+        if (t.parent != null && (t.parent.CompareTag("Building") || t.parent.CompareTag("Obstacle"))) return true;
+        return false;
     }
 
     private void OnEnable()

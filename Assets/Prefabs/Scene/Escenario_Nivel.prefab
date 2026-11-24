@@ -515,7 +515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01b4787af43867c45ba73378367eb9fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EdificioQueCae
-  distanciaActivacion: 55
+  distanciaActivacion: 20
   duracionCaida: 1.6
   anguloCaida: 90
   sonidoDerrumbe: {fileID: 0}
@@ -564,7 +564,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01b4787af43867c45ba73378367eb9fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EdificioQueCae
-  distanciaActivacion: 55
+  distanciaActivacion: 20
   duracionCaida: 1.6
   anguloCaida: 90
   sonidoDerrumbe: {fileID: 0}
@@ -658,7 +658,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01b4787af43867c45ba73378367eb9fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EdificioQueCae
-  distanciaActivacion: 55
+  distanciaActivacion: 20
   duracionCaida: 1.6
   anguloCaida: 90
   sonidoDerrumbe: {fileID: 0}
@@ -707,7 +707,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01b4787af43867c45ba73378367eb9fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EdificioQueCae
-  distanciaActivacion: 55
+  distanciaActivacion: 20
   duracionCaida: 1.6
   anguloCaida: 90
   sonidoDerrumbe: {fileID: 0}
@@ -1877,7 +1877,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6327456842605304882, guid: 782208855ec56534598f61249dcfc7cc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -98.5
+      value: -80.6
       objectReference: {fileID: 0}
     - target: {fileID: 6327456842605304882, guid: 782208855ec56534598f61249dcfc7cc, type: 3}
       propertyPath: m_LocalPosition.y
@@ -17731,6 +17731,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Arco3
       objectReference: {fileID: 0}
+    - target: {fileID: 3177256958935605061, guid: cd44337c061bb6843bbbefd4f7546c69, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6162005803676788060, guid: cd44337c061bb6843bbbefd4f7546c69, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7663864890780054403, guid: cd44337c061bb6843bbbefd4f7546c69, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.2
@@ -19341,7 +19349,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8301538550031817773, guid: 665bb2c968125d94b9551b8ed248c462, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 64.6
+      value: 58
       objectReference: {fileID: 0}
     - target: {fileID: 8301538550031817773, guid: 665bb2c968125d94b9551b8ed248c462, type: 3}
       propertyPath: m_LocalPosition.y
@@ -19349,7 +19357,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8301538550031817773, guid: 665bb2c968125d94b9551b8ed248c462, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1243.8
+      value: 1241.5
       objectReference: {fileID: 0}
     - target: {fileID: 8301538550031817773, guid: 665bb2c968125d94b9551b8ed248c462, type: 3}
       propertyPath: m_LocalRotation.w
