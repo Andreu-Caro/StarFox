@@ -35,7 +35,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: -9}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4073741780838033817}
@@ -159,9 +159,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19ca2a2106d240041a953672c8376d18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveShip
-  forwardSpeed: 10
-  horizontalSpeed: 7
-  verticalSpeed: 7
+  forwardSpeed: 12
+  horizontalSpeed: 12
+  verticalSpeed: 12
   moveAction:
     m_Name: Move
     m_Type: 0
@@ -212,10 +212,10 @@ MonoBehaviour:
       m_Flags: 8
     m_Flags: 0
     m_Priority: 0
-  minX: -8
-  maxX: 8
-  minY: -8
-  maxY: 8
+  minX: -12
+  maxX: 12
+  minY: -12
+  maxY: 12
   fuerzaReboteFrontal: 26
   fuerzaReboteLateral: 14
   amortiguacionRebote: 7
