@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6220864287417470057}
   m_Layer: 0
-  m_Name: Tramo_02
+  m_Name: Section_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -202,7 +202,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3245164695163614347}
   m_Layer: 0
-  m_Name: Tramo_01
+  m_Name: Section_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -242,7 +242,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7484154943081205528}
   m_Layer: 0
-  m_Name: Tramo_05
+  m_Name: Section_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -316,7 +316,7 @@ GameObject:
   m_Component:
   - component: {fileID: 355717213290616748}
   m_Layer: 0
-  m_Name: Tramo_03
+  m_Name: Section_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -578,7 +578,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1955396092487422493}
   m_Layer: 0
-  m_Name: Tramo_04
+  m_Name: Section_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -901,7 +901,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5816127411362645472}
   m_Layer: 0
-  m_Name: Escenario_Nivel
+  m_Name: LevelScene
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -933,7 +933,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5418837480739098297}
   m_Layer: 0
-  m_Name: Tramos
+  m_Name: Sections
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

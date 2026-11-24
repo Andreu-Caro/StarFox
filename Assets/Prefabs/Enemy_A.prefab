@@ -132,11 +132,13 @@ MonoBehaviour:
   velocidadZ: 12
   amplitudZigZag: 6
   frecuenciaZigZag: 2
+  limiteLateralX: 18
   distanciaActivacion: 120
   distanciaDestruccion: -15
   balaEnemigaPrefab: {fileID: 1656436011487106898, guid: ba2ef37920cc094499cfdc7c59e4214c, type: 3}
   puntoDisparo: {fileID: 6966032507685806408}
   cadenciaDisparo: 2.5
+  distanciaMinimaDisparo: 35
   explosionPrefab: {fileID: 0}
   sonidoExplosion: {fileID: 0}
   itemsDrop: []

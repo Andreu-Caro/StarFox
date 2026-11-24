@@ -10,20 +10,22 @@ public class EnemigoA : MonoBehaviour
     public float velocidadZ = 12f;          // Velocidad hacia el jugador (-Z)
     public float amplitudZigZag = 6f;       // Ancho del movimiento lateral
     public float frecuenciaZigZag = 2f;     // Rapidez del vaivén
+    public float limiteLateralX = 18f;      // Evita que salga de tu rango [-20, 20]
 
     [Header("Activación por Distancia")]
-    public float distanciaActivacion = 120f; // Empieza a moverse/disparar a esta distancia
-    public float distanciaDestruccion = -15f;// Se borra si queda detrás de la cámara
+    public float distanciaActivacion = 120f;  // Empieza a moverse/disparar a esta distancia
+    public float distanciaDestruccion = -10f; // Se borra en cuanto queda detrás de la nave
 
     [Header("Disparo")]
     public GameObject balaEnemigaPrefab;
-    public Transform puntoDisparo;          // Opcional: un objeto vacío en el morro
+    public Transform puntoDisparo;           // Opcional: un objeto vacío en el morro
     public float cadenciaDisparo = 2.5f;
+    public float distanciaMinimaDisparo = 28f; // Deja de disparar antes de cruzarse con Ship
 
     [Header("Feedback Visual, Audio y Drops")]
-    public GameObject explosionPrefab;      // Sistema de partículas de explosión
-    public AudioClip sonidoExplosion;       // Clip de audio al morir
-    public GameObject[] itemsDrop;          // Arrastra aquí Supply Ring / Laser Upgrade
+    public GameObject explosionPrefab;
+    public AudioClip sonidoExplosion;
+    public GameObject[] itemsDrop;
     [Range(0f, 1f)] public float probabilidadDrop = 0.35f;
 
     private Transform jugador;
@@ -33,15 +35,20 @@ public class EnemigoA : MonoBehaviour
 
     void Start()
     {
-        // Busca automáticamente la nave por su Tag
-        GameObject objJugador = GameObject.FindGameObjectWithTag("Player");
-        if (objJugador != null)
+        // Busca la nave activa en escena (prioriza el objeto con MoveShip para leer su Z real)
+        MoveShip naveJugador = FindFirstObjectByType<MoveShip>();
+        if (naveJugador != null)
         {
-            jugador = objJugador.transform;
+            jugador = naveJugador.transform;
+        }
+        else
+        {
+            GameObject objJugador = GameObject.FindGameObjectWithTag("Player");
+            if (objJugador != null)
+                jugador = objJugador.transform;
         }
 
         posXInicial = transform.position.x;
-        // Evita que todos los enemigos en fila hagan el zigzag exactamente a la vez
         desfaseAleatorio = Random.Range(0f, Mathf.PI * 2f);
         temporizadorDisparo = cadenciaDisparo * 0.5f;
     }
@@ -50,7 +57,8 @@ public class EnemigoA : MonoBehaviour
     {
         if (jugador == null) return;
 
-        // Calculamos la distancia respecto al jugador en el eje Z
+        // Distancia positiva = el enemigo está DELANTE de la nave
+        // Distancia negativa = la nave ya SUPERÓ al enemigo
         float distanciaZ = transform.position.z - jugador.position.z;
 
         // 1. Si está demasiado lejos, espera inactivo
@@ -63,32 +71,45 @@ public class EnemigoA : MonoBehaviour
             return;
         }
 
-        // 3. Movimiento: avance hacia -Z + oscilación lateral en X
+        // 3. Movimiento: avance hacia -Z + oscilación lateral en X limitada al escenario
         float nuevaZ = transform.position.z - (velocidadZ * Time.deltaTime);
         float nuevaX = posXInicial + Mathf.Sin(Time.time * frecuenciaZigZag + desfaseAleatorio) * amplitudZigZag;
+        nuevaX = Mathf.Clamp(nuevaX, -limiteLateralX, limiteLateralX);
+
         transform.position = new Vector3(nuevaX, transform.position.y, nuevaZ);
 
-        // 4. Lógica de disparo con enfriamiento (cooldown)
-        temporizadorDisparo -= Time.deltaTime;
-        if (temporizadorDisparo <= 0f && distanciaZ > 15f)
+        // 4. Solo dispara mientras esté por delante de la nave con margen suficiente
+        if (JugadorEstaDelante(distanciaZ))
         {
-            Disparar();
-            temporizadorDisparo = cadenciaDisparo;
+            temporizadorDisparo -= Time.deltaTime;
+            if (temporizadorDisparo <= 0f)
+            {
+                Disparar();
+                temporizadorDisparo = cadenciaDisparo;
+            }
         }
+    }
+
+    private bool JugadorEstaDelante(float distanciaZ)
+    {
+        return distanciaZ > distanciaMinimaDisparo && distanciaZ <= distanciaActivacion;
     }
 
     void Disparar()
     {
-        if (balaEnemigaPrefab == null) return;
+        if (balaEnemigaPrefab == null || jugador == null) return;
+
+        // Doble seguridad: si la nave ya está al lado o detrás, cancela el disparo
+        float distanciaZ = transform.position.z - jugador.position.z;
+        if (!JugadorEstaDelante(distanciaZ)) return;
 
         Vector3 origen = (puntoDisparo != null) ? puntoDisparo.position : transform.position;
         GameObject bala = Instantiate(balaEnemigaPrefab, origen, Quaternion.identity);
 
-        // Orienta la bola directamente hacia la posición actual del jugador
+        // Orienta la bala directamente hacia la posición actual del jugador
         bala.transform.LookAt(jugador.position);
     }
 
-    // Este método lo llamará el láser o bomba del jugador al impactar
     public void RecibirDanio(int cantidad)
     {
         vida -= cantidad;
@@ -100,19 +121,16 @@ public class EnemigoA : MonoBehaviour
 
     void Morir()
     {
-        // Respuesta visual (partículas) exigida en el apartado de interactividad
         if (explosionPrefab != null)
         {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
 
-        // Respuesta sonora independiente de la destrucción del objeto
         if (sonidoExplosion != null)
         {
             AudioSource.PlayClipAtPoint(sonidoExplosion, transform.position);
         }
 
-        // Probabilidad de soltar un ítem recolectable (Supply Ring, Laser Upgrade, etc.)
         if (itemsDrop != null && itemsDrop.Length > 0 && Random.value <= probabilidadDrop)
         {
             int indiceAleatorio = Random.Range(0, itemsDrop.Length);
@@ -125,13 +143,15 @@ public class EnemigoA : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // Si el enemigo choca físicamente contra la nave del jugador
     void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
         {
-            // Llama al método de recibir daño del script del jugador
-            other.SendMessage("RecibirDanio", danioPorChoque, SendMessageOptions.DontRequireReceiver);
+            SistemaEscudoYVidas saludJugador = other.GetComponentInParent<SistemaEscudoYVidas>();
+            if (saludJugador != null)
+            {
+                saludJugador.RecibirDaño(danioPorChoque);
+            }
             Morir();
         }
     }

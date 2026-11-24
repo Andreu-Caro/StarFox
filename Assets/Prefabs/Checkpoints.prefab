@@ -84,7 +84,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 12, y: 8, z: 2}
+  m_Size: {x: 50, y: 15, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &7411523124910799003
 MonoBehaviour:
@@ -141,7 +141,7 @@ GameObject:
   m_Component:
   - component: {fileID: 469885476164536565}
   m_Layer: 0
-  m_Name: Punto_0_Inicio
+  m_Name: Start_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -174,7 +174,7 @@ GameObject:
   - component: {fileID: 4249926976340298815}
   - component: {fileID: 3490819090944074426}
   m_Layer: 0
-  m_Name: Punto_3_Boss
+  m_Name: Boss_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -215,7 +215,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 12, y: 8, z: 2}
+  m_Size: {x: 50, y: 15, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3490819090944074426
 MonoBehaviour:
@@ -273,7 +273,7 @@ GameObject:
   - component: {fileID: 4444067911521897067}
   - component: {fileID: 6856742714830826687}
   m_Layer: 0
-  m_Name: GestorCheckpoints
+  m_Name: CheckpointManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -365,7 +365,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 12, y: 8, z: 2}
+  m_Size: {x: 50, y: 15, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &89787177182725993
 MonoBehaviour:
