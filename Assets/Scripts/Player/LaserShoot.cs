@@ -13,7 +13,7 @@ public class LaserShoot : MonoBehaviour
     public GameObject redLaserPrefab;
     public int redLaserDamage = 30;
 
-    public int currentLaserLevel = 0;
+    public int currentLaserLevel = 1;
 
     public GameObject normalProjectilePrefab;
     public int normalDamage = 10;
@@ -91,7 +91,7 @@ public class LaserShoot : MonoBehaviour
 
     public void ResetUpgrades()
     {
-        currentLaserLevel = 0;
+        currentLaserLevel = 1;
         normalProjectilePrefab = defaultProjectilePrefab;
         projectileSpeed = defaultProjectileSpeed;
         normalDamage = defaultNormalDamage;
@@ -127,21 +127,25 @@ public class LaserShoot : MonoBehaviour
             case 1: // Azul
                 if (blueLaserPrefab != null) normalProjectilePrefab = blueLaserPrefab;
                 normalDamage = blueLaserDamage;
+                fireCooldown = 0.15f;
                 break;
 
             case 2: // Verde
                 if (greenLaserPrefab != null) normalProjectilePrefab = greenLaserPrefab;
                 normalDamage = greenLaserDamage;
+                fireCooldown = 0.3f;
                 break;
 
             case 3: // Rojo
                 if (redLaserPrefab != null) normalProjectilePrefab = redLaserPrefab;
                 normalDamage = redLaserDamage;
+                fireCooldown = 0.5f;
                 break;
 
             default:
                 normalProjectilePrefab = defaultProjectilePrefab;
                 normalDamage = defaultNormalDamage;
+                fireCooldown = 0.15f;
                 break;
         }
     }

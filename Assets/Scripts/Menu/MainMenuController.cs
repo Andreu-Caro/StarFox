@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,6 +14,17 @@ public class MainMenuController : MonoBehaviour
     public GameObject botonPrev;
     public GameObject botonNext;
 
+    public AudioSource musicaSource;
+    public AudioSource sfxSource;
+    public AudioClip musicaFondo;
+    public AudioClip sonidoHover;
+    public AudioClip sonidoClick;
+
+    [Range(0f, 1f)] public float volumenMusica = 0.5f;
+    [Range(0f, 1f)] public float volumenSfx = 0.8f;
+
+    public float delayCambioEscena = 0.12f;
+
     private int indicePaginaActual = 0;
 
     void Start()
@@ -20,12 +32,54 @@ public class MainMenuController : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         Time.timeScale = 1f;
-
+        ConfigurarMusicaFondo();
         MostrarMenuPrincipal();
+    }
+
+    private void ConfigurarMusicaFondo()
+    {
+        if (musicaSource == null || musicaFondo == null) return;
+
+        musicaSource.clip = musicaFondo;
+        musicaSource.loop = true;
+        musicaSource.volume = volumenMusica;
+        musicaSource.playOnAwake = false;
+
+        if (!musicaSource.isPlaying)
+        {
+            musicaSource.Play();
+        }
+    }
+
+    public void ReproducirHover()
+    {
+        if (sfxSource != null && sonidoHover != null)
+        {
+            sfxSource.PlayOneShot(sonidoHover, volumenSfx);
+        }
+    }
+
+    public void ReproducirClick()
+    {
+        if (sfxSource != null && sonidoClick != null)
+        {
+            sfxSource.PlayOneShot(sonidoClick, volumenSfx);
+        }
     }
 
     public void Jugar()
     {
+        ReproducirClick();
+        StartCoroutine(CargarEscenaConDelay());
+    }
+
+    private IEnumerator CargarEscenaConDelay()
+    {
+        if (delayCambioEscena > 0f)
+        {
+            yield return new WaitForSecondsRealtime(delayCambioEscena);
+        }
+
         SceneManager.LoadScene(gameSceneName);
     }
 
@@ -36,8 +90,15 @@ public class MainMenuController : MonoBehaviour
         if (panelCreditos != null) panelCreditos.SetActive(false);
     }
 
+    public void BotonVolverMenuPrincipal()
+    {
+        ReproducirClick();
+        MostrarMenuPrincipal();
+    }
+
     public void AbrirInstrucciones()
     {
+        ReproducirClick();
         if (panelMenuPrincipal != null) panelMenuPrincipal.SetActive(false);
         if (panelInstrucciones != null) panelInstrucciones.SetActive(true);
         if (panelCreditos != null) panelCreditos.SetActive(false);
@@ -51,6 +112,7 @@ public class MainMenuController : MonoBehaviour
 
         if (indicePaginaActual < paginasInstrucciones.Length - 1)
         {
+            ReproducirClick();
             MostrarPaginaInstrucciones(indicePaginaActual + 1);
         }
     }
@@ -61,6 +123,7 @@ public class MainMenuController : MonoBehaviour
 
         if (indicePaginaActual > 0)
         {
+            ReproducirClick();
             MostrarPaginaInstrucciones(indicePaginaActual - 1);
         }
     }
@@ -90,6 +153,7 @@ public class MainMenuController : MonoBehaviour
 
     public void AbrirCreditos()
     {
+        ReproducirClick();
         if (panelMenuPrincipal != null) panelMenuPrincipal.SetActive(false);
         if (panelInstrucciones != null) panelInstrucciones.SetActive(false);
         if (panelCreditos != null) panelCreditos.SetActive(true);
@@ -97,6 +161,21 @@ public class MainMenuController : MonoBehaviour
 
     public void Salir()
     {
+        StartCoroutine(SalirTrasSonido());
+    }
+
+    private IEnumerator SalirTrasSonido()
+    {
+        ReproducirClick();
+
+        float espera = 0.15f;
+        if (sonidoClick != null)
+        {
+            espera = Mathf.Max(espera, sonidoClick.length);
+        }
+
+        yield return new WaitForSecondsRealtime(espera);
+
         Application.Quit();
 
 #if UNITY_EDITOR

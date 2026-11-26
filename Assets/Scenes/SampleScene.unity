@@ -999,7 +999,7 @@ MonoBehaviour:
   greenLaserDamage: 20
   redLaserPrefab: {fileID: 5227942527899891160, guid: 1292154a7b898e347b3952f3fddd8ec4, type: 3}
   redLaserDamage: 30
-  currentLaserLevel: 0
+  currentLaserLevel: 1
   normalProjectilePrefab: {fileID: 1576680792796457272, guid: bd162c9c51cae654f90d4799a54d09c2, type: 3}
   normalDamage: 10
   gunPoints:
