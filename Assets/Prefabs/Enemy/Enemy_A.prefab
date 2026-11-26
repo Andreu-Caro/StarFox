@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 3035802282492500289}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 55.8}
+  m_LocalPosition: {x: 0, y: 0, z: 7.06}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -129,13 +129,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoA
   vida: 30
   danioPorChoque: 20
-  velocidadZ: 12
-  amplitudZigZag: 6
-  frecuenciaZigZag: 2
-  limiteLateralX: 18
-  distanciaActivacion: 120
+  velocidadZ: 16
+  amplitudZigZag: 9.5
+  frecuenciaZigZag: 1.4
+  limiteLateralX: 19
+  distanciaActivacion: 200
   distanciaDestruccion: -15
-  balaEnemigaPrefab: {fileID: 1656436011487106898, guid: ba2ef37920cc094499cfdc7c59e4214c, type: 3}
+  balaEnemigaPrefab: {fileID: 3887331065332188533, guid: 38e82fc0dcb9b8a4cae0b5f35aac845b, type: 3}
   puntoDisparo: {fileID: 6966032507685806408}
   cadenciaDisparo: 2.5
   distanciaMinimaDisparo: 35
