@@ -10,6 +10,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
     [Header("Daño por Choque con Entorno")]
     public float danioChoquePorDefecto = 25f;
+    [Range(0.1f, 2f)] public float multiplicadorDanioLateral = 1f; // 1 = mismo daño; 0.5 = mitad de daño al rozar con las alas
     public float invulnerabilidadTrasGolpe = 0.8f;
 
     private float timerInvulnerabilidad = 0f;
@@ -35,33 +36,54 @@ public class SistemaEscudoYVidas : MonoBehaviour
         }
     }
 
+    // Detecta tanto choques frontales como roces laterales con las alas
     private void OnCollisionEnter(Collision collision)
     {
-        ProcesarChoqueEntorno(collision.gameObject);
+        ProcesarChoqueEntorno(collision);
     }
 
     private void OnCollisionStay(Collision collision)
     {
-        ProcesarChoqueEntorno(collision.gameObject);
+        ProcesarChoqueEntorno(collision);
     }
 
-    private void ProcesarChoqueEntorno(GameObject objetoChocado)
+    private void ProcesarChoqueEntorno(Collision collision)
     {
-        if (objetoChocado.CompareTag("Building") || objetoChocado.CompareTag("Obstacle"))
+        Transform t = collision.transform;
+        if (!EsObstaculo(t)) return;
+
+        float danio = danioChoquePorDefecto;
+
+        // Busca DanioPorChoque en el collider golpeado o en su objeto padre
+        DanioPorChoque componenteDanio = t.GetComponent<DanioPorChoque>();
+        if (componenteDanio == null)
+            componenteDanio = t.GetComponentInParent<DanioPorChoque>();
+
+        if (componenteDanio != null)
+            danio = componenteDanio.danioEscudo;
+
+        // Comprueba si el impacto es lateral (alas) para aplicar el multiplicador lateral
+        if (collision.contactCount > 0)
         {
-            float danio = danioChoquePorDefecto;
-
-            DanioPorChoque componenteDanio = objetoChocado.GetComponent<DanioPorChoque>();
-            if (componenteDanio == null)
-                componenteDanio = objetoChocado.GetComponentInParent<DanioPorChoque>();
-
-            if (componenteDanio != null)
-                danio = componenteDanio.danioEscudo;
-
-            RecibirDaño(danio);
+            Vector3 normal = collision.GetContact(0).normal;
+            if (normal.z >= -0.55f)
+            {
+                danio *= multiplicadorDanioLateral;
+            }
         }
+
+        RecibirDaño(danio);
     }
 
+    private bool EsObstaculo(Transform t)
+    {
+        if (t.CompareTag("Building") || t.CompareTag("Obstacle")) return true;
+        if (t.GetComponent<DanioPorChoque>() != null || t.GetComponentInParent<DanioPorChoque>() != null) return true;
+        if (t.parent != null && (t.parent.CompareTag("Building") || t.parent.CompareTag("Obstacle"))) return true;
+        return false;
+    }
+
+    // Compatible con balas enemigas (BalaEnemiga / Enemigo_A) y choques
     public void RecibirDaño(float cantidad)
     {
         if (timerInvulnerabilidad > 0f) return;
@@ -89,16 +111,19 @@ public class SistemaEscudoYVidas : MonoBehaviour
         vidasActuales--;
         Debug.Log($"¡Nave destruida! Vidas restantes: {vidasActuales}");
 
+        // 1. Reinicia mejoras de láser
         if (laserShoot != null)
         {
             laserShoot.ResetUpgrades();
         }
 
+        // 2. Restaura escudo y da 2 segundos de invulnerabilidad al reaparecer
         escudoActual = escudoMaximo;
         timerInvulnerabilidad = 2f;
 
         if (vidasActuales > 0)
         {
+            // 3A. Reaparece en el último checkpoint (Checkpoint_1 o Checkpoint_2)
             if (checkpointManager != null)
             {
                 checkpointManager.ReaparecerEnUltimoCheckpoint();
@@ -106,6 +131,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         }
         else
         {
+            // 3B. Game Over: reinicia vidas y vuelve al inicio del nivel
             Debug.Log("GAME OVER - Volviendo al inicio");
             vidasActuales = vidasIniciales;
 
