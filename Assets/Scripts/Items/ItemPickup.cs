@@ -7,11 +7,14 @@ public class ItemPickup : MonoBehaviour
     {
         SmartBomb,
         LaserUpgrade,
-        OneUp
+        OneUp,
+        SupplyRing,
+        SupplyRing2
     }
 
     public ItemType itemType = ItemType.SmartBomb;
     public int amount = 1;
+    public float shieldRestoreAmount = 25f;
 
     public ParticleSystem pickupParticlePrefab;
 
@@ -32,11 +35,15 @@ public class ItemPickup : MonoBehaviour
         if (laser == null) laser = other.GetComponentInChildren<LaserShoot>();
         if (laser == null) laser = FindFirstObjectByType<LaserShoot>();
 
-        if (laser == null && !other.CompareTag("Player"))
+        SistemaEscudoYVidas escudoVidas = other.GetComponentInParent<SistemaEscudoYVidas>();
+        if (escudoVidas == null) escudoVidas = other.GetComponentInChildren<SistemaEscudoYVidas>();
+        if (escudoVidas == null) escudoVidas = FindFirstObjectByType<SistemaEscudoYVidas>();
+
+        if (laser == null && escudoVidas == null && !other.CompareTag("Player"))
             return;
 
         collected = true;
-        ApplyEffect(laser);
+        ApplyEffect(laser, escudoVidas);
 
         if (pickupParticlePrefab != null)
         {
@@ -49,7 +56,7 @@ public class ItemPickup : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private void ApplyEffect(LaserShoot laser)
+    private void ApplyEffect(LaserShoot laser, SistemaEscudoYVidas escudoVidas)
     {
         switch (itemType)
         {
@@ -59,13 +66,28 @@ public class ItemPickup : MonoBehaviour
                 break;
 
             case ItemType.LaserUpgrade:
-                // Aquí conectas tu mejora de láser en LaserShoot (ej. laser.UpgradeLaser(amount);)
-                Debug.Log($"Mejora de láser recogida (+{amount})");
+               if(laser != null)
+                laser.UpgradeLaser(amount);
                 break;
 
+            case ItemType.SupplyRing:
+                if (escudoVidas != null)
+                {
+                    escudoVidas.RecuperarEscudo(shieldRestoreAmount);
+                }
+                break;
+
+            case ItemType.SupplyRing2:
+                if (escudoVidas != null)
+                {
+                    escudoVidas.RecargarEscudoCompleto();
+                }
+                break;
+
+
             case ItemType.OneUp:
-                // Aquí conectas tu vida extra / 1-Up en tu script de vidas/escudo (ej. vidasActuales += amount;)
-                Debug.Log($"1-Up recogido (+{amount} vida)");
+                if (escudoVidas != null)
+                    escudoVidas.vidasActuales += amount;
                 break;
         }
     }

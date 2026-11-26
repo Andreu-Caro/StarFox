@@ -4,49 +4,50 @@ using UnityEngine.InputSystem;
 
 public class LaserShoot : MonoBehaviour
 {
+    public GameObject blueLaserPrefab;
+    public int blueLaserDamage = 10;
+
+    public GameObject greenLaserPrefab;
+    public int greenLaserDamage = 20;
+
+    public GameObject redLaserPrefab;
+    public int redLaserDamage = 30;
+
+    public int currentLaserLevel = 0;
+
     public GameObject normalProjectilePrefab;
-    public GameObject chargedProjectilePrefab;
+    public int normalDamage = 10;
 
     public Transform[] gunPoints; // GunLeft i GunRight
     public Transform aimPoint;    // L'esfera AimPoint
 
     public float projectileSpeed = 80f;
-    public float chargedSpeed = 50f;
-    public int normalDamage;
-    public int chargedDamage;
-    public float laserHitRadius;
+    public float fireCooldown = 0.15f;
+    public float laserHitRadius = 0.8f;
 
     public GameObject bombPrefab;
     public GameObject bombExplosionVfxPrefab;
     public Transform bombSpawnPoint;
-    public int currentBombs;
-    public int maxBombs;
-    public float bombSpeed;
-    public float bombDetonationDistance;
-    public float bombExplosionRadius;
-    public int bombDamage;
-    public float bombCooldown;
-    public float explosionLifetime;
+    public int currentBombs = 3;
+    public int maxBombs = 5;
+    public float bombSpeed = 25.0f;
+    public float bombDetonationDistance = 40.0f;
+    public float bombExplosionRadius = 12.0f;
+    public int bombDamage = 100;
+    public float bombCooldown = 1.0f;
+    public float explosionLifetime = 3.0f;
 
     public AudioSource audioSource;
     public AudioClip normalLaserClip;
-    public AudioClip chargedLaserClip;
-    public AudioClip chargeStartClip;
-    public AudioClip chargeReadyClip;
     public AudioClip bombLaunchClip;
     public AudioClip bombExplosionClip;
 
     public float normalVolume = 0.7f;
-    public float chargedVolume = 0.9f;
-    public float chargeSoundVolume = 0.7f;
     public float bombVolume = 0.9f;
     public Vector2 pitchVariation = new Vector2(0.95f, 1.05f);
 
-    public float holdTimer;
-    public float chargeThreshold = 1.5f;
 
-    private bool isCharging = false;
-    private bool chargeReadyPlayed = false;
+    private float nextFireTime = 0f;
     private float nextBombTime = 0f;
 
     // Estado inicial para reiniciar mejoras al morir
@@ -59,6 +60,10 @@ public class LaserShoot : MonoBehaviour
     {
         currentBombs = Mathf.Clamp(currentBombs, 0, maxBombs);
         GuardarEstadoInicialLaser();
+        if (currentLaserLevel > 0)
+        {
+            ApplyLaserLevel(currentLaserLevel);
+        }
     }
 
     void Update()
@@ -86,12 +91,10 @@ public class LaserShoot : MonoBehaviour
 
     public void ResetUpgrades()
     {
+        currentLaserLevel = 0;
         normalProjectilePrefab = defaultProjectilePrefab;
         projectileSpeed = defaultProjectileSpeed;
         normalDamage = defaultNormalDamage;
-        holdTimer = 0f;
-        isCharging = false;
-        chargeReadyPlayed = false;
 
         if (gunPoints != null && defaultGunPointsActive != null)
         {
@@ -107,6 +110,40 @@ public class LaserShoot : MonoBehaviour
     {
         if (amount <= 0) return;
         currentBombs = Mathf.Clamp(currentBombs + amount, 0, maxBombs);
+    }
+
+    public void UpgradeLaser(int levelsToAdd = 1)
+    {
+        if (levelsToAdd <= 0) return;
+
+        currentLaserLevel = Mathf.Clamp(currentLaserLevel + levelsToAdd, 0, 3);
+        ApplyLaserLevel(currentLaserLevel);
+    }
+
+    private void ApplyLaserLevel(int level)
+    {
+        switch (level)
+        {
+            case 1: // Azul
+                if (blueLaserPrefab != null) normalProjectilePrefab = blueLaserPrefab;
+                normalDamage = blueLaserDamage;
+                break;
+
+            case 2: // Verde
+                if (greenLaserPrefab != null) normalProjectilePrefab = greenLaserPrefab;
+                normalDamage = greenLaserDamage;
+                break;
+
+            case 3: // Rojo
+                if (redLaserPrefab != null) normalProjectilePrefab = redLaserPrefab;
+                normalDamage = redLaserDamage;
+                break;
+
+            default:
+                normalProjectilePrefab = defaultProjectilePrefab;
+                normalDamage = defaultNormalDamage;
+                break;
+        }
     }
 
     void HandleBombInput()
@@ -177,42 +214,10 @@ public class LaserShoot : MonoBehaviour
     {
         if (Mouse.current == null) return;
 
-        bool wasPressed = Mouse.current.leftButton.wasPressedThisFrame;
-        bool isPressing = Mouse.current.leftButton.isPressed;
-        bool wasReleased = Mouse.current.leftButton.wasReleasedThisFrame;
-
-        if (wasPressed)
+        if (Mouse.current.leftButton.isPressed && Time.time >= nextFireTime)
         {
-            isCharging = true;
-            chargeReadyPlayed = false;
-            holdTimer = 0f;
-            PlaySound(chargeStartClip, chargeSoundVolume, useRandomPitch: false);
-        }
-
-        if (isPressing && isCharging)
-        {
-            holdTimer += Time.deltaTime;
-
-            if (!chargeReadyPlayed && holdTimer >= chargeThreshold)
-            {
-                chargeReadyPlayed = true;
-                PlaySound(chargeReadyClip, chargeSoundVolume, useRandomPitch: false);
-            }
-        }
-
-        if (wasReleased)
-        {
-            if (holdTimer >= chargeThreshold)
-            {
-                ShootChargedLaser();
-            }
-            else
-            {
-                ShootNormalLaser();
-            }
-            holdTimer = 0.0f;
-            isCharging = false;
-            chargeReadyPlayed = false;
+            nextFireTime = Time.time + fireCooldown;
+            ShootNormalLaser();
         }
     }
 
@@ -241,35 +246,6 @@ public class LaserShoot : MonoBehaviour
         }
     }
 
-    void ShootChargedLaser()
-    {
-        GameObject prefabToUse = chargedProjectilePrefab != null ? chargedProjectilePrefab : normalProjectilePrefab;
-
-        if (prefabToUse == null || gunPoints.Length == 0) return;
-
-        PlaySound(chargedLaserClip, chargedVolume, useRandomPitch: true);
-
-        foreach (Transform gunPoint in gunPoints)
-        {
-            if (!gunPoint.gameObject.activeInHierarchy) continue;
-
-            Vector3 direction = (aimPoint != null) ? (aimPoint.position - gunPoint.position).normalized : gunPoint.forward;
-            Quaternion rotation = Quaternion.LookRotation(direction);
-
-            GameObject heavyProjectile = Instantiate(prefabToUse, gunPoint.position, rotation);
-
-            Rigidbody rb = heavyProjectile.GetComponent<Rigidbody>();
-            if (rb != null)
-            {
-                rb.linearVelocity = direction * chargedSpeed;
-            }
-
-            heavyProjectile.transform.localScale *= 1.5f;
-
-            Destroy(heavyProjectile, 5f);
-        }
-    }
-
     void PlaySound(AudioClip clip, float volume, bool useRandomPitch)
     {
         if (audioSource == null || clip == null) return;
@@ -277,4 +253,6 @@ public class LaserShoot : MonoBehaviour
         audioSource.pitch = useRandomPitch ? Random.Range(pitchVariation.x, pitchVariation.y) : 1f;
         audioSource.PlayOneShot(clip, volume);
     }
+
+    
 }

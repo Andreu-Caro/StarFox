@@ -120,4 +120,9 @@ public class SistemaEscudoYVidas : MonoBehaviour
     {
         escudoActual = Mathf.Min(escudoMaximo, escudoActual + cantidad);
     }
+
+    public void RecargarEscudoCompleto()
+    {
+        escudoActual = escudoMaximo;
+    }
 }

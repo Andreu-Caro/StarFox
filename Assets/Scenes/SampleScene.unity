@@ -993,16 +993,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07fc44b18cbfbe541a13fd965db03187, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaserShoot
+  blueLaserPrefab: {fileID: 1576680792796457272, guid: bd162c9c51cae654f90d4799a54d09c2, type: 3}
+  blueLaserDamage: 10
+  greenLaserPrefab: {fileID: 5430843194007029527, guid: 7b3cb318f3254714aa10f3ef36c1589c, type: 3}
+  greenLaserDamage: 20
+  redLaserPrefab: {fileID: 5227942527899891160, guid: 1292154a7b898e347b3952f3fddd8ec4, type: 3}
+  redLaserDamage: 30
+  currentLaserLevel: 0
   normalProjectilePrefab: {fileID: 1576680792796457272, guid: bd162c9c51cae654f90d4799a54d09c2, type: 3}
-  chargedProjectilePrefab: {fileID: 1576680792796457272, guid: bd162c9c51cae654f90d4799a54d09c2, type: 3}
+  normalDamage: 10
   gunPoints:
   - {fileID: 677275081}
   - {fileID: 1579870707}
   aimPoint: {fileID: 1644840970}
   projectileSpeed: 80
-  chargedSpeed: 50
-  normalDamage: 15
-  chargedDamage: 50
+  fireCooldown: 0.15
   laserHitRadius: 0.8
   bombPrefab: {fileID: 6960527060381286899, guid: 99a34f35aafd10f45af0fce1f8cde196, type: 3}
   bombExplosionVfxPrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
@@ -1017,18 +1022,11 @@ MonoBehaviour:
   explosionLifetime: 3
   audioSource: {fileID: 640267271}
   normalLaserClip: {fileID: 8300000, guid: 8c3a104a7539ced4e81ea4c523aab8af, type: 3}
-  chargedLaserClip: {fileID: 8300000, guid: 8c3a104a7539ced4e81ea4c523aab8af, type: 3}
-  chargeStartClip: {fileID: 0}
-  chargeReadyClip: {fileID: 0}
   bombLaunchClip: {fileID: 0}
   bombExplosionClip: {fileID: 8300000, guid: efbf0da89b73c6447b7bde3cea86e017, type: 3}
   normalVolume: 0.7
-  chargedVolume: 0.9
-  chargeSoundVolume: 0.7
   bombVolume: 0.9
   pitchVariation: {x: 0.95, y: 1.05}
-  holdTimer: 0
-  chargeThreshold: 1.5
 --- !u!82 &640267271
 AudioSource:
   m_ObjectHideFlags: 0
