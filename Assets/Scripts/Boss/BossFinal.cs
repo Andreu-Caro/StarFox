@@ -37,6 +37,8 @@ public class BossFinal : MonoBehaviour, IDaniable
     public float velocidadMovimiento = 0.6f;
     public float suavizado = 3f;
     public float[] multiplicadorVelocidadPorFase = { 1f, 1.4f, 1.9f };
+    [Tooltip("Actívalo para jefes que caminan (como Granga): solo gira a izquierda/derecha y no se inclina hacia arriba/abajo")]
+    public bool soloGirarEnY = false;
 
     [Header("Ataques")]
     public GameObject balaPrefab;                // El prefab Red (BalaEnemiga)
@@ -246,6 +248,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     private void MirarAlJugador()
     {
         Vector3 dir = jugador.position - transform.position;
+        if (soloGirarEnY) dir.y = 0f;
         if (dir.sqrMagnitude < 0.01f) return;
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 4f * Time.deltaTime);
     }
