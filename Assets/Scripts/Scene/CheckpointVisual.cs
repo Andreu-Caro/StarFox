@@ -11,6 +11,10 @@ public class CheckpointVisual : MonoBehaviour
     public float amplitudFlotacion = 0.35f;
     public float velocidadFlotacion = 2.5f;
 
+    [Header("Feedback al cruzar (opcional)")]
+    public GameObject vfxCrucePrefab;      // Partículas/destello al atravesar el aro
+    public float duracionVfx = 2f;
+
     private Vector3 posInicial;
     private bool activado = false;
 
@@ -41,7 +45,14 @@ public class CheckpointVisual : MonoBehaviour
 
     public void ActivarEfectoCruce()
     {
+        if (activado) return;
         activado = true;
         velocidadGiroAnillo *= 4f;
+
+        if (vfxCrucePrefab != null)
+        {
+            GameObject vfx = Instantiate(vfxCrucePrefab, transform.position, transform.rotation);
+            Destroy(vfx, duracionVfx);
+        }
     }
-}
+}

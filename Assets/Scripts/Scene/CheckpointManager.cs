@@ -13,7 +13,8 @@ public class CheckpointManager : MonoBehaviour
     public Transform checkpoint2;
     public Transform punto3Boss;
 
-    private Transform ultimoCheckpointAlcanzado;
+    private int indiceUltimoCheckpoint = 0;
+    private bool vieneDeRecarga = false;
     private CameraController camController;
 
     private float posXInicialTarget;
@@ -22,10 +23,24 @@ public class CheckpointManager : MonoBehaviour
     private float alturaInicialCamara;
     private Vector3 offsetCamaraSinTarget;
 
+    public int IndiceUltimoCheckpoint => indiceUltimoCheckpoint;
+
+    private Transform[] Puntos => new Transform[] { punto0Inicio, checkpoint1, checkpoint2, punto3Boss };
+
+    void Awake()
+    {
+        // Awake se ejecuta antes que cualquier Start: decidimos aquí si es una partida nueva
+        // o una recarga tras morir / pulsar 0-3, para que SistemaEscudoYVidas lea bien las vidas.
+        vieneDeRecarga = EstadoPartida.recargaPendiente;
+        if (!vieneDeRecarga)
+        {
+            EstadoPartida.NuevaPartida();
+        }
+        EstadoPartida.recargaPendiente = false;
+    }
+
     void Start()
     {
-        ultimoCheckpointAlcanzado = punto0Inicio;
-
         if (camara == null && Camera.main != null)
         {
             camara = Camera.main.transform;
@@ -47,27 +62,36 @@ public class CheckpointManager : MonoBehaviour
         {
             offsetCamaraSinTarget = camara.position - nave.position;
         }
+
+        // Tras una recarga colocamos la nave en el punto guardado
+        indiceUltimoCheckpoint = vieneDeRecarga ? EstadoPartida.indicePunto : 0;
+        if (indiceUltimoCheckpoint > 0)
+        {
+            IrAPunto(Puntos[indiceUltimoCheckpoint]);
+        }
     }
 
     void Update()
     {
         if (Keyboard.current == null || nave == null) return;
 
+        // Teclas 0-3: recargan la escena y empiezan en el punto pedido.
+        // Recargar (en vez de solo teletransportar) garantiza que enemigos, oleadas y boss estén en su estado inicial.
         if (Keyboard.current.digit0Key.wasPressedThisFrame || Keyboard.current.numpad0Key.wasPressedThisFrame)
         {
-            IrAPunto(punto0Inicio);
+            EstadoPartida.RecargarEnPunto(0);
         }
         else if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
         {
-            IrAPunto(checkpoint1);
+            EstadoPartida.RecargarEnPunto(1);
         }
         else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
         {
-            IrAPunto(checkpoint2);
+            EstadoPartida.RecargarEnPunto(2);
         }
         else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
         {
-            IrAPunto(punto3Boss);
+            EstadoPartida.RecargarEnPunto(3);
         }
     }
 
@@ -128,19 +152,54 @@ public class CheckpointManager : MonoBehaviour
         }
 
         Physics.SyncTransforms();
-        ultimoCheckpointAlcanzado = destino;
     }
 
+    // Lo llama ActivadorCheckpoint al cruzar un aro. Solo avanza (nunca retrocede de checkpoint).
     public void RegistrarCheckpoint(Transform punto)
     {
-        if (punto != null)
+        if (punto == null) return;
+
+        // El punto 3 (boss) solo sirve para la tecla 3: el enunciado pide 2 checkpoints,
+        // así que morir contra el boss devuelve al checkpoint 2.
+        int indice = Mathf.Min(IndiceDePunto(punto), 2);
+        if (indice > indiceUltimoCheckpoint)
         {
-            ultimoCheckpointAlcanzado = punto;
+            indiceUltimoCheckpoint = indice;
+            Debug.Log("Checkpoint guardado: " + indice + " (" + punto.name + ")");
         }
     }
 
+    // Tras perder una vida: recarga la escena y reaparece en el último checkpoint
     public void ReaparecerEnUltimoCheckpoint()
     {
-        IrAPunto(ultimoCheckpointAlcanzado);
+        EstadoPartida.RecargarEnPunto(indiceUltimoCheckpoint);
+    }
+
+    // Traduce el Transform que pasa el activador (p. ej. PuntoReaparicion_1) al índice 0-3
+    private int IndiceDePunto(Transform t)
+    {
+        Transform[] puntos = Puntos;
+
+        for (int i = puntos.Length - 1; i >= 0; i--)
+        {
+            Transform p = puntos[i];
+            if (p == null) continue;
+            if (t == p || t.IsChildOf(p) || p.IsChildOf(t)) return i;
+        }
+
+        // Si no hay relación de jerarquía, usa el punto más cercano en Z
+        int mejor = 0;
+        float mejorDist = float.MaxValue;
+        for (int i = 0; i < puntos.Length; i++)
+        {
+            if (puntos[i] == null) continue;
+            float d = Mathf.Abs(puntos[i].position.z - t.position.z);
+            if (d < mejorDist)
+            {
+                mejorDist = d;
+                mejor = i;
+            }
+        }
+        return mejor;
     }
 }
