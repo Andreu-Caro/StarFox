@@ -55,7 +55,11 @@ MonoBehaviour:
   partesBlindaje:
   - {fileID: 6498758118078885574}
   - {fileID: 6503256019355576698}
-  - {fileID: 0}
+  - {fileID: 7376498050068372432}
+  - {fileID: 7371239569467789665}
+  - {fileID: 7966052719107128807}
+  - {fileID: 4729374377140398332}
+  - {fileID: 5266690774170043034}
   multiplicadorDanioConBlindaje: 0.25
   danioPorContacto: 30
   distanciaActivacion: 80
@@ -639,13 +643,52 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5173260832346328530, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7742673894231927595}
+    - targetCorrespondingSourceObject: {fileID: 487397459878708771, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7376498050068372432}
+    - targetCorrespondingSourceObject: {fileID: 787866288188913252, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7371239569467789665}
+    - targetCorrespondingSourceObject: {fileID: -3927271114049952210, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7966052719107128807}
     - targetCorrespondingSourceObject: {fileID: -5596178744385662886, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6503256019355576698}
     - targetCorrespondingSourceObject: {fileID: -5596178744385662886, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6285269727730142992}
+    - targetCorrespondingSourceObject: {fileID: 2706140207407686307, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4729374377140398332}
+    - targetCorrespondingSourceObject: {fileID: -6773111288952124746, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5266690774170043034}
   m_SourcePrefab: {fileID: 100100000, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+--- !u!1 &2412166678689945452 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -3927271114049952210, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+  m_PrefabInstance: {fileID: 7495743959751160130}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7966052719107128807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2412166678689945452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParteDestructible
+  boss: {fileID: 0}
+  vida: 150
+  danioAlBossAlDestruirse: 60
+  explosionPrefab: {fileID: 0}
+  piezasExtra: []
+  colorGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionFlash: 0.06
 --- !u!1 &3444451327844727952 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5173260832346328530, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
@@ -691,6 +734,54 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 129, y: 81, z: 321}
   m_Center: {x: 214.746, y: 593.297, z: -7.5}
+--- !u!1 &5334276547004955636 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6773111288952124746, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+  m_PrefabInstance: {fileID: 7495743959751160130}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5266690774170043034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5334276547004955636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParteDestructible
+  boss: {fileID: 0}
+  vida: 150
+  danioAlBossAlDestruirse: 60
+  explosionPrefab: {fileID: 0}
+  piezasExtra: []
+  colorGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionFlash: 0.06
+--- !u!1 &5586749717335806945 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2706140207407686307, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+  m_PrefabInstance: {fileID: 7495743959751160130}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4729374377140398332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5586749717335806945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParteDestructible
+  boss: {fileID: 0}
+  vida: 150
+  danioAlBossAlDestruirse: 60
+  explosionPrefab: {fileID: 0}
+  piezasExtra: []
+  colorGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionFlash: 0.06
 --- !u!1 &6507800959323889944 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -5596178744385662886, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
@@ -736,6 +827,54 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 129, y: 81, z: 321}
   m_Center: {x: -218.228, y: 592.599, z: -7.5}
+--- !u!1 &7127275560203323174 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 787866288188913252, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+  m_PrefabInstance: {fileID: 7495743959751160130}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7371239569467789665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7127275560203323174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParteDestructible
+  boss: {fileID: 0}
+  vida: 150
+  danioAlBossAlDestruirse: 60
+  explosionPrefab: {fileID: 0}
+  piezasExtra: []
+  colorGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionFlash: 0.06
+--- !u!1 &7981977240818743137 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 487397459878708771, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+  m_PrefabInstance: {fileID: 7495743959751160130}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7376498050068372432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7981977240818743137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParteDestructible
+  boss: {fileID: 0}
+  vida: 150
+  danioAlBossAlDestruirse: 60
+  explosionPrefab: {fileID: 0}
+  piezasExtra: []
+  colorGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionFlash: 0.06
 --- !u!4 &8037942473173112489 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
