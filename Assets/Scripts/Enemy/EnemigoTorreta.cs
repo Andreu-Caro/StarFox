@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class EnemigoTorreta : MonoBehaviour
+public class EnemigoTorreta : MonoBehaviour, IDaniable
 {
     [Header("Estadísticas y Combate")]
     public int vida = 45;
@@ -33,6 +33,16 @@ public class EnemigoTorreta : MonoBehaviour
     private Transform jugador;
     private float temporizadorEnfriamiento;
     private bool disparandoRafaga = false;
+
+    private bool muerto = false;
+
+    void Awake()
+    {
+        // Los colliders del enemigo deben ser trigger: si no, OnTriggerEnter nunca se llama al chocar
+        // con la nave (que tiene collider sólido) y el choque no hacía daño.
+        foreach (Collider c in GetComponentsInChildren<Collider>())
+            c.isTrigger = true;
+    }
 
     void Start()
     {
@@ -127,6 +137,7 @@ public class EnemigoTorreta : MonoBehaviour
 
     public void RecibirDanio(int cantidad)
     {
+        if (muerto) return;
         vida -= cantidad;
         if (vida <= 0)
         {
@@ -136,25 +147,24 @@ public class EnemigoTorreta : MonoBehaviour
 
     void Morir()
     {
+        if (muerto) return;
+        muerto = true;
+
         if (explosionPrefab != null)
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
 
         if (sonidoExplosion != null)
             AudioSource.PlayClipAtPoint(sonidoExplosion, transform.position);
 
-        if (itemsDrop != null && itemsDrop.Length > 0 && Random.value <= probabilidadDrop)
-        {
-            int indiceAleatorio = Random.Range(0, itemsDrop.Length);
-            if (itemsDrop[indiceAleatorio] != null)
-                Instantiate(itemsDrop[indiceAleatorio], transform.position, Quaternion.identity);
-        }
+        SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 
         Destroy(gameObject);
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (muerto) return;
+        if (other.CompareTag("Player") || other.GetComponentInParent<SistemaEscudoYVidas>() != null)
         {
             SistemaEscudoYVidas saludJugador = other.GetComponentInParent<SistemaEscudoYVidas>();
             if (saludJugador != null)
@@ -165,4 +175,4 @@ public class EnemigoTorreta : MonoBehaviour
     }
 
 
-}
+}

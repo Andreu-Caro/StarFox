@@ -9,6 +9,23 @@ public class BalaEnemiga : MonoBehaviour
 
     private Transform jugador;
 
+    void Awake()
+    {
+        // El prefab Red tenía Rigidbody dinámico con gravedad y collider sólido:
+        // la bala caía y OnTriggerEnter nunca se llamaba contra la nave (que tampoco es trigger).
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.useGravity = false;
+            rb.isKinematic = true;
+        }
+
+        foreach (Collider c in GetComponentsInChildren<Collider>())
+        {
+            c.isTrigger = true;
+        }
+    }
+
     void Start()
     {
         MoveShip nave = FindFirstObjectByType<MoveShip>();
@@ -41,7 +58,7 @@ public class BalaEnemiga : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (other.CompareTag("Player") || other.GetComponentInParent<SistemaEscudoYVidas>() != null)
         {
             SistemaEscudoYVidas salud = other.GetComponentInParent<SistemaEscudoYVidas>();
             if (salud != null)
@@ -66,4 +83,4 @@ public class BalaEnemiga : MonoBehaviour
             Destroy(gameObject);
         }
     }
-}
+}

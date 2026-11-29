@@ -265,18 +265,18 @@ MonoBehaviour:
   aimPoint: {fileID: 0}
   projectileSpeed: 80
   chargedSpeed: 50
-  normalDamage: 0
-  chargedDamage: 0
+  normalDamage: 10
+  chargedDamage: 40
   laserHitRadius: 0
   bombPrefab: {fileID: 0}
   bombExplosionVfxPrefab: {fileID: 0}
   bombSpawnPoint: {fileID: 0}
-  currentBombs: 0
-  maxBombs: 0
+  currentBombs: 3
+  maxBombs: 9
   bombSpeed: 0
   bombDetonationDistance: 0
-  bombExplosionRadius: 0
-  bombDamage: 0
+  bombExplosionRadius: 12
+  bombDamage: 60
   bombCooldown: 0
   explosionLifetime: 0
   audioSource: {fileID: 0}
@@ -293,6 +293,14 @@ MonoBehaviour:
   pitchVariation: {x: 0.95, y: 1.05}
   holdTimer: 0
   chargeThreshold: 1.5
+  chargedExplosionRadius: 4
+  laserImpactVfxPrefab: {fileID: 0}
+  bombContactRadius: 2
+  maxLaserLevel: 2
+  damageMultiplierPerLevel: 1
+  projectileScalePerLevel: 0.35
+  upgradedProjectilePrefabs: []
+  upgradeClip: {fileID: 0}
 --- !u!114 &8947473781102803236
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -312,6 +320,11 @@ MonoBehaviour:
   danioChoquePorDefecto: 25
   multiplicadorDanioLateral: 1
   invulnerabilidadTrasGolpe: 1.5
+  retardoReaparicion: 2.5
+  explosionNavePrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
+  sonidoDestruccion: {fileID: 0}
+  ocultarNaveAlMorir: 1
+  escenaGameOver: 
 --- !u!82 &794918549735416131
 AudioSource:
   m_ObjectHideFlags: 0

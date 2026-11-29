@@ -45,6 +45,19 @@ public class LaserShoot : MonoBehaviour
     public float holdTimer;
     public float chargeThreshold = 1.5f;
 
+    [Header("Impacto de proyectiles (añadido por AG)")]
+    public float chargedExplosionRadius = 4f;   // Daño en área del disparo cargado
+    public GameObject laserImpactVfxPrefab;     // Opcional: chispa al impactar
+    public float bombContactRadius = 2f;        // La bomba explota antes si toca a un enemigo
+
+    [Header("Laser Upgrade (añadido por AG)")]
+    public int maxLaserLevel = 2;                       // 0 = base, 1 = mejora, 2 = hyper
+    public float damageMultiplierPerLevel = 1f;         // +100% de daño por nivel
+    public float projectileScalePerLevel = 0.35f;       // El láser se ve más gordo con cada nivel
+    public GameObject[] upgradedProjectilePrefabs;      // Opcional: [0] prefab nivel 1, [1] prefab nivel 2 (otro color)
+    public AudioClip upgradeClip;
+    public int LaserLevel { get; private set; } = 0;
+
     private bool isCharging = false;
     private bool chargeReadyPlayed = false;
     private float nextBombTime = 0f;
@@ -57,6 +70,17 @@ public class LaserShoot : MonoBehaviour
 
     void Start()
     {
+        // En el prefab Ship estos valores estaban a 0: sin daño los enemigos no mueren
+        // y con maxBombs = 0 no se pueden tener bombas. Ponemos valores por defecto razonables.
+        if (normalDamage <= 0) { normalDamage = 10; Debug.LogWarning("LaserShoot: normalDamage era 0, se usa 10. Ajustadlo en el Inspector."); }
+        if (chargedDamage <= 0) { chargedDamage = 40; Debug.LogWarning("LaserShoot: chargedDamage era 0, se usa 40."); }
+        if (maxBombs <= 0) { maxBombs = 9; currentBombs = Mathf.Max(currentBombs, 3); Debug.LogWarning("LaserShoot: maxBombs era 0, se usa 9 (empezando con 3)."); }
+        if (bombDamage <= 0) { bombDamage = 60; Debug.LogWarning("LaserShoot: bombDamage era 0, se usa 60."); }
+        if (bombExplosionRadius <= 0f) bombExplosionRadius = 12f;
+        if (bombSpeed <= 0f) bombSpeed = 60f;
+        if (bombDetonationDistance <= 0f) bombDetonationDistance = 60f;
+        if (explosionLifetime <= 0f) explosionLifetime = 3f;
+
         currentBombs = Mathf.Clamp(currentBombs, 0, maxBombs);
         GuardarEstadoInicialLaser();
     }
@@ -89,6 +113,7 @@ public class LaserShoot : MonoBehaviour
         normalProjectilePrefab = defaultProjectilePrefab;
         projectileSpeed = defaultProjectileSpeed;
         normalDamage = defaultNormalDamage;
+        LaserLevel = 0;
         holdTimer = 0f;
         isCharging = false;
         chargeReadyPlayed = false;
@@ -101,6 +126,39 @@ public class LaserShoot : MonoBehaviour
                     gunPoints[i].gameObject.SetActive(defaultGunPointsActive[i]);
             }
         }
+    }
+
+    // Lo llama el ítem Laser Upgrade. Cada nivel sube el daño y, si hay prefab asignado, cambia el láser.
+    public void MejorarLaser()
+    {
+        if (LaserLevel >= maxLaserLevel)
+        {
+            Debug.Log("Láser ya al máximo");
+            return;
+        }
+
+        LaserLevel++;
+        normalDamage = Mathf.RoundToInt(defaultNormalDamage * (1f + damageMultiplierPerLevel * LaserLevel));
+
+        int idx = LaserLevel - 1;
+        if (upgradedProjectilePrefabs != null && idx < upgradedProjectilePrefabs.Length && upgradedProjectilePrefabs[idx] != null)
+        {
+            normalProjectilePrefab = upgradedProjectilePrefabs[idx];
+        }
+
+        PlaySound(upgradeClip, normalVolume, useRandomPitch: false);
+        Debug.Log($"Láser mejorado a nivel {LaserLevel} (daño {normalDamage})");
+    }
+
+    // Configura el proyectil recién creado para que haga daño
+    private void ConfigurarProyectil(GameObject proyectil, int danio, float radio)
+    {
+        ProyectilJugador pj = proyectil.GetComponent<ProyectilJugador>();
+        if (pj == null) pj = proyectil.AddComponent<ProyectilJugador>();
+
+        pj.danio = danio;
+        pj.radioExplosion = radio;
+        if (pj.vfxImpactoPrefab == null) pj.vfxImpactoPrefab = laserImpactVfxPrefab;
     }
 
     public void AddBombs(int amount)
@@ -151,7 +209,7 @@ public class LaserShoot : MonoBehaviour
             float step = bombSpeed * Time.deltaTime;
             bomb.transform.position += direction * step;
 
-            if (Vector3.Distance(startPos, bomb.transform.position) >= bombDetonationDistance)
+            if (Vector3.Distance(startPos, bomb.transform.position) >= bombDetonationDistance || BombaTocaEnemigo(bomb.transform.position))
             {
                 DetonateBomb(bomb.transform.position);
                 Destroy(bomb);
@@ -162,8 +220,27 @@ public class LaserShoot : MonoBehaviour
         }
     }
 
+    private bool BombaTocaEnemigo(Vector3 pos)
+    {
+        Collider[] cols = Physics.OverlapSphere(pos, bombContactRadius, ~0, QueryTriggerInteraction.Collide);
+        foreach (Collider c in cols)
+        {
+            if (c.GetComponentInParent<IDaniable>() != null) return true;
+        }
+        return false;
+    }
+
     public void DetonateBomb(Vector3 explosionPos)
     {
+        // Daño en área a enemigos/boss y limpieza de balas enemigas (como en Star Fox)
+        ProyectilJugador.DanioEnArea(explosionPos, bombExplosionRadius, bombDamage);
+
+        foreach (Collider c in Physics.OverlapSphere(explosionPos, bombExplosionRadius, ~0, QueryTriggerInteraction.Collide))
+        {
+            BalaEnemiga bala = c.GetComponentInParent<BalaEnemiga>();
+            if (bala != null) Destroy(bala.gameObject);
+        }
+
         if (bombExplosionVfxPrefab != null)
         {
             GameObject explosion = Instantiate(bombExplosionVfxPrefab, explosionPos, Quaternion.identity);
@@ -230,6 +307,8 @@ public class LaserShoot : MonoBehaviour
             Quaternion rotation = Quaternion.LookRotation(direction);
 
             GameObject projectile = Instantiate(normalProjectilePrefab, gunPoint.position, rotation);
+            ConfigurarProyectil(projectile, normalDamage, 0f);
+            if (LaserLevel > 0) projectile.transform.localScale *= 1f + projectileScalePerLevel * LaserLevel;
 
             Rigidbody rb = projectile.GetComponent<Rigidbody>();
             if (rb != null)
@@ -257,6 +336,7 @@ public class LaserShoot : MonoBehaviour
             Quaternion rotation = Quaternion.LookRotation(direction);
 
             GameObject heavyProjectile = Instantiate(prefabToUse, gunPoint.position, rotation);
+            ConfigurarProyectil(heavyProjectile, chargedDamage, chargedExplosionRadius);
 
             Rigidbody rb = heavyProjectile.GetComponent<Rigidbody>();
             if (rb != null)
@@ -277,4 +357,4 @@ public class LaserShoot : MonoBehaviour
         audioSource.pitch = useRandomPitch ? Random.Range(pitchVariation.x, pitchVariation.y) : 1f;
         audioSource.PlayOneShot(clip, volume);
     }
-}
+}
