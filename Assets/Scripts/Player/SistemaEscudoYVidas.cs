@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class SistemaEscudoYVidas : MonoBehaviour
@@ -13,6 +14,16 @@ public class SistemaEscudoYVidas : MonoBehaviour
     [Range(0.1f, 2f)] public float multiplicadorDanioLateral = 1f; // 1 = mismo daño; 0.5 = mitad de daño al rozar con las alas
     public float invulnerabilidadTrasGolpe = 0.8f;
 
+    [Header("Destrucción y reaparición (añadido por AG)")]
+    public float retardoReaparicion = 2.5f;      // Tiempo entre la explosión y la recarga en el checkpoint
+    public GameObject explosionNavePrefab;       // Opcional: p. ej. BigExplosion
+    public AudioClip sonidoDestruccion;
+    public bool ocultarNaveAlMorir = true;
+    public string escenaGameOver = "";           // Opcional: escena a cargar al quedarse sin vidas (vacío = reiniciar el nivel)
+
+    public bool EstaDestruida => destruida;
+    private bool destruida = false;
+
     private float timerInvulnerabilidad = 0f;
     private CheckpointManager checkpointManager;
     private MoveShip moveShip;
@@ -21,7 +32,11 @@ public class SistemaEscudoYVidas : MonoBehaviour
     void Start()
     {
         escudoActual = escudoMaximo;
-        vidasActuales = vidasIniciales;
+
+        // Las vidas se guardan en EstadoPartida para que sobrevivan a la recarga de la escena
+        if (EstadoPartida.vidas < 0)
+            EstadoPartida.vidas = vidasIniciales;
+        vidasActuales = EstadoPartida.vidas;
 
         checkpointManager = FindFirstObjectByType<CheckpointManager>();
         moveShip = GetComponent<MoveShip>();
@@ -86,6 +101,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
     // Compatible con balas enemigas (BalaEnemiga / Enemigo_A) y choques
     public void RecibirDaño(float cantidad)
     {
+        if (destruida) return;
         if (timerInvulnerabilidad > 0f) return;
         if (moveShip != null && (moveShip.isInvulnerable || moveShip.isRolling)) return;
 
@@ -108,36 +124,68 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
     private void PerderVida()
     {
+        if (destruida) return;
+        destruida = true;
+
         vidasActuales--;
+        EstadoPartida.vidas = vidasActuales;
         Debug.Log($"¡Nave destruida! Vidas restantes: {vidasActuales}");
 
-        // 1. Reinicia mejoras de láser
+        // Las mejoras del láser se pierden al morir (además la escena se recarga)
         if (laserShoot != null)
         {
             laserShoot.ResetUpgrades();
         }
 
-        // 2. Restaura escudo y da 2 segundos de invulnerabilidad al reaparecer
-        escudoActual = escudoMaximo;
-        timerInvulnerabilidad = 2f;
+        StartCoroutine(SecuenciaDestruccion());
+    }
+
+    // Ya no se reinicia al instante: la nave explota, se queda quieta un momento y después
+    // se recarga la escena en el último checkpoint (así enemigos y oleadas vuelven a aparecer).
+    // AH puede ampliar aquí la animación de muerte (tarjeta de la semana 4).
+    private IEnumerator SecuenciaDestruccion()
+    {
+        if (moveShip != null) moveShip.enabled = false;
+        if (laserShoot != null) laserShoot.enabled = false;
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.isKinematic = true;
+        }
+
+        if (explosionNavePrefab != null)
+            Destroy(Instantiate(explosionNavePrefab, transform.position, Quaternion.identity), 5f);
+
+        if (sonidoDestruccion != null)
+            AudioSource.PlayClipAtPoint(sonidoDestruccion, transform.position);
+
+        if (ocultarNaveAlMorir)
+        {
+            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+                r.enabled = false;
+        }
+
+        yield return new WaitForSeconds(retardoReaparicion);
 
         if (vidasActuales > 0)
         {
-            // 3A. Reaparece en el último checkpoint (Checkpoint_1 o Checkpoint_2)
+            // Reaparece en el último checkpoint (0 = inicio, 1 o 2)
             if (checkpointManager != null)
-            {
                 checkpointManager.ReaparecerEnUltimoCheckpoint();
-            }
+            else
+                EstadoPartida.RecargarEnPunto(0);
         }
         else
         {
-            // 3B. Game Over: reinicia vidas y vuelve al inicio del nivel
-            Debug.Log("GAME OVER - Volviendo al inicio");
-            vidasActuales = vidasIniciales;
+            // Game Over: vidas al máximo y vuelta al inicio del nivel (o a la escena de Game Over si existe)
+            Debug.Log("GAME OVER");
+            EstadoPartida.vidas = vidasIniciales;
 
-            if (checkpointManager != null)
+            if (!EstadoPartida.CargarEscenaSiExiste(escenaGameOver))
             {
-                checkpointManager.IrAPunto(checkpointManager.punto0Inicio);
+                EstadoPartida.RecargarEnPunto(0);
             }
         }
     }
@@ -146,9 +194,4 @@ public class SistemaEscudoYVidas : MonoBehaviour
     {
         escudoActual = Mathf.Min(escudoMaximo, escudoActual + cantidad);
     }
-
-    public void RecargarEscudoCompleto()
-    {
-        escudoActual = escudoMaximo;
-    }
-}
+}
