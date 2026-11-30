@@ -183,7 +183,12 @@ public class SistemaEscudoYVidas : MonoBehaviour
             Debug.Log("GAME OVER");
             EstadoPartida.vidas = vidasIniciales;
 
-            if (!EstadoPartida.CargarEscenaSiExiste(escenaGameOver))
+            GameFlowController flow = FindFirstObjectByType<GameFlowController>();
+            if (flow != null)
+            {
+                flow.MostrarDerrota();
+            }
+            else
             {
                 EstadoPartida.RecargarEnPunto(0);
             }
