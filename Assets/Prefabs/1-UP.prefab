@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6328581289076537930}
   - component: {fileID: 7676841141995494256}
-  - component: {fileID: 6607259154253154773}
   - component: {fileID: 4282035014898473952}
   m_Layer: 0
   m_Name: 1-UP
@@ -58,21 +57,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &6607259154253154773
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8980765550162102618}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d01462cab47241a4d9b1e2b5bdbcb0dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
-  itemType: 2
-  amount: 1
-  pickupParticlePrefab: {fileID: 3875371574557252056}
 --- !u!114 &4282035014898473952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,11 +127,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}
---- !u!198 &3875371574557252056 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 4063921271747203159, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}
-  m_PrefabInstance: {fileID: 985698118744197519}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5793306748167747698 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6757672116036678141, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}

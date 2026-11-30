@@ -513,10 +513,14 @@ public class BossFinal : MonoBehaviour, IDaniable
         yield return new WaitForSeconds(retardoVictoria);
 
         // Partida terminada: a créditos (o a la escena 0, que debería ser el menú)
-        EstadoPartida.NuevaPartida();
-        if (!EstadoPartida.CargarEscenaSiExiste(escenaVictoria))
+        GameFlowController flow = FindFirstObjectByType<GameFlowController>();
+        if (flow != null)
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+            flow.MostrarVictoria();
+        }
+        else if (pantallaVictoria != null)
+        {
+            pantallaVictoria.SetActive(true);
         }
     }
 

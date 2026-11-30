@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 5518257578674054267}
   - component: {fileID: 1698453755018329901}
-  - component: {fileID: 8507354668623392084}
   - component: {fileID: 8866962384738185073}
   m_Layer: 0
   m_Name: LaserUpgrade
@@ -59,21 +58,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &8507354668623392084
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8174228888133603886}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d01462cab47241a4d9b1e2b5bdbcb0dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
-  itemType: 1
-  amount: 1
-  pickupParticlePrefab: {fileID: 1526732477291950302}
 --- !u!114 &8866962384738185073
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206,11 +190,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}
---- !u!198 &1526732477291950302 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 4063921271747203159, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}
-  m_PrefabInstance: {fileID: 3266791725299703945}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8114900731309396340 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6757672116036678141, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}

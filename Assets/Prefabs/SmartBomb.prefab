@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 5137554287281203381}
   - component: {fileID: 2127637922658992712}
   - component: {fileID: 1926945830116875028}
-  - component: {fileID: 2685974815115850484}
   m_Layer: 0
   m_Name: SmartBomb
   m_TagString: Untagged
@@ -72,21 +71,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemRotator
   rotationSpeed: {x: 0, y: 120, z: 0}
---- !u!114 &2685974815115850484
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6090740986522379507}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d01462cab47241a4d9b1e2b5bdbcb0dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
-  itemType: 0
-  amount: 1
-  pickupParticlePrefab: {fileID: 919469451626076579}
 --- !u!1001 &2617376866482789546
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -362,11 +346,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}
---- !u!198 &919469451626076579 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 4063921271747203159, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}
-  m_PrefabInstance: {fileID: 3794122454928689652}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7597428231091140617 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6757672116036678141, guid: ef3f70ffcf165f34f903f98228496eb0, type: 3}

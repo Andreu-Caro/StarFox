@@ -271,6 +271,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -598770719566166811, guid: 073a401a7aa89ff4bac3e61e38f2628a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 203fd64272667ae4c8bac51e52e9e181, type: 2}
     - target: {fileID: 919132149155446097, guid: 073a401a7aa89ff4bac3e61e38f2628a, type: 3}
       propertyPath: m_Name
       value: Glow
