@@ -9,8 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6252191298015251575}
+  - component: {fileID: -2805762180855453827}
   m_Layer: 0
-  m_Name: RingSilver
+  m_Name: SupplyRing_Silver
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32,6 +33,32 @@ Transform:
   - {fileID: 8106666447753272138}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-2805762180855453827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2846588079186581625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e3e815700d7d8a4aab2ec0878c0e811, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemRecogible
+  tipo: 0
+  cantidad: 35
+  modelo: {fileID: 0}
+  velocidadGiro: {x: 0, y: 120, z: 0}
+  amplitudFlotacion: 0.25
+  velocidadFlotacion: 3
+  duracionAparicion: 0.35
+  radioIman: 9
+  velocidadIman: 30
+  distanciaDestruccion: -15
+  vfxRecogidaPrefab: {fileID: 0}
+  sonidoRecogida: {fileID: 0}
+  volumen: 0.9
+  duracionRecogida: 0.25
 --- !u!1001 &8577689689972292769
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -55,7 +55,7 @@ MonoBehaviour:
   velocidadEmbestidaZ: 42
   giroAlEmbestir: 360
   limiteLateralX: 19
-  explosionPrefab: {fileID: 0}
+  explosionPrefab: {fileID: 2542036086250415612, guid: 4ac22ea833aabe542a99800364d37e71, type: 3}
   sonidoExplosion: {fileID: 0}
   sonidoAceleracion: {fileID: 0}
   itemsDrop:

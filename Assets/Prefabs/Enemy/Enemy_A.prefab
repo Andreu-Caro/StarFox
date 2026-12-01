@@ -113,8 +113,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 15.754929, y: 5.225936, z: 13.090046}
-  m_Center: {x: -0.041893005, y: 1.2851489, z: -0.80218315}
+  m_Size: {x: 15.754929, y: 7.3193235, z: 13.090046}
+  m_Center: {x: -0.041893005, y: 1.3549801, z: -0.80218315}
 --- !u!114 &7696519201304507155
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139,7 +139,7 @@ MonoBehaviour:
   puntoDisparo: {fileID: 6966032507685806408}
   cadenciaDisparo: 2.5
   distanciaMinimaDisparo: 35
-  explosionPrefab: {fileID: 0}
+  explosionPrefab: {fileID: 2542036086250415612, guid: 4ac22ea833aabe542a99800364d37e71, type: 3}
   sonidoExplosion: {fileID: 0}
   itemsDrop:
   - {fileID: 712974168885124137, guid: f3dda6941ab1f524fafe8dcb10201b05, type: 3}
