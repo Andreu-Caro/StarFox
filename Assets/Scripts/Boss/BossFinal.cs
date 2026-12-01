@@ -299,7 +299,7 @@ public class BossFinal : MonoBehaviour, IDaniable
         for (int i = 0; i < numero && estado == Estado.Combate; i++)
         {
             Transform origen = PuntoDisparo(i);
-            Disparar(origen.position, (jugador.position - origen.position).normalized);
+            Disparar(origen.position, (BalaEnemiga.CentroJugador() - origen.position).normalized);
             yield return new WaitForSeconds(intervaloRafaga);
         }
     }
@@ -307,7 +307,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     private void Abanico()
     {
         Transform origen = PuntoDisparo(0);
-        Vector3 dirBase = (jugador.position - origen.position).normalized;
+        Vector3 dirBase = (BalaEnemiga.CentroJugador() - origen.position).normalized;
 
         for (int i = 0; i < balasAbanico; i++)
         {
@@ -320,7 +320,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     private void Anillo()
     {
         Transform origen = PuntoDisparo(0);
-        Vector3 dirBase = (jugador.position - origen.position).normalized;
+        Vector3 dirBase = (BalaEnemiga.CentroJugador() - origen.position).normalized;
         Vector3 perpendicular = Vector3.Cross(dirBase, Vector3.up).normalized;
         if (perpendicular.sqrMagnitude < 0.01f) perpendicular = Vector3.right;
 
@@ -359,6 +359,7 @@ public class BossFinal : MonoBehaviour, IDaniable
         {
             be.velocidad = velocidadBala;
             be.danio = danioBala;
+            be.autoApuntar = false;   // Respeta la dirección del patrón (abanico, anillo...)
         }
 
         if (audioSource != null && sonidoDisparo != null)
@@ -512,15 +513,18 @@ public class BossFinal : MonoBehaviour, IDaniable
 
         yield return new WaitForSeconds(retardoVictoria);
 
-        // Partida terminada: a créditos (o a la escena 0, que debería ser el menú)
+        // Partida terminada: usamos el panel de fin de partida de GameFlowController si está en la escena;
+        // si no, cargamos la escena de créditos (o la escena 0, que debería ser el menú)
+        EstadoPartida.NuevaPartida();
+
         GameFlowController flow = FindFirstObjectByType<GameFlowController>();
         if (flow != null)
         {
             flow.MostrarVictoria();
         }
-        else if (pantallaVictoria != null)
+        else if (!EstadoPartida.CargarEscenaSiExiste(escenaVictoria))
         {
-            pantallaVictoria.SetActive(true);
+            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
         }
     }
 
