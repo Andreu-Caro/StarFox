@@ -36,6 +36,19 @@ public class MoveShip : MonoBehaviour
     public AudioClip barrelRollClip;
     public float barrelRollVolume = 0.8f;
 
+    [Header("Efecto Fantasma (Fade)")]
+    [Range(0.05f, 0.5f)] public float fadeInRatio = 0.2f;
+    [Range(0.05f, 0.5f)] public float fadeOutRatio = 0.3f;
+    [Range(0.05f, 1f)] public float maxGhostAlpha = 0.75f;
+
+    [Header("Secuencia de Caída al Morir")]
+    public float fallDownSpeed = 10f;
+    public float fallForwardMultiplier = 0.25f;
+    public float fallLeftRollAngle = 90f;
+    public ParticleSystem deathSmokeParticles;
+
+    public bool IsFallingOnDeath { get; private set; }
+
     private bool canStartRoll = true;
     private float lastLeftTapTime = -10f;
     private float currentRollAngleZ = 0f;
@@ -45,20 +58,75 @@ public class MoveShip : MonoBehaviour
     private float ultimoReboteFrontal = -10f;
     private float ultimoReboteLateral = -10f;
 
+    private MaterialPropertyBlock ghostMpb;
+    private Rigidbody rb;
+    private bool caidaTerminada = false;
+
     void Start()
     {
+        rb = GetComponent<Rigidbody>();
         shipColliders = GetComponentsInChildren<Collider>();
+        ghostMpb = new MaterialPropertyBlock();
 
         if (shipModel == null)
             shipModel = transform;
 
         if (barrelRollEffectObject != null)
             barrelRollEffectObject.SetActive(false);
+
+        if (deathSmokeParticles != null && deathSmokeParticles.isPlaying)
+            deathSmokeParticles.Stop();
     }
 
     void Update()
     {
+        if (IsFallingOnDeath) return;
         HandleBarrelRollInput();
+    }
+
+    public void StartDeathFall(float duration)
+    {
+        StopAllCoroutines();
+        StartCoroutine(DeathFallRoutine(duration));
+    }
+
+    private IEnumerator DeathFallRoutine(float duration)
+    {
+        IsFallingOnDeath = true;
+        isRolling = false;
+        isInvulnerable = true;
+        canStartRoll = false;
+
+        if (barrelRollEffectObject != null)
+            barrelRollEffectObject.SetActive(false);
+
+        if (barrelRollParticles != null)
+            barrelRollParticles.Stop();
+
+        if (deathSmokeParticles != null && !deathSmokeParticles.isPlaying)
+            deathSmokeParticles.Play();
+
+        Quaternion startRot = shipModel.localRotation;
+        Quaternion targetRot = Quaternion.Euler(0f, startRot.eulerAngles.y, fallLeftRollAngle);
+
+        float elapsed = 0f;
+        float safeDuration = Mathf.Max(0.05f, duration);
+        while (elapsed < safeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / safeDuration);
+            shipModel.localRotation = Quaternion.Slerp(startRot, targetRot, Mathf.SmoothStep(0f, 1f, t));
+            yield return null;
+        }
+        shipModel.localRotation = targetRot; // fija el ángulo final exacto
+        caidaTerminada = true;
+    }
+
+    public void StopDeathFall()
+    {
+        IsFallingOnDeath = false;
+        if (deathSmokeParticles != null)
+            deathSmokeParticles.Stop();
     }
 
     void HandleBarrelRollInput()
@@ -81,6 +149,56 @@ public class MoveShip : MonoBehaviour
         }
     }
 
+    private float CalcularAlfaFantasma(float t)
+    {
+        float fIn = Mathf.Clamp(fadeInRatio, 0.05f, 0.45f);
+        float fOut = Mathf.Clamp(fadeOutRatio, 0.05f, 0.45f);
+
+        float factor = 1f;
+        if (t < fIn)
+        {
+            factor = Mathf.SmoothStep(0f, 1f, t / fIn);
+        }
+        else if (t > 1f - fOut)
+        {
+            float outT = Mathf.Clamp01((t - (1f - fOut)) / fOut);
+            factor = Mathf.SmoothStep(1f, 0f, outT);
+        }
+
+        if (t <= 0.01f || t >= 0.99f) factor = 0f;
+
+        return Mathf.Clamp01(factor * maxGhostAlpha);
+    }
+
+    private void AplicarAlfaFantasma(GameObject targetObj, float alpha)
+    {
+        if (targetObj == null) return;
+
+        alpha = Mathf.Clamp01(alpha);
+        Renderer[] renderers = targetObj.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer r in renderers)
+        {
+            if (r == null) continue;
+            r.GetPropertyBlock(ghostMpb);
+
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseColor"))
+            {
+                Color c = r.sharedMaterial.GetColor("_BaseColor");
+                c.a = alpha;
+                ghostMpb.SetColor("_BaseColor", c);
+            }
+
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_Color"))
+            {
+                Color c = r.sharedMaterial.GetColor("_Color");
+                c.a = alpha;
+                ghostMpb.SetColor("_Color", c);
+            }
+
+            r.SetPropertyBlock(ghostMpb);
+        }
+    }
+
     private IEnumerator LeftBarrelRollRoutine()
     {
         canStartRoll = false;
@@ -89,14 +207,19 @@ public class MoveShip : MonoBehaviour
         currentRollAngleZ = 0f;
 
         if (barrelRollEffectObject != null)
+        {
             barrelRollEffectObject.SetActive(true);
+            AplicarAlfaFantasma(barrelRollEffectObject, 0f);
+        }
 
         if (barrelRollParticles != null)
             barrelRollParticles.Play();
 
+        GameObject vfx = null;
         if (barrelRollVfxPrefab != null)
         {
-            GameObject vfx = Instantiate(barrelRollVfxPrefab, shipModel.position, shipModel.rotation, shipModel);
+            vfx = Instantiate(barrelRollVfxPrefab, shipModel.position, shipModel.rotation, shipModel);
+            AplicarAlfaFantasma(vfx, 0f);
             Destroy(vfx, rollDuration + 1.5f);
         }
 
@@ -113,6 +236,11 @@ public class MoveShip : MonoBehaviour
 
             float targetTilt = -moveAction.ReadValue<Vector2>().x * maxTiltAngle;
             shipModel.localRotation = Quaternion.Euler(0f, 0f, targetTilt + currentRollAngleZ);
+
+            float alpha = CalcularAlfaFantasma(t);
+            AplicarAlfaFantasma(barrelRollEffectObject, alpha);
+            if (vfx != null) AplicarAlfaFantasma(vfx, alpha);
+
             yield return null;
         }
 
@@ -122,7 +250,10 @@ public class MoveShip : MonoBehaviour
         shipModel.localRotation = Quaternion.Euler(0f, 0f, endTilt);
 
         if (barrelRollEffectObject != null)
+        {
+            AplicarAlfaFantasma(barrelRollEffectObject, 0f);
             barrelRollEffectObject.SetActive(false);
+        }
 
         if (barrelRollParticles != null)
             barrelRollParticles.Stop();
@@ -134,6 +265,15 @@ public class MoveShip : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (IsFallingOnDeath)
+        {
+            if (caidaTerminada) return; // se queda quieta en su sitio
+
+            Vector3 fallMove = (Vector3.forward * (forwardSpeed * fallForwardMultiplier)) + (Vector3.down * fallDownSpeed);
+            GetComponent<Rigidbody>().MovePosition(rb.position + fallMove * Time.fixedDeltaTime);
+            return;
+        }
+
         Vector3 velocity = Vector3.forward * forwardSpeed;
 
         Vector2 input = moveAction.ReadValue<Vector2>();
@@ -162,6 +302,7 @@ public class MoveShip : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        if (IsFallingOnDeath) return;
         if (!EsObstaculo(collision.transform) || collision.contactCount == 0) return;
 
         Vector3 normal = collision.GetContact(0).normal;
@@ -192,6 +333,7 @@ public class MoveShip : MonoBehaviour
 
     private void OnCollisionStay(Collision collision)
     {
+        if (IsFallingOnDeath) return;
         // Evita que las alas se queden rozando/pegadas si el jugador sigue pulsando hacia la pared
         if (!EsObstaculo(collision.transform) || collision.contactCount == 0) return;
 
