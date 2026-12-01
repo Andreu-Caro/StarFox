@@ -130,9 +130,14 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
     {
         if (balaEnemigaPrefab == null || jugador == null) return;
 
-        Vector3 origen = (puntoDisparo != null) ? puntoDisparo.position : cabezaTorreta.position;
+        // PuntoDisparo estaba en la base de la torreta (dentro del tejado del edificio).
+        // Si está en la base, disparamos desde la cabeza para que la bala no nazca dentro del edificio.
+        Vector3 origen = cabezaTorreta.position;
+        if (puntoDisparo != null && (puntoDisparo.position - transform.position).sqrMagnitude > 0.01f)
+            origen = puntoDisparo.position;
+
         GameObject bala = Instantiate(balaEnemigaPrefab, origen, Quaternion.identity);
-        bala.transform.LookAt(jugador.position);
+        bala.transform.LookAt(BalaEnemiga.CentroJugador());
     }
 
     public void RecibirDanio(int cantidad)
@@ -143,22 +148,23 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
         {
             Morir();
         }
+        else
+        {
+            FlashGolpe.Flash(gameObject);   // Feedback de impacto
+        }
     }
 
-    void Morir()
+    void Morir(bool porChoque = false)
     {
         if (muerto) return;
         muerto = true;
 
-        if (explosionPrefab != null)
-            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-
-        if (sonidoExplosion != null)
-            AudioSource.PlayClipAtPoint(sonidoExplosion, transform.position);
-
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 
-        Destroy(gameObject);
+        // Animación de muerte en vez de desaparecer de golpe (la explosión y el sonido los lanza la animación)
+        AnimacionMuerteEnemigo.Iniciar(gameObject,
+            porChoque ? AnimacionMuerteEnemigo.Tipo.Inmediata : AnimacionMuerteEnemigo.Tipo.Torreta,
+            explosionPrefab, sonidoExplosion);
     }
 
     void OnTriggerEnter(Collider other)
@@ -170,7 +176,7 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
             if (saludJugador != null)
                 saludJugador.RecibirDaño(danioPorChoque);
 
-            Morir();
+            Morir(true);
         }
     }
 

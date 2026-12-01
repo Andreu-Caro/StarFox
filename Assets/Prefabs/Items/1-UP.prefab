@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6328581289076537930}
   - component: {fileID: 7676841141995494256}
-  - component: {fileID: 4282035014898473952}
+  - component: {fileID: -929842065601780249}
   m_Layer: 0
   m_Name: 1-UP
   m_TagString: Untagged
@@ -57,7 +57,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &4282035014898473952
+--- !u!114 &-929842065601780249
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -66,10 +66,23 @@ MonoBehaviour:
   m_GameObject: {fileID: 8980765550162102618}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f29bf4716663124c855c49f06c469fd, type: 3}
+  m_Script: {fileID: 11500000, guid: 2e3e815700d7d8a4aab2ec0878c0e811, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ItemRotator
-  rotationSpeed: {x: 0, y: 120, z: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::ItemRecogible
+  tipo: 3
+  cantidad: 35
+  modelo: {fileID: 0}
+  velocidadGiro: {x: 0, y: 120, z: 0}
+  amplitudFlotacion: 0.25
+  velocidadFlotacion: 3
+  duracionAparicion: 0.35
+  radioIman: 9
+  velocidadIman: 30
+  distanciaDestruccion: -15
+  vfxRecogidaPrefab: {fileID: 0}
+  sonidoRecogida: {fileID: 0}
+  volumen: 0.9
+  duracionRecogida: 0.25
 --- !u!1001 &985698118744197519
 PrefabInstance:
   m_ObjectHideFlags: 0

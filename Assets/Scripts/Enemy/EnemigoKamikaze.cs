@@ -113,22 +113,23 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
         {
             Morir();
         }
+        else
+        {
+            FlashGolpe.Flash(gameObject);   // Feedback de impacto
+        }
     }
 
-    void Morir()
+    void Morir(bool porChoque = false)
     {
         if (muerto) return;
         muerto = true;
 
-        if (explosionPrefab != null)
-            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-
-        if (sonidoExplosion != null)
-            AudioSource.PlayClipAtPoint(sonidoExplosion, transform.position);
-
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 
-        Destroy(gameObject);
+        // Animación de muerte en vez de desaparecer de golpe (la explosión y el sonido los lanza la animación)
+        AnimacionMuerteEnemigo.Iniciar(gameObject,
+            porChoque ? AnimacionMuerteEnemigo.Tipo.Inmediata : AnimacionMuerteEnemigo.Tipo.Caida,
+            explosionPrefab, sonidoExplosion);
     }
 
     void OnTriggerEnter(Collider other)
@@ -140,7 +141,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
             if (saludJugador != null)
                 saludJugador.RecibirDaño(danioPorChoque);
 
-            Morir();
+            Morir(true);
         }
     }
 }

@@ -5,7 +5,8 @@ public enum TipoItem
 {
     SupplyRing,   // Restaura parte del escudo
     LaserUpgrade, // Mejora el láser (se pierde al morir)
-    Bomba         // Tercer ítem: +1 bomba
+    Bomba,        // Tercer ítem: +1 bomba
+    VidaExtra     // Opcional: 1-UP, +1 vida
 }
 
 // Ítem que se puede recoger con la nave. Sirve tanto para ítems que sueltan los enemigos
@@ -155,6 +156,14 @@ public class ItemRecogible : MonoBehaviour
 
             case TipoItem.Bomba:
                 if (laser != null) laser.AddBombs(Mathf.Max(1, Mathf.RoundToInt(cantidad)));
+                break;
+
+            case TipoItem.VidaExtra:
+                if (salud != null)
+                {
+                    salud.vidasActuales += Mathf.Max(1, Mathf.RoundToInt(cantidad));
+                    EstadoPartida.vidas = salud.vidasActuales;   // Para que se conserve al reaparecer
+                }
                 break;
         }
 
