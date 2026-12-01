@@ -75,7 +75,7 @@ public class ProyectilJugador : MonoBehaviour
             else
                 objetivo.RecibirDanio(danio);
 
-            Consumir(punto);
+            Consumir(punto, true);
             return true;
         }
 
@@ -83,16 +83,32 @@ public class ProyectilJugador : MonoBehaviour
         if (!other.isTrigger)
         {
             if (radioExplosion > 0f) DanioEnArea(punto, radioExplosion, danio);
-            Consumir(punto);
+            Consumir(punto, false);
             return true;
         }
 
         return false;
     }
 
-    private void Consumir(Vector3 punto)
+    private void Consumir(Vector3 punto, bool contraEnemigo)
     {
         usado = true;
+
+        // Chispas al impactar: amarillas contra enemigos, blancas/grises contra el escenario
+        if (radioExplosion > 0f)
+        {
+            EfectosVisuales.Explosion(punto, 0.8f);
+            EfectosVisuales.Sacudir(0.15f, punto);
+        }
+        else if (contraEnemigo)
+        {
+            EfectosVisuales.Chispas(punto, EfectosVisuales.ColorChispa, 10, 12f);
+            EfectosVisuales.Destello(punto, EfectosVisuales.ColorChispa, 1.2f, 0.06f);
+        }
+        else
+        {
+            EfectosVisuales.Chispas(punto, EfectosVisuales.ColorMetal, 6, 8f, 0.18f);
+        }
 
         if (vfxImpactoPrefab != null)
             Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), duracionVfx);

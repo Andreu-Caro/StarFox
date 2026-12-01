@@ -18,6 +18,7 @@ public class EdificioQueCae : MonoBehaviour
     private bool cayendo = false;
     private bool caido = false;
     private float temporizador = 0f;
+    private float altura = 10f;
 
     void Start()
     {
@@ -32,6 +33,9 @@ public class EdificioQueCae : MonoBehaviour
         }
 
         rotacionInicial = transform.localRotation;
+
+        Renderer r = GetComponentInChildren<Renderer>();
+        if (r != null) altura = r.bounds.size.y;
 
         float direccion = (transform.position.x >= 0f) ? 1f : -1f;
         rotacionFinal = rotacionInicial * Quaternion.Euler(0f, 0f, anguloCaida * direccion);
@@ -73,7 +77,13 @@ public class EdificioQueCae : MonoBehaviour
             {
                 cayendo = false;
                 caido = true;
+
+                // Golpe contra el suelo: chispas, polvo y temblor (añadido por AG)
+                Vector3 impacto = transform.position + transform.up * altura * 0.85f;
+                EfectosVisuales.ChispasDireccionales(impacto, Vector3.up, EfectosVisuales.ColorMetal, 24, 12f);
+                EfectosVisuales.Destello(impacto, EfectosVisuales.ColorFuego, 5f, 0.15f);
+                EfectosVisuales.Sacudir(0.35f, impacto, 90f);
             }
         }
     }
-}
+}

@@ -53,7 +53,7 @@ public class ObstaculoDinamico : MonoBehaviour
 
         // Si el obstáculo tiene tag Obstacle y collider sólido, SistemaEscudoYVidas ya aplica daño por choque;
         // la invulnerabilidad tras golpe evita que se cuente dos veces.
-        salud.RecibirDaño(danio);
+        salud.RecibirDaño(danio, other.ClosestPoint(transform.position));
 
         if (vfxImpactoPrefab != null)
             Destroy(Instantiate(vfxImpactoPrefab, other.ClosestPoint(transform.position), Quaternion.identity), 3f);

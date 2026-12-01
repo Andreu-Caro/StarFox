@@ -21,7 +21,13 @@ public class SistemaEscudoYVidas : MonoBehaviour
     public bool ocultarNaveAlMorir = true;
     public string escenaGameOver = "";           // Opcional: escena a cargar al quedarse sin vidas (vacío = reiniciar el nivel)
 
+    [Header("Feedback al recibir daño (añadido por AG)")]
+    public float intervaloParpadeo = 0.06f;      // La nave parpadea mientras es invulnerable, como en Star Fox
+    public float sacudidaPorDanio = 0.012f;      // Sacudida de cámara por punto de daño (25 de daño = 0.3)
+
     public bool EstaDestruida => destruida;
+    private Coroutine rutinaParpadeo;
+    private float ultimoDesvio = -1f;
     private bool destruida = false;
 
     private float timerInvulnerabilidad = 0f;
@@ -78,16 +84,25 @@ public class SistemaEscudoYVidas : MonoBehaviour
             danio = componenteDanio.danioEscudo;
 
         // Comprueba si el impacto es lateral (alas) para aplicar el multiplicador lateral
+        Vector3 punto = transform.position;
+        Vector3 normalChoque = Vector3.back;
         if (collision.contactCount > 0)
         {
-            Vector3 normal = collision.GetContact(0).normal;
+            ContactPoint contacto = collision.GetContact(0);
+            Vector3 normal = contacto.normal;
+            punto = contacto.point;
+            normalChoque = normal;
             if (normal.z >= -0.55f)
             {
                 danio *= multiplicadorDanioLateral;
             }
         }
 
-        RecibirDaño(danio);
+        bool aplicado = RecibirDaño(danio, punto);
+
+        // Chispas rebotando contra la pared (solo cuando el golpe cuenta, no cada frame del roce)
+        if (aplicado)
+            EfectosVisuales.ChispasDireccionales(punto, normalChoque, EfectosVisuales.ColorChispa, 20, 14f);
     }
 
     private bool EsObstaculo(Transform t)
@@ -101,12 +116,40 @@ public class SistemaEscudoYVidas : MonoBehaviour
     // Compatible con balas enemigas (BalaEnemiga / Enemigo_A) y choques
     public void RecibirDaño(float cantidad)
     {
-        if (destruida) return;
-        if (timerInvulnerabilidad > 0f) return;
-        if (moveShip != null && (moveShip.isInvulnerable || moveShip.isRolling)) return;
+        RecibirDaño(cantidad, transform.position);
+    }
+
+    // Versión con el punto de impacto, para colocar las chispas. Devuelve true si el daño se ha aplicado.
+    public bool RecibirDaño(float cantidad, Vector3 punto)
+    {
+        if (destruida) return false;
+
+        // Barrel roll: el golpe rebota con chispas metálicas (como en Star Fox) y no hace daño
+        if (moveShip != null && moveShip.isRolling)
+        {
+            if (Time.time - ultimoDesvio > 0.1f)
+            {
+                EfectosVisuales.Chispas(punto, EfectosVisuales.ColorMetal, 8, 10f, 0.2f);
+                ultimoDesvio = Time.time;
+            }
+            return false;
+        }
+
+        if (timerInvulnerabilidad > 0f) return false;
+        if (moveShip != null && moveShip.isInvulnerable) return false;
 
         escudoActual -= cantidad;
         timerInvulnerabilidad = invulnerabilidadTrasGolpe;
+
+        // Feedback: chispas + destello en el punto de impacto, sacudida de cámara y parpadeo de la nave
+        EfectosVisuales.Chispas(punto, EfectosVisuales.ColorFuego, 14, 10f);
+        EfectosVisuales.Destello(punto, EfectosVisuales.ColorFuego, 2.5f, 0.1f);
+        EfectosVisuales.Sacudir(Mathf.Clamp(cantidad * sacudidaPorDanio, 0.15f, 0.6f));
+        if (escudoActual > 0f)
+        {
+            if (rutinaParpadeo != null) StopCoroutine(rutinaParpadeo);
+            rutinaParpadeo = StartCoroutine(Parpadeo(invulnerabilidadTrasGolpe));
+        }
 
         Debug.Log($"Impacto (-{cantidad}). Escudo: {Mathf.Max(0, escudoActual)}/{escudoMaximo}");
 
@@ -115,11 +158,38 @@ public class SistemaEscudoYVidas : MonoBehaviour
             escudoActual = 0f;
             PerderVida();
         }
+        return true;
     }
 
     public void RecibirDaño(int cantidad)
     {
-        RecibirDaño((float)cantidad);
+        RecibirDaño((float)cantidad, transform.position);
+    }
+
+    // La nave parpadea durante la invulnerabilidad tras un golpe
+    private IEnumerator Parpadeo(float duracion)
+    {
+        Renderer[] rs = GetComponentsInChildren<Renderer>();
+        bool[] estadoOriginal = new bool[rs.Length];
+        for (int i = 0; i < rs.Length; i++) estadoOriginal[i] = rs[i].enabled;
+
+        float t = 0f;
+        bool visible = true;
+        while (t < duracion && !destruida)
+        {
+            visible = !visible;
+            for (int i = 0; i < rs.Length; i++)
+                if (rs[i] != null && estadoOriginal[i]) rs[i].enabled = visible;
+
+            yield return new WaitForSeconds(intervaloParpadeo);
+            t += intervaloParpadeo;
+        }
+
+        if (!destruida)
+            for (int i = 0; i < rs.Length; i++)
+                if (rs[i] != null) rs[i].enabled = estadoOriginal[i];
+
+        rutinaParpadeo = null;
     }
 
     private void PerderVida()
@@ -157,6 +227,9 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
         if (explosionNavePrefab != null)
             Destroy(Instantiate(explosionNavePrefab, transform.position, Quaternion.identity), 5f);
+
+        EfectosVisuales.Explosion(transform.position, 2.5f);
+        EfectosVisuales.Sacudir(1f);
 
         if (sonidoDestruccion != null)
             AudioSource.PlayClipAtPoint(sonidoDestruccion, transform.position);
