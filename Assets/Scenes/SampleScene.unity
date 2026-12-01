@@ -4888,13 +4888,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 367267a8a1cd0ac4fa2958f9d4ce7cb9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SistemaEscudoYVidas
-  escudoMaximo: 100
+  escudoMaximo: 1
   escudoActual: 0
   vidasIniciales: 3
   vidasActuales: 0
   danioChoquePorDefecto: 25
   multiplicadorDanioLateral: 1
   invulnerabilidadTrasGolpe: 1.5
+  duracionCaidaMuerte: 1.4
   retardoReaparicion: 2.5
   explosionNavePrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
   sonidoDestruccion: {fileID: 0}
@@ -5002,6 +5003,13 @@ MonoBehaviour:
   barrelRollAudioSource: {fileID: 7156746627962766632}
   barrelRollClip: {fileID: 8300000, guid: 853236e7214a3b940959148358ba0e9f, type: 3}
   barrelRollVolume: 0.8
+  fadeInRatio: 0.2
+  fadeOutRatio: 0.3
+  maxGhostAlpha: 0.75
+  fallDownSpeed: 10
+  fallForwardMultiplier: 0.25
+  fallLeftRollAngle: 90
+  deathSmokeParticles: {fileID: 0}
 --- !u!224 &1645599212280511000
 RectTransform:
   m_ObjectHideFlags: 0
