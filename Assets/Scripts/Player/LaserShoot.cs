@@ -58,6 +58,20 @@ public class LaserShoot : MonoBehaviour
     public AudioClip upgradeClip;
     public int LaserLevel { get; private set; } = 0;
 
+    [Header("Fogonazo en cañones")]
+    public GameObject muzzleFlashPrefab;
+    public float muzzleFlashLifetime = 0.22f;
+    public float muzzleForwardOffset = 0.6f;
+    public float muzzleBaseScale = 0.45f;
+    public Color[] muzzleColorsPorNivel = new Color[]
+    {
+        new Color(0.4f, 0.7f, 1f),   // Nivel 0: azul estilo escudo
+        new Color(0.35f, 1f, 0.4f),  // Nivel 1: verde mejora
+        new Color(1f, 0.85f, 0.25f)  // Nivel 2: dorado hyper
+    };
+
+    private MaterialPropertyBlock muzzleMpb;
+
     private bool isCharging = false;
     private bool chargeReadyPlayed = false;
     private float nextBombTime = 0f;
@@ -82,6 +96,7 @@ public class LaserShoot : MonoBehaviour
         if (explosionLifetime <= 0f) explosionLifetime = 3f;
 
         currentBombs = Mathf.Clamp(currentBombs, 0, maxBombs);
+        muzzleMpb = new MaterialPropertyBlock();
         GuardarEstadoInicialLaser();
     }
 
@@ -250,6 +265,69 @@ public class LaserShoot : MonoBehaviour
         PlaySound(bombExplosionClip, bombVolume, useRandomPitch: true);
     }
 
+    private void SpawnMuzzleFlash(Transform gunPoint, Quaternion rotation, Vector3 direction, float escalaExtra = 1f)
+    {
+        if (muzzleFlashPrefab == null || gunPoint == null) return;
+
+        int idx = (muzzleColorsPorNivel != null && muzzleColorsPorNivel.Length > 0)
+            ? Mathf.Clamp(LaserLevel, 0, muzzleColorsPorNivel.Length - 1)
+            : 0;
+        Color colorNivel = (muzzleColorsPorNivel != null && muzzleColorsPorNivel.Length > 0)
+            ? muzzleColorsPorNivel[idx]
+            : EfectosVisuales.ColorEscudo;
+        colorNivel.a = 1f;
+
+        Vector3 spawnPos = gunPoint.position + direction.normalized * muzzleForwardOffset;
+        GameObject flash = Instantiate(muzzleFlashPrefab, spawnPos, rotation);
+
+        float escalaPico = muzzleBaseScale * (1f + projectileScalePerLevel * 0.4f * LaserLevel) * escalaExtra;
+        flash.transform.localScale = Vector3.zero;
+
+        ParticleSystem ps = flash.GetComponentInChildren<ParticleSystem>();
+        if (ps != null)
+        {
+            var main = ps.main;
+            main.startColor = colorNivel;
+            ps.Play();
+        }
+
+        if (muzzleMpb == null) muzzleMpb = new MaterialPropertyBlock();
+        foreach (Renderer r in flash.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null) continue;
+            r.GetPropertyBlock(muzzleMpb);
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseColor"))
+                muzzleMpb.SetColor("_BaseColor", colorNivel);
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_Color"))
+                muzzleMpb.SetColor("_Color", colorNivel);
+            r.SetPropertyBlock(muzzleMpb);
+        }
+
+        StartCoroutine(AnimarPulsoMuzzle(flash, spawnPos, escalaPico, Mathf.Max(0.05f, muzzleFlashLifetime)));
+    }
+
+    private IEnumerator AnimarPulsoMuzzle(GameObject flash, Vector3 posicionFija, float escalaPico, float duracion)
+    {
+        float elapsed = 0f;
+        while (flash != null && elapsed < duracion)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duracion);
+
+            // Crece hasta 1.0 en la primera mitad y se encoge hasta 0 en la segunda mitad
+            float curvaPulso = t < 0.4f
+                ? Mathf.SmoothStep(0f, 1f, t / 0.4f)
+                : Mathf.SmoothStep(1f, 0f, (t - 0.4f) / 0.6f);
+
+            flash.transform.position = posicionFija;
+            flash.transform.localScale = Vector3.one * (escalaPico * curvaPulso);
+            yield return null;
+        }
+
+        if (flash != null)
+            Destroy(flash);
+    }
+
     void HandleShootingInput()
     {
         if (Mouse.current == null) return;
@@ -317,6 +395,9 @@ public class LaserShoot : MonoBehaviour
             }
 
             Destroy(projectile, 4.0f);
+
+            SpawnMuzzleFlash(gunPoint, rotation, direction, 1f);
+            EfectosVisuales.Destello(gunPoint.position, EfectosVisuales.ColorEscudo, 1.4f, 0.07f);
         }
     }
 

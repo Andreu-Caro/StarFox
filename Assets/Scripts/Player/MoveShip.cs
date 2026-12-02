@@ -49,6 +49,10 @@ public class MoveShip : MonoBehaviour
 
     public bool IsFallingOnDeath { get; private set; }
 
+    [Header("Motores / Propulsores")]
+    public GameObject engineThrusterObject;
+    public ParticleSystem engineParticles;
+
     private bool canStartRoll = true;
     private float lastLeftTapTime = -10f;
     private float currentRollAngleZ = 0f;
@@ -76,6 +80,12 @@ public class MoveShip : MonoBehaviour
 
         if (deathSmokeParticles != null && deathSmokeParticles.isPlaying)
             deathSmokeParticles.Stop();
+
+        if (engineThrusterObject != null)
+            engineThrusterObject.SetActive(true);
+
+        if (engineParticles != null && !engineParticles.isPlaying)
+            engineParticles.Play();
     }
 
     void Update()
@@ -105,6 +115,12 @@ public class MoveShip : MonoBehaviour
 
         if (deathSmokeParticles != null && !deathSmokeParticles.isPlaying)
             deathSmokeParticles.Play();
+
+        if (engineThrusterObject != null)
+            engineThrusterObject.SetActive(false);
+
+        if (engineParticles != null)
+            engineParticles.Stop();
 
         Quaternion startRot = shipModel.localRotation;
         Quaternion targetRot = Quaternion.Euler(0f, startRot.eulerAngles.y, fallLeftRollAngle);
