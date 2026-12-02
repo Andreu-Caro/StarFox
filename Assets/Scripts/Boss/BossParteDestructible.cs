@@ -18,7 +18,9 @@ public class BossParteDestructible : MonoBehaviour, IDaniable
     public float duracionFlash = 0.06f;
 
     public bool Destruida { get; private set; }
+    public bool TieneCollider => colliders != null && colliders.Length > 0;
 
+    private System.Collections.Generic.List<GameObject> piezasAgregadas = new System.Collections.Generic.List<GameObject>();
     private Renderer[] renderers;
     private Collider[] colliders;
     private MaterialPropertyBlock mpb;
@@ -39,6 +41,24 @@ public class BossParteDestructible : MonoBehaviour, IDaniable
         mpb = new MaterialPropertyBlock();
 
         if (boss == null) boss = GetComponentInParent<BossFinal>();
+    }
+
+    // Une otra malla a esta parte (la usa BossFinal con las partes que no tienen collider):
+    // parpadeará y saldrá despedida junto con esta.
+    public void AgregarPieza(GameObject pieza)
+    {
+        if (pieza == null || pieza == gameObject) return;
+        piezasAgregadas.Add(pieza);
+
+        System.Collections.Generic.List<Renderer> lista = new System.Collections.Generic.List<Renderer>(renderers);
+        lista.AddRange(pieza.GetComponentsInChildren<Renderer>());
+        renderers = lista.ToArray();
+    }
+
+    public Vector3 CentroVisual()
+    {
+        Renderer r = GetComponentInChildren<Renderer>();
+        return r != null ? r.bounds.center : transform.position;
     }
 
     // Centro real de la pieza. Las mallas importadas de .obj tienen el pivote en el origen del modelo
@@ -70,6 +90,9 @@ public class BossParteDestructible : MonoBehaviour, IDaniable
         if (explosionPrefab != null)
             Destroy(Instantiate(explosionPrefab, centro, Quaternion.identity), 4f);
 
+        EfectosVisuales.Explosion(centro, 2f);
+        EfectosVisuales.Sacudir(0.5f);
+
         if (boss != null)
         {
             boss.ParteDestruida(this);
@@ -92,6 +115,8 @@ public class BossParteDestructible : MonoBehaviour, IDaniable
         if (piezasExtra != null)
             foreach (GameObject g in piezasExtra)
                 if (g != null) g.transform.SetParent(pivote, true);
+        foreach (GameObject g in piezasAgregadas)
+            if (g != null) g.transform.SetParent(pivote, true);
 
         Vector3 origen = boss != null ? boss.transform.position + Vector3.up * (centro.y - boss.transform.position.y) : centro;
         Vector3 haciaFuera = centro - origen;

@@ -49,6 +49,8 @@ public class CheckpointVisual : MonoBehaviour
         activado = true;
         velocidadGiroAnillo *= 4f;
 
+        EfectosVisuales.Recogida(transform.position, EfectosVisuales.ColorEscudo, 2.5f);
+
         if (vfxCrucePrefab != null)
         {
             GameObject vfx = Instantiate(vfxCrucePrefab, transform.position, transform.rotation);

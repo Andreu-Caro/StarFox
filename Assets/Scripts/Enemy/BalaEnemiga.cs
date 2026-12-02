@@ -65,6 +65,9 @@ public class BalaEnemiga : MonoBehaviour
         posicionAnterior = transform.position;
         posicionInicial = transform.position;
 
+        // Fogonazo en la boca del cañón
+        EfectosVisuales.Destello(transform.position, EfectosVisuales.ColorLaserEnemigo, 1.5f, 0.08f);
+
         Destroy(gameObject, tiempoVida);
     }
 
@@ -104,14 +107,14 @@ public class BalaEnemiga : MonoBehaviour
             SistemaEscudoYVidas salud = c.GetComponentInParent<SistemaEscudoYVidas>();
             if (salud != null)
             {
-                salud.RecibirDaño(danio);
-                Impactar(hit.point);
+                salud.RecibirDaño(danio, hit.point);
+                Impactar(hit.point, false);
                 return;
             }
 
             if ((c.CompareTag("Obstacle") || c.CompareTag("Building")) && FueraDeZonaSegura())
             {
-                Impactar(hit.point);
+                Impactar(hit.point, true);
                 return;
             }
         }
@@ -125,12 +128,12 @@ public class BalaEnemiga : MonoBehaviour
         SistemaEscudoYVidas salud = other.GetComponentInParent<SistemaEscudoYVidas>();
         if (salud != null)
         {
-            salud.RecibirDaño(danio);
-            Impactar(transform.position);
+            salud.RecibirDaño(danio, transform.position);
+            Impactar(transform.position, false);
         }
         else if ((other.CompareTag("Obstacle") || other.CompareTag("Building")) && FueraDeZonaSegura())
         {
-            Impactar(transform.position);
+            Impactar(transform.position, true);
         }
     }
 
@@ -139,10 +142,14 @@ public class BalaEnemiga : MonoBehaviour
         return (transform.position - posicionInicial).sqrMagnitude > distanciaSeguridad * distanciaSeguridad;
     }
 
-    private void Impactar(Vector3 punto)
+    private void Impactar(Vector3 punto, bool contraEscenario)
     {
         if (usada) return;
         usada = true;
+
+        // El impacto en la nave ya lanza sus efectos en SistemaEscudoYVidas
+        if (contraEscenario)
+            EfectosVisuales.Chispas(punto, EfectosVisuales.ColorLaserEnemigo, 6, 7f, 0.2f);
 
         if (efectoImpactoPrefab != null)
             Destroy(Instantiate(efectoImpactoPrefab, punto, Quaternion.identity), 2f);
