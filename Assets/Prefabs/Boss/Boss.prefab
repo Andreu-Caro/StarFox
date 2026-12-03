@@ -60,6 +60,7 @@ MonoBehaviour:
   - {fileID: 7966052719107128807}
   - {fileID: 4729374377140398332}
   - {fileID: 5266690774170043034}
+  - {fileID: 1865082288515000546}
   multiplicadorDanioConBlindaje: 0.25
   danioPorContacto: 30
   distanciaActivacion: 80
@@ -104,7 +105,7 @@ MonoBehaviour:
   duracionFlash: 0.07
   intensidadTemblor: 0.25
   vfxImpactoPrefab: {fileID: 0}
-  explosionPequenaPrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
+  explosionPequenaPrefab: {fileID: 2542036086250415612, guid: 4ac22ea833aabe542a99800364d37e71, type: 3}
   explosionFinalPrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
   audioSource: {fileID: 0}
   sonidoDisparo: {fileID: 0}
@@ -664,6 +665,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -6773111288952124746, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5266690774170043034}
+    - targetCorrespondingSourceObject: {fileID: -5100600384037133446, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1865082288515000546}
   m_SourcePrefab: {fileID: 100100000, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
 --- !u!1 &2412166678689945452 stripped
 GameObject:
@@ -770,6 +774,30 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5586749717335806945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParteDestructible
+  boss: {fileID: 0}
+  vida: 150
+  danioAlBossAlDestruirse: 60
+  explosionPrefab: {fileID: 0}
+  piezasExtra: []
+  colorGolpe: {r: 1, g: 1, b: 1, a: 1}
+  duracionFlash: 0.06
+--- !u!1 &5850525093574316600 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -5100600384037133446, guid: 292429e7a3901074394a8b68c5f32bac, type: 3}
+  m_PrefabInstance: {fileID: 7495743959751160130}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1865082288515000546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5850525093574316600}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}

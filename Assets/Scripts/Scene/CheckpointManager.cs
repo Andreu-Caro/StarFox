@@ -25,6 +25,9 @@ public class CheckpointManager : MonoBehaviour
 
     public int IndiceUltimoCheckpoint => indiceUltimoCheckpoint;
 
+    // Aviso para los diálogos (1 = checkpoint 1, 2 = checkpoint 2)
+    public static System.Action<int> OnCheckpoint;
+
     private Transform[] Puntos => new Transform[] { punto0Inicio, checkpoint1, checkpoint2, punto3Boss };
 
     void Awake()
@@ -32,6 +35,7 @@ public class CheckpointManager : MonoBehaviour
         // Awake se ejecuta antes que cualquier Start: decidimos aquí si es una partida nueva
         // o una recarga tras morir / pulsar 0-3, para que SistemaEscudoYVidas lea bien las vidas.
         vieneDeRecarga = EstadoPartida.recargaPendiente;
+        EstadoPartida.esReaparicion = vieneDeRecarga;
         if (!vieneDeRecarga)
         {
             EstadoPartida.NuevaPartida();
@@ -166,6 +170,7 @@ public class CheckpointManager : MonoBehaviour
         {
             indiceUltimoCheckpoint = indice;
             Debug.Log("Checkpoint guardado: " + indice + " (" + punto.name + ")");
+            OnCheckpoint?.Invoke(indice);
         }
     }
 
