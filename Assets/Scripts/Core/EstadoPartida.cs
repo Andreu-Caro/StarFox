@@ -11,6 +11,7 @@ public static class EstadoPartida
     public static int indicePunto = 0;
     public static int vidas = -1;          // -1 = aún sin inicializar
     public static bool recargaPendiente = false;
+    public static bool esReaparicion = false;   // true si la escena actual se ha cargado al morir o con las teclas 0-3
 
     // Se llama cuando la escena de juego arranca "de cero" (desde el menú o al darle a Play en el editor).
     // Las vidas quedan a -1 y SistemaEscudoYVidas las inicializa con su valor de vidasIniciales.

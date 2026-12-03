@@ -87,6 +87,8 @@ public class BossFinal : MonoBehaviour, IDaniable
     public static System.Action OnBossActivado;
     public static System.Action<float> OnVidaCambiada;   // 0..1
     public static System.Action OnBossDerrotado;
+    public static System.Action<int> OnFaseCambiada;     // 2 o 3
+    public static System.Action OnParteDestruida;
 
     public Estado EstadoActual => estado;
     public int Fase => fase;
@@ -481,6 +483,7 @@ public class BossFinal : MonoBehaviour, IDaniable
 
     public void ParteDestruida(BossParteDestructible parte)
     {
+        OnParteDestruida?.Invoke();
         if (audioSource != null && sonidoExplosion != null)
             audioSource.PlayOneShot(sonidoExplosion, 0.8f);
     }
@@ -489,6 +492,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     {
         fase = nuevaFase;
         invulnerable = true;
+        OnFaseCambiada?.Invoke(fase);
         Debug.Log("Boss: fase " + fase);
 
         if (audioSource != null && sonidoCambioFase != null)
