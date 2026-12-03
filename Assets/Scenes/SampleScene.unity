@@ -302,30 +302,6 @@ Transform:
   - {fileID: 1913416543}
   m_Father: {fileID: 465294675}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &123324082 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5850525093574316600, guid: e11a2ecb8b7ff9344942fd71f8f9388c, type: 3}
-  m_PrefabInstance: {fileID: 5465791665727000633}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &123324086
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 123324082}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: df502a553ac08604abb7d28258fcb17a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossParteDestructible
-  boss: {fileID: 0}
-  vida: 150
-  danioAlBossAlDestruirse: 60
-  explosionPrefab: {fileID: 0}
-  piezasExtra: []
-  colorGolpe: {r: 1, g: 1, b: 1, a: 1}
-  duracionFlash: 0.06
 --- !u!1001 &145660874
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -485,6 +461,62 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1305231877453879210, guid: 3c35fe4e06e204843b0b4a3f25520d3e, type: 3}
   m_PrefabInstance: {fileID: 226142747}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &228369206
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 228369208}
+  - component: {fileID: 228369207}
+  m_Layer: 0
+  m_Name: MarcadorHits
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &228369207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228369206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8abc9ac45dcaace4b854d1fffc5621a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarcadorHits
+  fuente: {fileID: 0}
+  colorContador: {r: 0.55, g: 0.8, b: 1, a: 0.9}
+  colorPopup: {r: 1, g: 1, b: 1, a: 1}
+  mostrarContador: 1
+  posicionContador: {x: 60, y: -150}
+  tamanoContador: 90
+  cifras: 3
+  textoExterno: {fileID: 0}
+  minimoParaMensaje: 2
+  tamanoPopup: 64
+  duracionPopup: 1.3
+  bonusBoss: 10
+--- !u!4 &228369208
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228369206}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.25, y: 10.09679, z: 3217.3594}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &281272330
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7816,25 +7848,10 @@ PrefabInstance:
       propertyPath: pantallaVictoria
       value: 
       objectReference: {fileID: 4549111859352030214}
-    - target: {fileID: 3478293678756123802, guid: e11a2ecb8b7ff9344942fd71f8f9388c, type: 3}
-      propertyPath: explosionPequenaPrefab
-      value: 
-      objectReference: {fileID: 2542036086250415612, guid: 4ac22ea833aabe542a99800364d37e71, type: 3}
-    - target: {fileID: 3478293678756123802, guid: e11a2ecb8b7ff9344942fd71f8f9388c, type: 3}
-      propertyPath: partesBlindaje.Array.size
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 3478293678756123802, guid: e11a2ecb8b7ff9344942fd71f8f9388c, type: 3}
-      propertyPath: 'partesBlindaje.Array.data[7]'
-      value: 
-      objectReference: {fileID: 123324086}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 5850525093574316600, guid: e11a2ecb8b7ff9344942fd71f8f9388c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 123324086}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e11a2ecb8b7ff9344942fd71f8f9388c, type: 3}
 --- !u!224 &5506718289861952219
 RectTransform:
@@ -9260,3 +9277,4 @@ SceneRoots:
   - {fileID: 5465791665727000633}
   - {fileID: 2107646676}
   - {fileID: 336711483}
+  - {fileID: 228369208}

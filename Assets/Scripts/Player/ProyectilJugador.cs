@@ -70,10 +70,13 @@ public class ProyectilJugador : MonoBehaviour
 
         if (objetivo != null)
         {
+            // Agrupa los derribos de este disparo para el mensaje "HIT +N"
+            MarcadorHits.IniciarAtaque(punto);
             if (radioExplosion > 0f)
                 DanioEnArea(punto, radioExplosion, danio);
             else
                 objetivo.RecibirDanio(danio);
+            MarcadorHits.FinAtaque();
 
             Consumir(punto, true);
             return true;
@@ -119,6 +122,7 @@ public class ProyectilJugador : MonoBehaviour
     // Aplica daño una sola vez a cada IDaniable dentro del radio. Lo usan también las bombas.
     public static void DanioEnArea(Vector3 centro, float radio, int cantidad)
     {
+        MarcadorHits.IniciarAtaque(centro);   // Bombas y disparo cargado: varios derribos = "HIT +N"
         Collider[] cols = Physics.OverlapSphere(centro, radio, ~0, QueryTriggerInteraction.Collide);
         System.Collections.Generic.HashSet<IDaniable> tocados = new System.Collections.Generic.HashSet<IDaniable>();
 
@@ -132,5 +136,6 @@ public class ProyectilJugador : MonoBehaviour
                 d.RecibirDanio(cantidad);
             }
         }
+        MarcadorHits.FinAtaque();
     }
 }

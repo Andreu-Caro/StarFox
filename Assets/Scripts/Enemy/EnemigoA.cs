@@ -139,6 +139,9 @@ public class EnemigoA : MonoBehaviour, IDaniable
         if (muerto) return;
         muerto = true;
 
+        // Cuenta para el marcador solo si lo ha derribado el jugador (no si ha chocado contra él)
+        if (!porChoque) MarcadorHits.RegistrarDerribo(transform.position);
+
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 
         // Animación de muerte en vez de desaparecer de golpe (la explosión y el sonido los lanza la animación)
