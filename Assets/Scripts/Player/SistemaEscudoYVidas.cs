@@ -66,10 +66,38 @@ public class SistemaEscudoYVidas : MonoBehaviour
         checkpointManager = FindFirstObjectByType<CheckpointManager>();
         moveShip = GetComponent<MoveShip>();
         laserShoot = GetComponent<LaserShoot>();
+        PrepararHumoCritico();
 
         ConfigurarHumoCritico(false, limpiar: true);
         if (GestorAudioJuego.Instancia != null)
             GestorAudioJuego.Instancia.ResetearParaReaparicion();
+    }
+
+    private void PrepararHumoCritico()
+    {
+        if (humoCriticoParticulas == null) return;
+
+        // Si es un prefab de Assets, lo instanciamos como hijo de la nave
+        if (!humoCriticoParticulas.gameObject.scene.IsValid())
+        {
+            humoCriticoParticulas = Instantiate(humoCriticoParticulas, transform);
+            humoCriticoParticulas.transform.localPosition = Vector3.zero;
+        }
+        // Si está en la escena pero no cuelga de la nave, lo hacemos hijo para que la siga
+        else if (!humoCriticoParticulas.transform.IsChildOf(transform))
+        {
+            humoCriticoParticulas.transform.SetParent(transform, false);
+            humoCriticoParticulas.transform.localPosition = Vector3.zero;
+        }
+
+        // Asegura que los padres estén activos
+        Transform actual = humoCriticoParticulas.transform;
+        while (actual != null)
+        {
+            if (!actual.gameObject.activeSelf)
+                actual.gameObject.SetActive(true);
+            actual = actual.parent;
+        }
     }
 
     void Update()
