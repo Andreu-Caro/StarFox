@@ -48,10 +48,13 @@ public class MoveShip : MonoBehaviour
     public ParticleSystem deathSmokeParticles;
 
     public bool IsFallingOnDeath { get; private set; }
+    public bool CaidaCompletada => caidaTerminada;
 
     [Header("Motores / Propulsores")]
     public GameObject engineThrusterObject;
     public ParticleSystem engineParticles;
+    public Color colorDestelloMotor = new Color(0.4f, 0.7f, 1f);
+    public float tamanoDestelloMotor = 2f;
 
     private bool canStartRoll = true;
     private float lastLeftTapTime = -10f;
@@ -65,6 +68,7 @@ public class MoveShip : MonoBehaviour
     private MaterialPropertyBlock ghostMpb;
     private Rigidbody rb;
     private bool caidaTerminada = false;
+    private ParpadeoMotor parpadeoMotor;
 
     void Start()
     {
@@ -81,11 +85,34 @@ public class MoveShip : MonoBehaviour
         if (deathSmokeParticles != null && deathSmokeParticles.isPlaying)
             deathSmokeParticles.Stop();
 
-        if (engineThrusterObject != null)
-            engineThrusterObject.SetActive(true);
+        PrepararMotor();
 
         if (engineParticles != null && !engineParticles.isPlaying)
             engineParticles.Play();
+    }
+
+    private void PrepararMotor()
+    {
+        if (engineThrusterObject == null) return;
+
+        // Si es un prefab de Assets, lo instanciamos como hijo del modelo (conserva su posición local)
+        if (!engineThrusterObject.scene.IsValid())
+            engineThrusterObject = Instantiate(engineThrusterObject, shipModel);
+        else if (!engineThrusterObject.transform.IsChildOf(shipModel))
+            engineThrusterObject.transform.SetParent(shipModel, true);
+
+        engineThrusterObject.SetActive(true);
+        parpadeoMotor = engineThrusterObject.GetComponentInChildren<ParpadeoMotor>(true);
+    }
+
+    // Ráfaga en el motor: la llama se agranda de golpe y sale un destello
+    public void DestelloMotor()
+    {
+        if (parpadeoMotor != null)
+            parpadeoMotor.Destello();
+
+        if (engineThrusterObject != null && engineThrusterObject.activeInHierarchy)
+            EfectosVisuales.Destello(engineThrusterObject.transform.position, colorDestelloMotor, tamanoDestelloMotor, 0.12f);
     }
 
     void Update()
@@ -176,9 +203,22 @@ public class MoveShip : MonoBehaviour
 
     public void StopDeathFall()
     {
-        IsFallingOnDeath = false;
         if (deathSmokeParticles != null)
             deathSmokeParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+    }
+
+    public void Revive()
+    {
+        IsFallingOnDeath = false;
+        caidaTerminada = false;
+        isInvulnerable = false;
+        canStartRoll = true;
+
+        if (engineThrusterObject != null)
+            engineThrusterObject.SetActive(true);
+
+        if (engineParticles != null && !engineParticles.isPlaying)
+            engineParticles.Play();
     }
 
     void HandleBarrelRollInput()
@@ -257,6 +297,8 @@ public class MoveShip : MonoBehaviour
         isRolling = true;
         isInvulnerable = true;
         currentRollAngleZ = 0f;
+
+        DestelloMotor();
 
         if (barrelRollEffectObject != null)
         {

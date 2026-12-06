@@ -4973,6 +4973,8 @@ MonoBehaviour:
   velocidadParpadeo: 18
   intensidadMinima: 0.35
   escalaMaxima: 1.15
+  flashEscala: 1.8
+  flashDuracion: 0.15
 --- !u!114 &86465527674596168
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5615,9 +5617,9 @@ MonoBehaviour:
   escenaGameOver: 
   prefabQuadCritico: {fileID: 8802554113725593067, guid: 9a4c6f1d1ab194245aaf3dd7e761867c, type: 3}
   anclaQuadCritico: {fileID: 8849599094906633658}
-  offsetLocalQuad: {x: 0, y: 1, z: 0}
-  escalaMinimaQuad: 1
-  escalaMaximaQuad: 5
+  offsetLocalQuad: {x: 0, y: 1.5, z: -1}
+  escalaMinimaQuad: 5
+  escalaMaximaQuad: 10
   velocidadPulsoQuad: 5
   rotarQuadEnZ: 0
   velocidadRotacionZ: 180
@@ -5744,9 +5746,11 @@ MonoBehaviour:
   fallDownSpeed: 10
   fallForwardMultiplier: 0.25
   fallLeftRollAngle: 90
-  deathSmokeParticles: {fileID: 0}
+  deathSmokeParticles: {fileID: 8043472117464832457, guid: 8f80102fe01364440869fe94bffb8c3b, type: 3}
   engineThrusterObject: {fileID: 2053901515}
   engineParticles: {fileID: 0}
+  colorDestelloMotor: {r: 0.4, g: 0.7, b: 1, a: 1}
+  tamanoDestelloMotor: 2
 --- !u!224 &1645599212280511000
 RectTransform:
   m_ObjectHideFlags: 0

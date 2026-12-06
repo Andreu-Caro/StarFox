@@ -32,6 +32,10 @@ public class CameraController : MonoBehaviour
     private float currentRoll = 0f;
     private float lastShipRoll = 0f;
 
+    private bool congelada = false;
+    private Vector3 posCongelada;
+    private Quaternion baseRotCongelada;
+
     void Start()
     {
         cam = GetComponent<Camera>();
@@ -46,6 +50,33 @@ public class CameraController : MonoBehaviour
     void LateUpdate()
     {
         if (player == null && followTarget == null) return;
+
+        bool caidaCompleta = moveShip != null && moveShip.CaidaCompletada;
+
+        if (!caidaCompleta)
+            congelada = false; // por si la nave revive sin recargar la escena
+
+        if (caidaCompleta && !congelada)
+        {
+            congelada = true;
+            posCongelada = transform.position;
+            baseRotCongelada = followTarget != null
+                ? followTarget.rotation
+                : transform.rotation * Quaternion.Euler(0f, 0f, -currentRoll);
+
+            // Última lectura del roll de la nave para quedarse en el ángulo final exacto
+            if (shipModel != null)
+                lastShipRoll = Mathf.DeltaAngle(0f, shipModel.localEulerAngles.z);
+        }
+
+        if (congelada)
+        {
+            // La posición no cambia; el giro termina de suavizarse hasta el ángulo final y ahí se queda
+            currentRoll = Mathf.LerpAngle(currentRoll, lastShipRoll * rollFollowFactor, rollSmoothSpeed * Time.deltaTime);
+            transform.position = posCongelada;
+            transform.rotation = baseRotCongelada * Quaternion.Euler(0f, 0f, currentRoll);
+            return;
+        }
 
         Transform objetivo = player != null ? player : followTarget;
 
