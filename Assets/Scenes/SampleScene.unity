@@ -828,6 +828,81 @@ Transform:
   - {fileID: 981069209}
   m_Father: {fileID: 1130446769}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &456720276
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 456720277}
+  - component: {fileID: 456720279}
+  - component: {fileID: 456720278}
+  m_Layer: 5
+  m_Name: BordeAlertaCritica
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &456720277
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456720276}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5506718289861952219}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &456720278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456720276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &456720279
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456720276}
+  m_CullTransparentMesh: 1
 --- !u!1 &465294674
 GameObject:
   m_ObjectHideFlags: 0
@@ -2687,6 +2762,62 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1305231877453879210, guid: 3c35fe4e06e204843b0b4a3f25520d3e, type: 3}
   m_PrefabInstance: {fileID: 1190038547}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1217518835
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1217518837}
+  - component: {fileID: 1217518836}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1217518836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217518835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 220759f1aacd43d4eae6288e46069cee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorAudioJuego
+  fuenteMusica: {fileID: 0}
+  musicaNivel: {fileID: 8300000, guid: d4c164cdb53aa2f4286d39e1cb861940, type: 3}
+  volumenMusica: 0.55
+  fuenteAlerta: {fileID: 0}
+  clipAlertaNave: {fileID: 8300000, guid: 7484a74700e4f2048ae742f9a44a1521, type: 3}
+  clipEscudosBajos: {fileID: 8300000, guid: 3c2471ec242d9704f96e0bee27371354, type: 3}
+  reproducirAmbosJuntos: 1
+  intervaloAlerta: 3
+  volumenAlerta: 0.85
+  fuenteFox: {fileID: 0}
+  clipFoxMuerte: {fileID: 8300000, guid: 7ebe6d2569adaf04cb65909787432dd2, type: 3}
+  volumenFox: 1
+--- !u!4 &1217518837
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217518835}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.55393, y: 1.56991, z: -9.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1262858577
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5467,19 +5598,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 367267a8a1cd0ac4fa2958f9d4ce7cb9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SistemaEscudoYVidas
-  escudoMaximo: 1
+  escudoMaximo: 100
   escudoActual: 0
   vidasIniciales: 3
   vidasActuales: 0
   danioChoquePorDefecto: 25
   multiplicadorDanioLateral: 1
   invulnerabilidadTrasGolpe: 1.5
+  umbralCritico: 25
+  humoCriticoParticulas: {fileID: 8043472117464832457, guid: 746ecbfaed47f0d488f427ade049ea8e, type: 3}
   duracionCaidaMuerte: 1.4
   retardoReaparicion: 2.5
   explosionNavePrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
-  sonidoDestruccion: {fileID: 0}
+  sonidoDestruccion: {fileID: 8300000, guid: 2de0bcbba990cd641b1c02b0ccefa2b4, type: 3}
   ocultarNaveAlMorir: 1
   escenaGameOver: 
+  prefabQuadCritico: {fileID: 8802554113725593067, guid: 9a4c6f1d1ab194245aaf3dd7e761867c, type: 3}
+  anclaQuadCritico: {fileID: 8849599094906633658}
+  offsetLocalQuad: {x: 0, y: 1, z: 0}
+  escalaMinimaQuad: 1
+  escalaMaximaQuad: 5
+  velocidadPulsoQuad: 5
+  rotarQuadEnZ: 0
+  velocidadRotacionZ: 180
+  framesFireSmoke:
+  - {fileID: 2800000, guid: 6e9d62455fce9e240a2db9c1571f0a62, type: 3}
+  - {fileID: 2800000, guid: f2cbac37d36bf67479a3d24178189de9, type: 3}
+  - {fileID: 2800000, guid: cf1602b919d296343b51dc4f1ceb4101, type: 3}
+  - {fileID: 2800000, guid: 61f6ee4a5a9912e4a844ca9dc66d91c0, type: 3}
+  - {fileID: 2800000, guid: 38b423bac6a3ae7459677133cca4acc4, type: 3}
+  - {fileID: 2800000, guid: 70ed7188d0b2207438b74e9e53cbd227, type: 3}
+  - {fileID: 2800000, guid: 5db42c224793a7f4ca82ea1c63a3023b, type: 3}
+  - {fileID: 2800000, guid: 8d1cd81829a73a74b95969bc1d315073, type: 3}
+  - {fileID: 2800000, guid: 1cb5caec66e55654f8b273b569a28af9, type: 3}
+  - {fileID: 2800000, guid: 753e79f1b0e0ba645a402f837e9c0864, type: 3}
+  - {fileID: 2800000, guid: d3684166c7c7f05448db6cd1bb7ed73a, type: 3}
+  - {fileID: 2800000, guid: 6e6454519a908a44b82fdac18487f708, type: 3}
+  - {fileID: 2800000, guid: 73404de17cfc72443adab43cfbea740d, type: 3}
+  fpsFramesFireSmoke: 13
 --- !u!4 &1478448131852623439
 Transform:
   m_ObjectHideFlags: 0
@@ -7712,6 +7868,7 @@ RectTransform:
   - {fileID: 2564043529647966261}
   - {fileID: 3768267197544179942}
   - {fileID: 2884600241753698206}
+  - {fileID: 456720277}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -9023,6 +9180,7 @@ GameObject:
   - component: {fileID: 1473256425394003279}
   - component: {fileID: 7156746627962766632}
   - component: {fileID: 9001947656892796658}
+  - component: {fileID: 9001947656892796659}
   m_Layer: 0
   m_Name: Ship
   m_TagString: Player
@@ -9052,6 +9210,28 @@ MonoBehaviour:
   lowThreshold: 0.25
   livesText: {fileID: 1412099880430747383}
   bombsText: {fileID: 5916172169038149714}
+--- !u!114 &9001947656892796659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9001947656892796657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4cc59b492cd4df4f9ceee45ae5e6923, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlertaCriticaEscudo
+  sistemaEscudo: {fileID: 1473256425394003279}
+  humoParticulas: {fileID: 8043472117464832457, guid: 746ecbfaed47f0d488f427ade049ea8e, type: 3}
+  imagenBordeRojo: {fileID: 456720278}
+  audioAlerta: {fileID: 7156746627962766632}
+  clipAlertaCritica: {fileID: 8300000, guid: 7484a74700e4f2048ae742f9a44a1521, type: 3}
+  umbralCritico: 25
+  velocidadParpadeoBorde: 5
+  alfaMaximoBorde: 0.735
+  colorBordeCritico: {r: 1, g: 0.08, b: 0.08, a: 1}
+  grosorBorde: 0.235
 --- !u!222 &9011448963800071587
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9114,3 +9294,4 @@ SceneRoots:
   - {fileID: 1914522882}
   - {fileID: 4286080049322530564}
   - {fileID: 5465791665727000633}
+  - {fileID: 1217518837}

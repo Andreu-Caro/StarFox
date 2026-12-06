@@ -90,6 +90,6 @@ public class CameraController : MonoBehaviour
         currentRoll = Mathf.LerpAngle(currentRoll, lastShipRoll * rollFollowFactor, rollSmoothSpeed * Time.deltaTime);
         transform.rotation = baseRot * Quaternion.Euler(0f, 0f, currentRoll);
 
-        Debug.Log($"moveShip: {moveShip != null}, shipModel: {shipModel != null}, roll nave: {lastShipRoll}, roll cámara: {currentRoll}");
+        //Debug.Log($"moveShip: {moveShip != null}, shipModel: {shipModel != null}, roll nave: {lastShipRoll}, roll cámara: {currentRoll}");
     }
 }

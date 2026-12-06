@@ -103,6 +103,7 @@ public class MoveShip : MonoBehaviour
     private IEnumerator DeathFallRoutine(float duration)
     {
         IsFallingOnDeath = true;
+        caidaTerminada = false;
         isRolling = false;
         isInvulnerable = true;
         canStartRoll = false;
@@ -113,8 +114,7 @@ public class MoveShip : MonoBehaviour
         if (barrelRollParticles != null)
             barrelRollParticles.Stop();
 
-        if (deathSmokeParticles != null && !deathSmokeParticles.isPlaying)
-            deathSmokeParticles.Play();
+        ActivarHumoCaida();
 
         if (engineThrusterObject != null)
             engineThrusterObject.SetActive(false);
@@ -134,15 +134,51 @@ public class MoveShip : MonoBehaviour
             shipModel.localRotation = Quaternion.Slerp(startRot, targetRot, Mathf.SmoothStep(0f, 1f, t));
             yield return null;
         }
-        shipModel.localRotation = targetRot; // fija el ángulo final exacto
+        shipModel.localRotation = targetRot;
         caidaTerminada = true;
+    }
+
+    private void ActivarHumoCaida()
+    {
+        if (deathSmokeParticles == null)
+        {
+            return;
+        }
+
+        // Si el objeto está en Assets (no en una escena), lo instanciamos en escena
+        if (!deathSmokeParticles.gameObject.scene.IsValid())
+        {
+            ParticleSystem instancia = Instantiate(deathSmokeParticles, shipModel.position, Quaternion.identity);
+            instancia.name = deathSmokeParticles.name + "_Runtime";
+            deathSmokeParticles = instancia;
+        }
+
+        // Asegura que el objeto y sus padres estén activos
+        Transform actual = deathSmokeParticles.transform;
+        while (actual != null)
+        {
+            if (!actual.gameObject.activeSelf)
+            {
+                actual.gameObject.SetActive(true);
+            }
+            actual = actual.parent;
+        }
+
+        deathSmokeParticles.transform.position = shipModel.position;
+
+        var main = deathSmokeParticles.main;
+        var emission = deathSmokeParticles.emission;
+        var rendererPs = deathSmokeParticles.GetComponent<ParticleSystemRenderer>();
+
+        deathSmokeParticles.Clear(true);
+        deathSmokeParticles.Play(true);
     }
 
     public void StopDeathFall()
     {
         IsFallingOnDeath = false;
         if (deathSmokeParticles != null)
-            deathSmokeParticles.Stop();
+            deathSmokeParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
 
     void HandleBarrelRollInput()
@@ -301,11 +337,15 @@ public class MoveShip : MonoBehaviour
         velocity += velocidadRebote;
         velocidadRebote = Vector3.Lerp(velocidadRebote, Vector3.zero, amortiguacionRebote * Time.fixedDeltaTime);
 
-        Vector3 pos = shipModel.position + velocity * Time.fixedDeltaTime;
+        Vector3 basePos = rb != null ? rb.position : transform.position;
+        Vector3 pos = basePos + velocity * Time.fixedDeltaTime;
         pos.x = Mathf.Clamp(pos.x, minX, maxX);
         pos.y = Mathf.Clamp(pos.y, minY, maxY);
 
-        GetComponent<Rigidbody>().MovePosition(pos);
+        if (rb != null)
+            rb.MovePosition(pos);
+        else
+            transform.position = pos;
 
         if (!isRolling)
         {
