@@ -74,6 +74,8 @@ MonoBehaviour:
   edificioCayendo: {fileID: 8300000, guid: 2a140541b130ad84083b5e7817ef0468, type: 3}
   edificioImpacto: {fileID: 8300000, guid: 0a86d24f6b194c54697575e0d5f5e2e3, type: 3}
   bonusHit: {fileID: 8300000, guid: cd78a41f50b7fd14ebb9b3859db6a8e0, type: 3}
+  puertaActivada: {fileID: 8300000, guid: 65e7cbf9f0bf0b543a3952c8de6742e4, type: 3}
+  puertaAbriendo: {fileID: 8300000, guid: 492066edb50cae34fb711404f8afdf6e, type: 3}
   bossAlerta: {fileID: 8300000, guid: 9976bc578a21447448b31d4c55bc42a3, type: 3}
   bossDisparo: {fileID: 8300000, guid: 9d081c5be705fae4bac39513b6df7552, type: 3}
   bossImpacto: {fileID: 8300000, guid: 4f04b7b1c322f4c4c80dc98c049b4f49, type: 3}

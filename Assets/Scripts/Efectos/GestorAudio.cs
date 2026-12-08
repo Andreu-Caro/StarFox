@@ -58,6 +58,8 @@ public class GestorAudio : MonoBehaviour
     public AudioClip edificioCayendo;
     public AudioClip edificioImpacto;
     public AudioClip bonusHit;               // Mensaje "HIT +N"
+    public AudioClip puertaActivada;         // La puerta blindada se ilumina antes de abrirse
+    public AudioClip puertaAbriendo;         // Las hojas se deslizan
 
     [Header("Boss (si el boss no tiene sus propios sonidos)")]
     public AudioClip bossAlerta;             // Al aparecer

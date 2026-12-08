@@ -139,24 +139,12 @@ public class ItemRecogible : MonoBehaviour
         if (vfxRecogidaPrefab != null)
             Destroy(Instantiate(vfxRecogidaPrefab, transform.position, Quaternion.identity), 3f);
 
-        GestorAudio.Sonar(sonidoRecogida, SonidoPorDefecto(), transform.position, volumen);
+        if (sonidoRecogida != null)
+            AudioSource.PlayClipAtPoint(sonidoRecogida, transform.position, volumen);
 
         OnItemRecogido?.Invoke(tipo);
 
         StartCoroutine(AnimacionRecogida());
-    }
-
-    private AudioClip SonidoPorDefecto()
-    {
-        GestorAudio g = GestorAudio.Instancia;
-        if (g == null) return null;
-        switch (tipo)
-        {
-            case TipoItem.SupplyRing: return g.recogidaSupplyRing;
-            case TipoItem.LaserUpgrade: return g.recogidaLaser;
-            case TipoItem.Bomba: return g.recogidaBomba;
-            default: return g.recogidaVida;
-        }
     }
 
     private void AplicarEfecto()

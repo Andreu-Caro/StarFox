@@ -6497,6 +6497,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6909710954996648768, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: nave
+      value: 
+      objectReference: {fileID: 1478448131852623439}
+    - target: {fileID: 6909710954996648768, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: camara
+      value: 
+      objectReference: {fileID: 330585546}
+    - target: {fileID: 6909710954996648768, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: punto3Boss
       value: 
       objectReference: {fileID: 1480300694}
