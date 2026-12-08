@@ -151,6 +151,7 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
         else
         {
             FlashGolpe.Flash(gameObject);   // Feedback de impacto
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.golpeEnemigo : null, transform.position, 0.6f);
         }
     }
 

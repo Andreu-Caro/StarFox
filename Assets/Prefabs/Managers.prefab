@@ -1,0 +1,495 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &939337431648564545
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1695072214008627399}
+  - component: {fileID: 7259922294322468088}
+  m_Layer: 0
+  m_Name: GestorAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1695072214008627399
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 939337431648564545}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 5.25, y: 10.09679, z: 3217.3594}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7259922294322468088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 939337431648564545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd517c56098104d45a74815511b2a01c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorAudio
+  volumenMusica: 0.55
+  volumenEfectos: 0.9
+  volumenMusicaEnPausa: 0.2
+  duracionFundido: 1.5
+  musicaNivel: {fileID: 8300000, guid: c6a1b57901930944da385aacec5774da, type: 3}
+  musicaBoss: {fileID: 8300000, guid: abb9b1b23be45974e9f07addc2e3bbd7, type: 3}
+  jingleVictoria: {fileID: 8300000, guid: 3eae24608e323f44b897fa334d7936e5, type: 3}
+  jingleGameOver: {fileID: 8300000, guid: e3301692be98c2b44bb76981bc5f0e23, type: 3}
+  impactoNave: {fileID: 8300000, guid: 11a2fe5fbc0c83c4b995d25c6eeddf90, type: 3}
+  choqueNave: {fileID: 8300000, guid: a1697cf22a0c1914e84ed424b2a847d2, type: 3}
+  desvioTonel: {fileID: 8300000, guid: 27a00c7426a0c2b4c92d0b789401f8fe, type: 3}
+  alarmaEscudoBajo: {fileID: 8300000, guid: 3f7ac48754e12a8418e7a1554ec87204, type: 3}
+  explosionNave: {fileID: 8300000, guid: 865a3e7f8bc1a2146b68a939feb3b80a, type: 3}
+  umbralAlarma: 0.25
+  intervaloAlarma: 0.9
+  impactoLaserEnemigo: {fileID: 8300000, guid: c7da1f33e77c5a7488af33a82aa24d55, type: 3}
+  impactoLaserEscenario: {fileID: 8300000, guid: c7da1f33e77c5a7488af33a82aa24d55, type: 3}
+  disparoEnemigo: {fileID: 8300000, guid: c8d36361e35151f419b1f8998646983f, type: 3}
+  golpeEnemigo: {fileID: 8300000, guid: d7ecb3f6add3eb14798a88fa176a02c2, type: 3}
+  explosionEnemigo: {fileID: 8300000, guid: 01fbfc7eed3265d46bc1eff09bee3474, type: 3}
+  explosionTorreta: {fileID: 8300000, guid: 1f5a5cf1abdefcb49aa0143129896ec6, type: 3}
+  cargaKamikaze: {fileID: 8300000, guid: 9cb49acc29b078a4cbf9670c64857227, type: 3}
+  recogidaSupplyRing: {fileID: 8300000, guid: 3b25d27a896462b478969de8785d872f, type: 3}
+  recogidaLaser: {fileID: 8300000, guid: 2231c9f00aefd1846a7d2a58fb5a48bd, type: 3}
+  recogidaBomba: {fileID: 8300000, guid: 4827f0ccea20ce84cab1e50cfd1079a3, type: 3}
+  recogidaVida: {fileID: 8300000, guid: e196b42c4c303274391a99bab3a0d9ab, type: 3}
+  checkpoint: {fileID: 8300000, guid: a48475e0c65f5324f975b63409d8b8b5, type: 3}
+  edificioCayendo: {fileID: 8300000, guid: 2a140541b130ad84083b5e7817ef0468, type: 3}
+  edificioImpacto: {fileID: 8300000, guid: 0a86d24f6b194c54697575e0d5f5e2e3, type: 3}
+  bonusHit: {fileID: 8300000, guid: cd78a41f50b7fd14ebb9b3859db6a8e0, type: 3}
+  bossAlerta: {fileID: 8300000, guid: 9976bc578a21447448b31d4c55bc42a3, type: 3}
+  bossDisparo: {fileID: 8300000, guid: 9d081c5be705fae4bac39513b6df7552, type: 3}
+  bossImpacto: {fileID: 8300000, guid: 4f04b7b1c322f4c4c80dc98c049b4f49, type: 3}
+  bossCambioFase: {fileID: 8300000, guid: 8245db0d95e485b4ab54b30422c89070, type: 3}
+  bossExplosion: {fileID: 8300000, guid: 37949d0a9d7c3d04f921645e2e45d78b, type: 3}
+  pausa: {fileID: 8300000, guid: 65d892b0807e9a445b9e99f2267db42f, type: 3}
+--- !u!1 &972589510971057361
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4499753222839514837}
+  - component: {fileID: 6909710954996648768}
+  m_Layer: 0
+  m_Name: CheckpointMnager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4499753222839514837
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972589510971057361}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6909710954996648768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972589510971057361}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85ca81a3538aaae49a0d701bfdea133c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CheckpointManager
+  nave: {fileID: 0}
+  camara: {fileID: 0}
+  punto0Inicio: {fileID: 0}
+  checkpoint1: {fileID: 0}
+  checkpoint2: {fileID: 0}
+  punto3Boss: {fileID: 0}
+--- !u!1 &2153639753309050969
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2012583167427230174}
+  - component: {fileID: 4653632428310428114}
+  m_Layer: 0
+  m_Name: SistemaDialogos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2012583167427230174
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2153639753309050969}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.58498, y: 1.31757, z: -9.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4653632428310428114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2153639753309050969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83c416e8facef8f4bab646d58886952a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SistemaDialogos
+  fuente: {fileID: 0}
+  iconoVidas: {fileID: 0}
+  colorPanel: {r: 0.1, g: 0.14, b: 0.4, a: 0.85}
+  colorNombre: {r: 1, g: 0.85, b: 0.15, a: 1}
+  velocidadTexto: 40
+  volumenVoz: 0.35
+  tituloMision: "MISI\xD3N N\xBA 1"
+  planeta: CORNERIA
+  subtitulo: Antigua base militar
+  duracionPanel: 4
+  personajes:
+  - nombre: Peppy
+    retrato: {fileID: 21300000, guid: 905874fe98fab07449adf065e966ff15, type: 3}
+    colorMarco: {r: 0.9, g: 0.15, b: 0.15, a: 1}
+    tonoVoz: 0.85
+    enEscuadrilla: 1
+  - nombre: Slippy
+    retrato: {fileID: 21300000, guid: 05a90721c1b4a624f9b0e2da35a83af5, type: 3}
+    colorMarco: {r: 0.2, g: 0.85, b: 0.25, a: 1}
+    tonoVoz: 1.35
+    enEscuadrilla: 1
+  - nombre: Falco
+    retrato: {fileID: 21300000, guid: 6f02ef8f288162c42857bd0afb7ca61c, type: 3}
+    colorMarco: {r: 0.2, g: 0.6, b: 1, a: 1}
+    tonoVoz: 1
+    enEscuadrilla: 1
+  - nombre: ROB
+    retrato: {fileID: 21300000, guid: e2a1e31b6fa466445b9dd2ad1d346328, type: 3}
+    colorMarco: {r: 0.5396226, g: 0.36665294, b: 0.21890348, a: 1}
+    tonoVoz: 0.6
+    enEscuadrilla: 0
+  adelantoGuion: 100
+  guionTienePrioridad: 1
+  guion:
+  - nota: 'Ayuda: disparo'
+    z: 60
+    lineas:
+    - personaje: ROB
+      texto: "Clic izquierdo: disparar. Mantenlo pulsado y su\xE9ltalo para un disparo cargado."
+      pausaExtra: 1.4
+  - nota: 'Ayuda: mira'
+    z: 140
+    lineas:
+    - personaje: Peppy
+      texto: "Apunta con el rat\xF3n, Fox. La mira te indica hacia d\xF3nde van los disparos."
+      pausaExtra: 1.4
+  - nota: Antes de la oleada 2
+    z: 270
+    lineas:
+    - personaje: Falco
+      texto: "\xA1Cazas enemigos de frente! Por fin un poco de acci\xF3n."
+      pausaExtra: 1.4
+  - nota: Torretas en los edificios
+    z: 470
+    lineas:
+    - personaje: Slippy
+      texto: "\xA1Hay torretas en los tejados! Disparan r\xE1fagas, no te quedes quieto."
+      pausaExtra: 1.4
+  - nota: 'Ayuda: suministros'
+    z: 620
+    lineas:
+    - personaje: ROB
+      texto: "Algunos enemigos sueltan suministros al ser destruidos. Rec\xF3gelos."
+      pausaExtra: 1.4
+  - nota: 'Ayuda: tonel'
+    z: 800
+    lineas:
+    - personaje: Peppy
+      texto: "\xA1Si te llueven disparos, haz un tonel! Pulsa ESPACIO dos veces seguidas."
+      pausaExtra: 1.4
+  - nota: 'Ayuda: bombas'
+    z: 1150
+    lineas:
+    - personaje: ROB
+      texto: "Clic derecho: bomba. Da\xF1a a todo lo cercano y borra los disparos enemigos."
+      pausaExtra: 1.4
+  - nota: 'Oleada 5: Slippy en apuros'
+    z: 1320
+    lineas:
+    - personaje: Slippy
+      texto: "\xA1Tengo uno pegado a la cola! \xA1Fox, ay\xFAdame!"
+      pausaExtra: 1.4
+    - personaje: Falco
+      texto: Siempre igual, Slippy...
+      pausaExtra: 1.4
+  - nota: Oleada 6
+    z: 1780
+    lineas:
+    - personaje: Peppy
+      texto: "\xA1Esas naves van directas a por ti! Derr\xEDbalas antes de que choquen."
+      pausaExtra: 1.4
+  - nota: Oleada 7
+    z: 2390
+    lineas:
+    - personaje: Falco
+      texto: "Cada vez son m\xE1s. Esto se est\xE1 poniendo interesante."
+      pausaExtra: 1.4
+  - nota: Antes del boss
+    z: 2740
+    lineas:
+    - personaje: ROB
+      texto: "Alerta: se\xF1al de gran tama\xF1o detectada m\xE1s adelante."
+      pausaExtra: 1.4
+    - personaje: Slippy
+      texto: Eso no suena nada bien...
+      pausaExtra: 1.4
+  alEmpezar:
+  - personaje: Peppy
+    texto: "Corneria est\xE1 siendo atacada. Despejemos la zona, Fox."
+    pausaExtra: 1.4
+  - personaje: Falco
+    texto: "Ya era hora. Intenta no quedarte atr\xE1s."
+    pausaExtra: 1.4
+  - personaje: Slippy
+    texto: "\xA1Esperadme, que voy!"
+    pausaExtra: 1.4
+  alReaparecer:
+  - personaje: Peppy
+    texto: "\xA1\xC1nimo, Fox! Vuelve a intentarlo."
+    pausaExtra: 1.4
+  escudoBajo:
+  - personaje: Peppy
+    texto: "\xA1Tu escudo est\xE1 muy bajo! Busca un anillo de suministro."
+    pausaExtra: 1.4
+  checkpoint1:
+  - personaje: Peppy
+    texto: Buen trabajo. Seguimos adelante.
+    pausaExtra: 1.4
+  checkpoint2:
+  - personaje: Slippy
+    texto: "\xA1Ya queda poco para la base!"
+    pausaExtra: 1.4
+  bossAparece:
+  - personaje: Slippy
+    texto: "\xA1Es una m\xE1quina gigante! Sus brazos protegen el n\xFAcleo."
+    pausaExtra: 1.4
+  - personaje: Peppy
+    texto: Destruye primero los brazos, Fox.
+    pausaExtra: 1.4
+  bossPrimerBrazo:
+  - personaje: Falco
+    texto: "\xA1Le has arrancado un brazo! No est\xE1 mal."
+    pausaExtra: 1.4
+  bossSinBrazos:
+  - personaje: Peppy
+    texto: "\xA1El n\xFAcleo est\xE1 al descubierto! \xA1Ahora!"
+    pausaExtra: 1.4
+  bossFase2:
+  - personaje: Slippy
+    texto: "\xA1Se est\xE1 poniendo furioso!"
+    pausaExtra: 1.4
+  bossFase3:
+  - personaje: Peppy
+    texto: "\xA1Aguanta, ya casi lo tienes!"
+    pausaExtra: 1.4
+  bossDerrotado:
+  - personaje: Falco
+    texto: Bueno... reconozco que no ha estado mal.
+    pausaExtra: 1.4
+  - personaje: Peppy
+    texto: "Corneria est\xE1 a salvo. \xA1Volvamos a la base!"
+    pausaExtra: 1.4
+  itemSupplyRing:
+  - personaje: ROB
+    texto: Escudo restaurado.
+    pausaExtra: 0.8
+  itemLaser:
+  - personaje: ROB
+    texto: "L\xE1ser mejorado."
+    pausaExtra: 0.8
+  itemBomba:
+  - personaje: ROB
+    texto: "Bomba a\xF1adida."
+    pausaExtra: 0.8
+  itemVidaExtra:
+  - personaje: Slippy
+    texto: "\xA1Una vida extra! \xA1Genial!"
+    pausaExtra: 0.8
+--- !u!1 &7657749290513286232
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5831052375304209307}
+  m_Layer: 0
+  m_Name: Managers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5831052375304209307
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7657749290513286232}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6228711586383805729}
+  - {fileID: 2012583167427230174}
+  - {fileID: 2953513145809989802}
+  - {fileID: 1695072214008627399}
+  - {fileID: 4499753222839514837}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8513905616734982111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2953513145809989802}
+  - component: {fileID: 745793584281595443}
+  m_Layer: 0
+  m_Name: MarcadorHits
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2953513145809989802
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8513905616734982111}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 5.25, y: 10.09679, z: 3217.3594}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &745793584281595443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8513905616734982111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8abc9ac45dcaace4b854d1fffc5621a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarcadorHits
+  fuente: {fileID: 0}
+  colorContador: {r: 0.55, g: 0.8, b: 1, a: 0.9}
+  colorPopup: {r: 1, g: 1, b: 1, a: 1}
+  mostrarContador: 1
+  posicionContador: {x: 60, y: -150}
+  tamanoContador: 90
+  cifras: 3
+  textoExterno: {fileID: 0}
+  minimoParaMensaje: 2
+  tamanoPopup: 64
+  duracionPopup: 1.3
+  bonusBoss: 10
+--- !u!1 &8963861382878833215
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6228711586383805729}
+  - component: {fileID: 481165419397396446}
+  m_Layer: 0
+  m_Name: EfectosVisuales
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6228711586383805729
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8963861382878833215}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -16.38256, y: 0.38846, z: 1558.2844}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &481165419397396446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8963861382878833215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 216480596eada8e41be779348a5ff59f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EfectosVisuales
+  materialParticulas: {fileID: 2100000, guid: 7d69ba7a4a4519046b49743243403e8d, type: 2}
+  multiplicadorTamano: 1
+  multiplicadorCantidad: 1
+  multiplicadorSacudida: 1
+  maximoParticulasPorEfecto: 120

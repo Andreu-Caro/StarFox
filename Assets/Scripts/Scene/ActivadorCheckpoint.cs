@@ -45,7 +45,6 @@ public class ActivadorCheckpoint : MonoBehaviour
         if (visual != null)
             visual.ActivarEfectoCruce();
 
-        if (sonidoCheckpoint != null)
-            AudioSource.PlayClipAtPoint(sonidoCheckpoint, other.transform.position, volumen);
+        GestorAudio.Sonar(sonidoCheckpoint, GestorAudio.Instancia != null ? GestorAudio.Instancia.checkpoint : null, other.transform.position, volumen);
     }
 }

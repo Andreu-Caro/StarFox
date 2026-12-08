@@ -220,7 +220,8 @@ public class BossFinal : MonoBehaviour, IDaniable
         ActualizarUI();
 
         if (musicaNivel != null) musicaNivel.Stop();
-        if (musicaBoss != null)
+        // Si hay GestorAudio en la escena, él se encarga de la música del boss (con fundido)
+        if (musicaBoss != null && GestorAudio.Instancia == null)
         {
             AudioSource musica = gameObject.AddComponent<AudioSource>();
             musica.clip = musicaBoss;
@@ -409,8 +410,7 @@ public class BossFinal : MonoBehaviour, IDaniable
             be.autoApuntar = false;   // Respeta la dirección del patrón (abanico, anillo...)
         }
 
-        if (audioSource != null && sonidoDisparo != null)
-            audioSource.PlayOneShot(sonidoDisparo, 0.6f);
+        SonarBoss(sonidoDisparo, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossDisparo : null, 0.6f);
     }
 
     private Transform PuntoDisparo(int i)
@@ -466,9 +466,9 @@ public class BossFinal : MonoBehaviour, IDaniable
         if (vfxImpactoPrefab != null)
             Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), 2f);
 
-        if (audioSource != null && sonidoImpacto != null && Time.time - ultimoSonidoImpacto > 0.06f)
+        if (Time.time - ultimoSonidoImpacto > 0.06f)
         {
-            audioSource.PlayOneShot(sonidoImpacto, 0.7f);
+            SonarBoss(sonidoImpacto, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossImpacto : null, 0.7f);
             ultimoSonidoImpacto = Time.time;
         }
     }
@@ -484,8 +484,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     public void ParteDestruida(BossParteDestructible parte)
     {
         OnParteDestruida?.Invoke();
-        if (audioSource != null && sonidoExplosion != null)
-            audioSource.PlayOneShot(sonidoExplosion, 0.8f);
+        SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.8f);
     }
 
     private IEnumerator CambiarFase(int nuevaFase)
@@ -495,8 +494,7 @@ public class BossFinal : MonoBehaviour, IDaniable
         OnFaseCambiada?.Invoke(fase);
         Debug.Log("Boss: fase " + fase);
 
-        if (audioSource != null && sonidoCambioFase != null)
-            audioSource.PlayOneShot(sonidoCambioFase);
+        SonarBoss(sonidoCambioFase, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
 
         if (explosionPequenaPrefab != null)
             Destroy(Instantiate(explosionPequenaPrefab, transform.position, Quaternion.identity), 3f);
@@ -544,8 +542,7 @@ public class BossFinal : MonoBehaviour, IDaniable
                 EfectosVisuales.Sacudir(0.25f);
                 if (explosionPequenaPrefab != null)
                     Destroy(Instantiate(explosionPequenaPrefab, p, Quaternion.identity), 3f);
-                if (audioSource != null && sonidoExplosion != null)
-                    audioSource.PlayOneShot(sonidoExplosion, 0.5f);
+                SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.5f);
                 StartCoroutine(Parpadear(colorGolpe, 0.06f, 1));
             }
             yield return null;
@@ -559,7 +556,9 @@ public class BossFinal : MonoBehaviour, IDaniable
         EfectosVisuales.Explosion(CentroCuerpo(), 4f);
         EfectosVisuales.Sacudir(1f);
         if (sonidoExplosion != null)
-            AudioSource.PlayClipAtPoint(sonidoExplosion, transform.position, 1f);
+            SonarBoss(sonidoExplosion, null, 1f);
+        else
+            SonarBoss(null, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 1f);
 
         foreach (Renderer r in renderers) if (r != null) r.enabled = false;
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -589,6 +588,15 @@ public class BossFinal : MonoBehaviour, IDaniable
     }
 
     // ---------------------------------------------------------------- Utilidades visuales
+
+    // Sonido del boss: usa su AudioSource si lo tiene; si no, el GestorAudio (con el clip propio o el de por defecto)
+    private void SonarBoss(AudioClip propio, AudioClip porDefecto, float volumen)
+    {
+        if (audioSource != null && propio != null)
+            audioSource.PlayOneShot(propio, volumen);
+        else
+            GestorAudio.Sonar(propio, porDefecto, transform.position, volumen);
+    }
 
     // Centro del cuerpo (el pivote de Granga está en los pies): usamos el collider del núcleo
     private Vector3 CentroCuerpo()
