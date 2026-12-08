@@ -22,8 +22,8 @@ public class LaserShoot : MonoBehaviour
     public int currentBombs;
     public int maxBombs;
     public float bombSpeed;
-    public float bombDetonationDistance;
-    public float bombExplosionRadius;
+    public float bombDetonationDistance = 50f;
+    public float bombExplosionRadius = 25f;
     public int bombDamage;
     public float bombCooldown;
     public float explosionLifetime;
@@ -48,7 +48,7 @@ public class LaserShoot : MonoBehaviour
     [Header("Impacto de proyectiles (añadido por AG)")]
     public float chargedExplosionRadius = 4f;   // Daño en área del disparo cargado
     public GameObject laserImpactVfxPrefab;     // Opcional: chispa al impactar
-    public float bombContactRadius = 2f;        // La bomba explota antes si toca a un enemigo
+    public float bombContactRadius = 4f;        // La bomba explota antes si toca a un enemigo
 
     [Header("Laser Upgrade (añadido por AG)")]
     public int maxLaserLevel = 2;                       // 0 = base, 1 = mejora, 2 = hyper
@@ -247,10 +247,16 @@ public class LaserShoot : MonoBehaviour
 
     public void DetonateBomb(Vector3 explosionPos)
     {
+        Collider[] hits = Physics.OverlapSphere(explosionPos, bombExplosionRadius, ~0, QueryTriggerInteraction.Collide);
+        int daniables = 0;
+        foreach (Collider c in hits)
+            if (c.GetComponentInParent<IDaniable>() != null) daniables++;
+        Debug.Log($"[Bomba] pos {explosionPos}, radio {bombExplosionRadius}, daño {bombDamage}, colliders {hits.Length}, daniables {daniables}");
+
         // Daño en área a enemigos/boss y limpieza de balas enemigas (como en Star Fox)
         ProyectilJugador.DanioEnArea(explosionPos, bombExplosionRadius, bombDamage);
 
-        foreach (Collider c in Physics.OverlapSphere(explosionPos, bombExplosionRadius, ~0, QueryTriggerInteraction.Collide))
+        foreach (Collider c in hits)
         {
             BalaEnemiga bala = c.GetComponentInParent<BalaEnemiga>();
             if (bala != null) Destroy(bala.gameObject);
@@ -259,6 +265,9 @@ public class LaserShoot : MonoBehaviour
         if (bombExplosionVfxPrefab != null)
         {
             GameObject explosion = Instantiate(bombExplosionVfxPrefab, explosionPos, Quaternion.identity);
+            ExplosionBomba pulso = explosion.GetComponentInChildren<ExplosionBomba>();
+            if (pulso != null) pulso.ConfigurarRadio(bombExplosionRadius);
+
             Destroy(explosion, explosionLifetime);
         }
 
