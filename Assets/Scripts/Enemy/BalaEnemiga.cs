@@ -67,6 +67,7 @@ public class BalaEnemiga : MonoBehaviour
 
         // Fogonazo en la boca del cañón
         EfectosVisuales.Destello(transform.position, EfectosVisuales.ColorLaserEnemigo, 1.5f, 0.08f);
+        GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.disparoEnemigo : null, transform.position, 0.45f);
 
         Destroy(gameObject, tiempoVida);
     }

@@ -155,8 +155,15 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
         Explotar(transform.position, 1f);
         EfectosVisuales.Explosion(transform.position, tipo == Tipo.Torreta ? 1.3f : 1f);
         EfectosVisuales.Sacudir(0.15f, transform.position, 60f);
-        if (sonido != null)
-            AudioSource.PlayClipAtPoint(sonido, transform.position);
+        // Sonido propio del enemigo o, si no tiene, el del GestorAudio
+        AudioClip porDefecto = null;
+        if (GestorAudio.Instancia != null)
+        {
+            porDefecto = GestorAudio.Instancia.explosionEnemigo;
+            if (tipo == Tipo.Torreta && GestorAudio.Instancia.explosionTorreta != null)
+                porDefecto = GestorAudio.Instancia.explosionTorreta;
+        }
+        GestorAudio.Sonar(sonido, porDefecto, transform.position);
     }
 
     // Crece un poco y desaparece encogiéndose (mejor que desaparecer de golpe)

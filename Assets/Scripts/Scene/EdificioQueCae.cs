@@ -63,6 +63,10 @@ public class EdificioQueCae : MonoBehaviour
             {
                 sonidoDerrumbe.Play();
             }
+            else
+            {
+                GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.edificioCayendo : null, transform.position, 0.8f);
+            }
         }
 
         if (cayendo)
@@ -83,6 +87,7 @@ public class EdificioQueCae : MonoBehaviour
                 EfectosVisuales.ChispasDireccionales(impacto, Vector3.up, EfectosVisuales.ColorMetal, 24, 12f);
                 EfectosVisuales.Destello(impacto, EfectosVisuales.ColorFuego, 5f, 0.15f);
                 EfectosVisuales.Sacudir(0.35f, impacto, 90f);
+                GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.edificioImpacto : null, impacto);
             }
         }
     }

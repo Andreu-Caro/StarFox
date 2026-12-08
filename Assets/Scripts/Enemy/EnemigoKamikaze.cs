@@ -95,8 +95,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
                 );
                 direccionEmbestida = (puntoImpacto - transform.position).normalized;
 
-                if (sonidoAceleracion != null)
-                    AudioSource.PlayClipAtPoint(sonidoAceleracion, transform.position);
+                GestorAudio.Sonar(sonidoAceleracion, GestorAudio.Instancia != null ? GestorAudio.Instancia.cargaKamikaze : null, transform.position, 0.8f);
             }
 
             // Avanza siguiendo la trayectoria fijada + rotación visual sobre sí mismo
@@ -116,6 +115,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
         else
         {
             FlashGolpe.Flash(gameObject);   // Feedback de impacto
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.golpeEnemigo : null, transform.position, 0.6f);
         }
     }
 

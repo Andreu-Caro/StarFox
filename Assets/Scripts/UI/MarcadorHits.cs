@@ -166,6 +166,7 @@ public class MarcadorHits : MonoBehaviour
     {
         TextMeshProUGUI t = ObtenerPopup();
         t.text = "HIT +" + cantidad;
+        GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.bonusHit : null);
         StartCoroutine(AnimarPopup(t, posicionMundo));
     }
 

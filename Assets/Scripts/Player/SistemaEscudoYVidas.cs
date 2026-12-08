@@ -26,6 +26,9 @@ public class SistemaEscudoYVidas : MonoBehaviour
     public float sacudidaPorDanio = 0.012f;      // Sacudida de cámara por punto de daño (25 de daño = 0.3)
 
     public bool EstaDestruida => destruida;
+
+    // Aviso para música/diálogos: vidas que quedan tras perder una (0 = game over)
+    public static System.Action<int> OnVidaPerdida;
     private Coroutine rutinaParpadeo;
     private float ultimoDesvio = -1f;
     private bool destruida = false;
@@ -102,7 +105,10 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
         // Chispas rebotando contra la pared (solo cuando el golpe cuenta, no cada frame del roce)
         if (aplicado)
+        {
             EfectosVisuales.ChispasDireccionales(punto, normalChoque, EfectosVisuales.ColorChispa, 20, 14f);
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.choqueNave : null, punto);
+        }
     }
 
     private bool EsObstaculo(Transform t)
@@ -130,6 +136,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
             if (Time.time - ultimoDesvio > 0.1f)
             {
                 EfectosVisuales.Chispas(punto, EfectosVisuales.ColorMetal, 8, 10f, 0.2f);
+                GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.desvioTonel : null, punto, 0.8f);
                 ultimoDesvio = Time.time;
             }
             return false;
@@ -145,6 +152,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         EfectosVisuales.Chispas(punto, EfectosVisuales.ColorFuego, 14, 10f);
         EfectosVisuales.Destello(punto, EfectosVisuales.ColorFuego, 2.5f, 0.1f);
         EfectosVisuales.Sacudir(Mathf.Clamp(cantidad * sacudidaPorDanio, 0.15f, 0.6f));
+        GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.impactoNave : null, punto);
         if (escudoActual > 0f)
         {
             if (rutinaParpadeo != null) StopCoroutine(rutinaParpadeo);
@@ -231,8 +239,8 @@ public class SistemaEscudoYVidas : MonoBehaviour
         EfectosVisuales.Explosion(transform.position, 2.5f);
         EfectosVisuales.Sacudir(1f);
 
-        if (sonidoDestruccion != null)
-            AudioSource.PlayClipAtPoint(sonidoDestruccion, transform.position);
+        GestorAudio.Sonar(sonidoDestruccion, GestorAudio.Instancia != null ? GestorAudio.Instancia.explosionNave : null, transform.position);
+        OnVidaPerdida?.Invoke(vidasActuales);
 
         if (ocultarNaveAlMorir)
         {

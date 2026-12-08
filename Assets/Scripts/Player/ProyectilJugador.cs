@@ -105,11 +105,13 @@ public class ProyectilJugador : MonoBehaviour
         }
         else if (contraEnemigo)
         {
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.impactoLaserEnemigo : null, punto, 0.6f);
             EfectosVisuales.Chispas(punto, EfectosVisuales.ColorChispa, 10, 12f);
             EfectosVisuales.Destello(punto, EfectosVisuales.ColorChispa, 1.2f, 0.06f);
         }
         else
         {
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.impactoLaserEscenario : null, punto, 0.4f);
             EfectosVisuales.Chispas(punto, EfectosVisuales.ColorMetal, 6, 8f, 0.18f);
         }
 
