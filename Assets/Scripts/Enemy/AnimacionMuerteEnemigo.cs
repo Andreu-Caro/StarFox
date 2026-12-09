@@ -153,8 +153,17 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
     private void ExplosionFinal()
     {
         Explotar(transform.position, 1f);
-        if (sonido != null)
-            AudioSource.PlayClipAtPoint(sonido, transform.position);
+        EfectosVisuales.Explosion(transform.position, tipo == Tipo.Torreta ? 1.3f : 1f);
+        EfectosVisuales.Sacudir(0.15f, transform.position, 60f);
+        // Sonido propio del enemigo o, si no tiene, el del GestorAudio
+        AudioClip porDefecto = null;
+        if (GestorAudio.Instancia != null)
+        {
+            porDefecto = GestorAudio.Instancia.explosionEnemigo;
+            if (tipo == Tipo.Torreta && GestorAudio.Instancia.explosionTorreta != null)
+                porDefecto = GestorAudio.Instancia.explosionTorreta;
+        }
+        GestorAudio.Sonar(sonido, porDefecto, transform.position);
     }
 
     // Crece un poco y desaparece encogiéndose (mejor que desaparecer de golpe)
@@ -197,6 +206,9 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
     // así que en ese caso escalamos su maxScale en vez del transform.
     private void Explotar(Vector3 posicion, float factor)
     {
+        if (factor < 1f)
+            EfectosVisuales.Chispas(posicion, EfectosVisuales.ColorFuego, 6, 6f, 0.3f, 0.4f);
+
         if (explosionPrefab == null) return;
 
         GameObject e = Instantiate(explosionPrefab, posicion, Random.rotation);

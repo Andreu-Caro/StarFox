@@ -70,12 +70,15 @@ public class ProyectilJugador : MonoBehaviour
 
         if (objetivo != null)
         {
+            // Agrupa los derribos de este disparo para el mensaje "HIT +N"
+            MarcadorHits.IniciarAtaque(punto);
             if (radioExplosion > 0f)
                 DanioEnArea(punto, radioExplosion, danio);
             else
                 objetivo.RecibirDanio(danio);
+            MarcadorHits.FinAtaque();
 
-            Consumir(punto);
+            Consumir(punto, true);
             return true;
         }
 
@@ -83,16 +86,34 @@ public class ProyectilJugador : MonoBehaviour
         if (!other.isTrigger)
         {
             if (radioExplosion > 0f) DanioEnArea(punto, radioExplosion, danio);
-            Consumir(punto);
+            Consumir(punto, false);
             return true;
         }
 
         return false;
     }
 
-    private void Consumir(Vector3 punto)
+    private void Consumir(Vector3 punto, bool contraEnemigo)
     {
         usado = true;
+
+        // Chispas al impactar: amarillas contra enemigos, blancas/grises contra el escenario
+        if (radioExplosion > 0f)
+        {
+            EfectosVisuales.Explosion(punto, 0.8f);
+            EfectosVisuales.Sacudir(0.15f, punto);
+        }
+        else if (contraEnemigo)
+        {
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.impactoLaserEnemigo : null, punto, 0.6f);
+            EfectosVisuales.Chispas(punto, EfectosVisuales.ColorChispa, 10, 12f);
+            EfectosVisuales.Destello(punto, EfectosVisuales.ColorChispa, 1.2f, 0.06f);
+        }
+        else
+        {
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.impactoLaserEscenario : null, punto, 0.4f);
+            EfectosVisuales.Chispas(punto, EfectosVisuales.ColorMetal, 6, 8f, 0.18f);
+        }
 
         if (vfxImpactoPrefab != null)
             Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), duracionVfx);
@@ -103,6 +124,7 @@ public class ProyectilJugador : MonoBehaviour
     // Aplica daño una sola vez a cada IDaniable dentro del radio. Lo usan también las bombas.
     public static void DanioEnArea(Vector3 centro, float radio, int cantidad)
     {
+        MarcadorHits.IniciarAtaque(centro);   // Bombas y disparo cargado: varios derribos = "HIT +N"
         Collider[] cols = Physics.OverlapSphere(centro, radio, ~0, QueryTriggerInteraction.Collide);
         System.Collections.Generic.HashSet<IDaniable> tocados = new System.Collections.Generic.HashSet<IDaniable>();
 
@@ -116,5 +138,6 @@ public class ProyectilJugador : MonoBehaviour
                 d.RecibirDanio(cantidad);
             }
         }
+        MarcadorHits.FinAtaque();
     }
 }

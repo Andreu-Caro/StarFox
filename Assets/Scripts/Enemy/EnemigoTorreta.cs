@@ -151,6 +151,7 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
         else
         {
             FlashGolpe.Flash(gameObject);   // Feedback de impacto
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.golpeEnemigo : null, transform.position, 0.6f);
         }
     }
 
@@ -158,6 +159,9 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
     {
         if (muerto) return;
         muerto = true;
+
+        // Cuenta para el marcador solo si lo ha derribado el jugador (no si ha chocado contra él)
+        if (!porChoque) MarcadorHits.RegistrarDerribo(transform.position);
 
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 

@@ -95,8 +95,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
                 );
                 direccionEmbestida = (puntoImpacto - transform.position).normalized;
 
-                if (sonidoAceleracion != null)
-                    AudioSource.PlayClipAtPoint(sonidoAceleracion, transform.position);
+                GestorAudio.Sonar(sonidoAceleracion, GestorAudio.Instancia != null ? GestorAudio.Instancia.cargaKamikaze : null, transform.position, 0.8f);
             }
 
             // Avanza siguiendo la trayectoria fijada + rotación visual sobre sí mismo
@@ -116,6 +115,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
         else
         {
             FlashGolpe.Flash(gameObject);   // Feedback de impacto
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.golpeEnemigo : null, transform.position, 0.6f);
         }
     }
 
@@ -123,6 +123,9 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
     {
         if (muerto) return;
         muerto = true;
+
+        // Cuenta para el marcador solo si lo ha derribado el jugador (no si ha chocado contra él)
+        if (!porChoque) MarcadorHits.RegistrarDerribo(transform.position);
 
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 

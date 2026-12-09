@@ -87,6 +87,8 @@ public class BossFinal : MonoBehaviour, IDaniable
     public static System.Action OnBossActivado;
     public static System.Action<float> OnVidaCambiada;   // 0..1
     public static System.Action OnBossDerrotado;
+    public static System.Action<int> OnFaseCambiada;     // 2 o 3
+    public static System.Action OnParteDestruida;
 
     public Estado EstadoActual => estado;
     public int Fase => fase;
@@ -139,9 +141,50 @@ public class BossFinal : MonoBehaviour, IDaniable
         saludJugador = FindFirstObjectByType<SistemaEscudoYVidas>();
         if (saludJugador != null) jugador = saludJugador.transform;
 
-        if (partesBlindaje != null)
-            foreach (BossParteDestructible p in partesBlindaje)
-                if (p != null) p.boss = this;
+        OrganizarPartes();
+    }
+
+    // Las partes sin collider no se pueden golpear, así que nunca se romperían y el núcleo recibiría
+    // siempre el daño reducido. Las unimos a la parte con collider más cercana para que salgan con ella.
+    private void OrganizarPartes()
+    {
+        if (partesBlindaje == null) return;
+
+        System.Collections.Generic.List<BossParteDestructible> conCollider = new System.Collections.Generic.List<BossParteDestructible>();
+        System.Collections.Generic.List<BossParteDestructible> sinCollider = new System.Collections.Generic.List<BossParteDestructible>();
+
+        foreach (BossParteDestructible p in partesBlindaje)
+        {
+            if (p == null) continue;
+            p.boss = this;
+            if (p.TieneCollider) conCollider.Add(p); else sinCollider.Add(p);
+        }
+
+        foreach (BossParteDestructible suelta in sinCollider)
+        {
+            BossParteDestructible mejor = null;
+            float mejorDist = float.MaxValue;
+            Vector3 c = suelta.CentroVisual();
+
+            foreach (BossParteDestructible p in conCollider)
+            {
+                float d = Vector3.Distance(c, p.GetComponentInChildren<Collider>().bounds.center);
+                if (d < mejorDist) { mejorDist = d; mejor = p; }
+            }
+
+            if (mejor != null)
+            {
+                mejor.AgregarPieza(suelta.gameObject);
+                Debug.Log($"Boss: la parte '{suelta.name}' no tiene collider; se une a '{mejor.name}'.");
+            }
+            else
+            {
+                Debug.LogWarning($"Boss: la parte '{suelta.name}' no tiene collider y no se puede golpear.");
+            }
+            Destroy(suelta);
+        }
+
+        partesBlindaje = conCollider.ToArray();
     }
 
     void Update()
@@ -177,7 +220,8 @@ public class BossFinal : MonoBehaviour, IDaniable
         ActualizarUI();
 
         if (musicaNivel != null) musicaNivel.Stop();
-        if (musicaBoss != null)
+        // Si hay GestorAudio en la escena, él se encarga de la música del boss (con fundido)
+        if (musicaBoss != null && GestorAudio.Instancia == null)
         {
             AudioSource musica = gameObject.AddComponent<AudioSource>();
             musica.clip = musicaBoss;
@@ -202,6 +246,10 @@ public class BossFinal : MonoBehaviour, IDaniable
             MirarAlJugador();
             yield return null;
         }
+
+        // Aterriza / se planta delante: temblor y polvo
+        EfectosVisuales.Sacudir(0.5f);
+        EfectosVisuales.ChispasDireccionales(transform.position, Vector3.up, EfectosVisuales.ColorMetal, 30, 10f);
 
         estado = Estado.Combate;
         rutinaAtaques = StartCoroutine(BucleAtaques());
@@ -362,8 +410,7 @@ public class BossFinal : MonoBehaviour, IDaniable
             be.autoApuntar = false;   // Respeta la dirección del patrón (abanico, anillo...)
         }
 
-        if (audioSource != null && sonidoDisparo != null)
-            audioSource.PlayOneShot(sonidoDisparo, 0.6f);
+        SonarBoss(sonidoDisparo, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossDisparo : null, 0.6f);
     }
 
     private Transform PuntoDisparo(int i)
@@ -382,7 +429,7 @@ public class BossFinal : MonoBehaviour, IDaniable
         if (QuedaBlindaje())
             cantidad = Mathf.Max(1, Mathf.RoundToInt(cantidad * multiplicadorDanioConBlindaje));
 
-        AplicarDanio(cantidad, transform.position);
+        AplicarDanio(cantidad, CentroCuerpo() + Random.insideUnitSphere * 2f);
     }
 
     // Lo usan las partes al ser destruidas para quitar un trozo de vida al núcleo
@@ -412,14 +459,16 @@ public class BossFinal : MonoBehaviour, IDaniable
 
     public void Golpeado(Vector3 punto)
     {
+        EfectosVisuales.Chispas(punto, EfectosVisuales.ColorChispa, 8, 12f);
+
         if (flashActual == null) flashActual = StartCoroutine(Parpadear(colorGolpe, duracionFlash, 1));
 
         if (vfxImpactoPrefab != null)
             Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), 2f);
 
-        if (audioSource != null && sonidoImpacto != null && Time.time - ultimoSonidoImpacto > 0.06f)
+        if (Time.time - ultimoSonidoImpacto > 0.06f)
         {
-            audioSource.PlayOneShot(sonidoImpacto, 0.7f);
+            SonarBoss(sonidoImpacto, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossImpacto : null, 0.7f);
             ultimoSonidoImpacto = Time.time;
         }
     }
@@ -434,21 +483,24 @@ public class BossFinal : MonoBehaviour, IDaniable
 
     public void ParteDestruida(BossParteDestructible parte)
     {
-        if (audioSource != null && sonidoExplosion != null)
-            audioSource.PlayOneShot(sonidoExplosion, 0.8f);
+        OnParteDestruida?.Invoke();
+        SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.8f);
     }
 
     private IEnumerator CambiarFase(int nuevaFase)
     {
         fase = nuevaFase;
         invulnerable = true;
+        OnFaseCambiada?.Invoke(fase);
         Debug.Log("Boss: fase " + fase);
 
-        if (audioSource != null && sonidoCambioFase != null)
-            audioSource.PlayOneShot(sonidoCambioFase);
+        SonarBoss(sonidoCambioFase, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
 
         if (explosionPequenaPrefab != null)
             Destroy(Instantiate(explosionPequenaPrefab, transform.position, Quaternion.identity), 3f);
+
+        EfectosVisuales.Explosion(CentroCuerpo(), 1.5f);
+        EfectosVisuales.Sacudir(0.4f);
 
         yield return Parpadear(colorAviso, 0.8f, 6);
         invulnerable = false;
@@ -485,11 +537,12 @@ public class BossFinal : MonoBehaviour, IDaniable
             if (t >= siguienteExplosion)
             {
                 siguienteExplosion = t + 0.22f;
-                Vector3 p = transform.position + Random.insideUnitSphere * 3f;
+                Vector3 p = CentroCuerpo() + Random.insideUnitSphere * 5f;
+                EfectosVisuales.Explosion(p, 1.2f);
+                EfectosVisuales.Sacudir(0.25f);
                 if (explosionPequenaPrefab != null)
                     Destroy(Instantiate(explosionPequenaPrefab, p, Quaternion.identity), 3f);
-                if (audioSource != null && sonidoExplosion != null)
-                    audioSource.PlayOneShot(sonidoExplosion, 0.5f);
+                SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.5f);
                 StartCoroutine(Parpadear(colorGolpe, 0.06f, 1));
             }
             yield return null;
@@ -497,9 +550,15 @@ public class BossFinal : MonoBehaviour, IDaniable
 
         // Explosión final y desaparición del boss
         if (explosionFinalPrefab != null)
-            Destroy(Instantiate(explosionFinalPrefab, transform.position, Quaternion.identity), 6f);
+            Destroy(Instantiate(explosionFinalPrefab, CentroCuerpo(), Quaternion.identity), 6f);
+
+        EfectosVisuales.Destello(CentroCuerpo(), Color.white, 40f, 0.4f);
+        EfectosVisuales.Explosion(CentroCuerpo(), 4f);
+        EfectosVisuales.Sacudir(1f);
         if (sonidoExplosion != null)
-            AudioSource.PlayClipAtPoint(sonidoExplosion, transform.position, 1f);
+            SonarBoss(sonidoExplosion, null, 1f);
+        else
+            SonarBoss(null, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 1f);
 
         foreach (Renderer r in renderers) if (r != null) r.enabled = false;
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -529,6 +588,22 @@ public class BossFinal : MonoBehaviour, IDaniable
     }
 
     // ---------------------------------------------------------------- Utilidades visuales
+
+    // Sonido del boss: usa su AudioSource si lo tiene; si no, el GestorAudio (con el clip propio o el de por defecto)
+    private void SonarBoss(AudioClip propio, AudioClip porDefecto, float volumen)
+    {
+        if (audioSource != null && propio != null)
+            audioSource.PlayOneShot(propio, volumen);
+        else
+            GestorAudio.Sonar(propio, porDefecto, transform.position, volumen);
+    }
+
+    // Centro del cuerpo (el pivote de Granga está en los pies): usamos el collider del núcleo
+    private Vector3 CentroCuerpo()
+    {
+        Collider c = GetComponent<Collider>();
+        return (c != null && c.enabled) ? c.bounds.center : transform.position;
+    }
 
     private void ActualizarUI()
     {

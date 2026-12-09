@@ -272,6 +272,11 @@ public class LaserShoot : MonoBehaviour
             Destroy(explosion, explosionLifetime);
         }
 
+        // Gran destello + explosión + sacudida (añadido por AG)
+        EfectosVisuales.Destello(explosionPos, Color.white, 30f, 0.3f);
+        EfectosVisuales.Explosion(explosionPos, 3f);
+        EfectosVisuales.Sacudir(0.6f);
+
         PlaySound(bombExplosionClip, bombVolume, useRandomPitch: true);
     }
 

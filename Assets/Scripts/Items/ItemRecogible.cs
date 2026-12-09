@@ -131,6 +131,11 @@ public class ItemRecogible : MonoBehaviour
 
         AplicarEfecto();
 
+        // Anillo de partículas del color del ítem + destello en la nave
+        Color colorItem = EfectosVisuales.ColorDeItem(tipo);
+        EfectosVisuales.Recogida(transform.position, colorItem, tipo == TipoItem.SupplyRing ? 1.4f : 1f);
+        if (jugador != null) EfectosVisuales.Destello(jugador.position, colorItem, 3f, 0.15f);
+
         if (vfxRecogidaPrefab != null)
             Destroy(Instantiate(vfxRecogidaPrefab, transform.position, Quaternion.identity), 3f);
 
