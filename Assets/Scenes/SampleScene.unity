@@ -5998,6 +5998,10 @@ PrefabInstance:
       value: 13
       objectReference: {fileID: 0}
     - target: {fileID: 9108857475728039945, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
+      propertyPath: humoCriticoParticulas
+      value: 
+      objectReference: {fileID: 8043472117464832457, guid: 746ecbfaed47f0d488f427ade049ea8e, type: 3}
+    - target: {fileID: 9108857475728039945, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
       propertyPath: framesFireSmoke.Array.size
       value: 13
       objectReference: {fileID: 0}

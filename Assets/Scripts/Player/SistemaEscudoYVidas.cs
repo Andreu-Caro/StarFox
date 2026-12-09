@@ -19,6 +19,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
     public ParticleSystem humoCriticoParticulas;
 
     [Header("Destrucción y reaparición (añadido por AG)")]
+    public float duracionCaidaMuerte = 1.4f;
     public float retardoReaparicion = 2.5f;      // Tiempo entre la explosión y la recarga en el checkpoint
     public GameObject explosionNavePrefab;       // Opcional: p. ej. BigExplosion
     public AudioClip sonidoDestruccion;
@@ -431,8 +432,14 @@ public class SistemaEscudoYVidas : MonoBehaviour
     // AH puede ampliar aquí la animación de muerte (tarjeta de la semana 4).
     private IEnumerator SecuenciaDestruccion()
     {
-        if (moveShip != null) moveShip.enabled = false;
         if (laserShoot != null) laserShoot.enabled = false;
+        if (moveShip != null)
+        {
+            moveShip.StartDeathFall(duracionCaidaMuerte);
+            yield return new WaitForSeconds(duracionCaidaMuerte);
+            moveShip.StopDeathFall();
+            moveShip.enabled = false;
+        }
 
         Rigidbody rb = GetComponent<Rigidbody>();
         if (rb != null)
