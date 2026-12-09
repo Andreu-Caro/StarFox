@@ -22,8 +22,8 @@ public class LaserShoot : MonoBehaviour
     public int currentBombs;
     public int maxBombs;
     public float bombSpeed;
-    public float bombDetonationDistance;
-    public float bombExplosionRadius;
+    public float bombDetonationDistance = 50f;
+    public float bombExplosionRadius = 25f;
     public int bombDamage;
     public float bombCooldown;
     public float explosionLifetime;
@@ -45,10 +45,11 @@ public class LaserShoot : MonoBehaviour
     public float holdTimer;
     public float chargeThreshold = 1.5f;
 
+
     [Header("Impacto de proyectiles (añadido por AG)")]
     public float chargedExplosionRadius = 4f;   // Daño en área del disparo cargado
     public GameObject laserImpactVfxPrefab;     // Opcional: chispa al impactar
-    public float bombContactRadius = 2f;        // La bomba explota antes si toca a un enemigo
+    public float bombContactRadius = 4f;        // La bomba explota antes si toca a un enemigo
 
     [Header("Laser Upgrade (añadido por AG)")]
     public int maxLaserLevel = 2;                       // 0 = base, 1 = mejora, 2 = hyper
@@ -57,6 +58,20 @@ public class LaserShoot : MonoBehaviour
     public GameObject[] upgradedProjectilePrefabs;      // Opcional: [0] prefab nivel 1, [1] prefab nivel 2 (otro color)
     public AudioClip upgradeClip;
     public int LaserLevel { get; private set; } = 0;
+
+    [Header("Fogonazo en cañones")]
+    public GameObject muzzleFlashPrefab;
+    public float muzzleFlashLifetime = 0.22f;
+    public float muzzleForwardOffset = 0.6f;
+    public float muzzleBaseScale = 0.45f;
+    public Color[] muzzleColorsPorNivel = new Color[]
+    {
+        new Color(0.4f, 0.7f, 1f),   // Nivel 0: azul estilo escudo
+        new Color(0.35f, 1f, 0.4f),  // Nivel 1: verde mejora
+        new Color(1f, 0.85f, 0.25f)  // Nivel 2: dorado hyper
+    };
+
+    private MaterialPropertyBlock muzzleMpb;
 
     private bool isCharging = false;
     private bool chargeReadyPlayed = false;
@@ -82,6 +97,7 @@ public class LaserShoot : MonoBehaviour
         if (explosionLifetime <= 0f) explosionLifetime = 3f;
 
         currentBombs = Mathf.Clamp(currentBombs, 0, maxBombs);
+        muzzleMpb = new MaterialPropertyBlock();
         GuardarEstadoInicialLaser();
     }
 
@@ -232,10 +248,16 @@ public class LaserShoot : MonoBehaviour
 
     public void DetonateBomb(Vector3 explosionPos)
     {
+        Collider[] hits = Physics.OverlapSphere(explosionPos, bombExplosionRadius, ~0, QueryTriggerInteraction.Collide);
+        int daniables = 0;
+        foreach (Collider c in hits)
+            if (c.GetComponentInParent<IDaniable>() != null) daniables++;
+        Debug.Log($"[Bomba] pos {explosionPos}, radio {bombExplosionRadius}, daño {bombDamage}, colliders {hits.Length}, daniables {daniables}");
+
         // Daño en área a enemigos/boss y limpieza de balas enemigas (como en Star Fox)
         ProyectilJugador.DanioEnArea(explosionPos, bombExplosionRadius, bombDamage);
 
-        foreach (Collider c in Physics.OverlapSphere(explosionPos, bombExplosionRadius, ~0, QueryTriggerInteraction.Collide))
+        foreach (Collider c in hits)
         {
             BalaEnemiga bala = c.GetComponentInParent<BalaEnemiga>();
             if (bala != null) Destroy(bala.gameObject);
@@ -244,6 +266,9 @@ public class LaserShoot : MonoBehaviour
         if (bombExplosionVfxPrefab != null)
         {
             GameObject explosion = Instantiate(bombExplosionVfxPrefab, explosionPos, Quaternion.identity);
+            ExplosionBomba pulso = explosion.GetComponentInChildren<ExplosionBomba>();
+            if (pulso != null) pulso.ConfigurarRadio(bombExplosionRadius);
+
             Destroy(explosion, explosionLifetime);
         }
 
@@ -253,6 +278,69 @@ public class LaserShoot : MonoBehaviour
         EfectosVisuales.Sacudir(0.6f);
 
         PlaySound(bombExplosionClip, bombVolume, useRandomPitch: true);
+    }
+
+    private void SpawnMuzzleFlash(Transform gunPoint, Quaternion rotation, Vector3 direction, float escalaExtra = 1f)
+    {
+        if (muzzleFlashPrefab == null || gunPoint == null) return;
+
+        int idx = (muzzleColorsPorNivel != null && muzzleColorsPorNivel.Length > 0)
+            ? Mathf.Clamp(LaserLevel, 0, muzzleColorsPorNivel.Length - 1)
+            : 0;
+        Color colorNivel = (muzzleColorsPorNivel != null && muzzleColorsPorNivel.Length > 0)
+            ? muzzleColorsPorNivel[idx]
+            : EfectosVisuales.ColorEscudo;
+        colorNivel.a = 1f;
+
+        Vector3 spawnPos = gunPoint.position + direction.normalized * muzzleForwardOffset;
+        GameObject flash = Instantiate(muzzleFlashPrefab, spawnPos, rotation);
+
+        float escalaPico = muzzleBaseScale * (1f + projectileScalePerLevel * 0.4f * LaserLevel) * escalaExtra;
+        flash.transform.localScale = Vector3.zero;
+
+        ParticleSystem ps = flash.GetComponentInChildren<ParticleSystem>();
+        if (ps != null)
+        {
+            var main = ps.main;
+            main.startColor = colorNivel;
+            ps.Play();
+        }
+
+        if (muzzleMpb == null) muzzleMpb = new MaterialPropertyBlock();
+        foreach (Renderer r in flash.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null) continue;
+            r.GetPropertyBlock(muzzleMpb);
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseColor"))
+                muzzleMpb.SetColor("_BaseColor", colorNivel);
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_Color"))
+                muzzleMpb.SetColor("_Color", colorNivel);
+            r.SetPropertyBlock(muzzleMpb);
+        }
+
+        StartCoroutine(AnimarPulsoMuzzle(flash, spawnPos, escalaPico, Mathf.Max(0.05f, muzzleFlashLifetime)));
+    }
+
+    private IEnumerator AnimarPulsoMuzzle(GameObject flash, Vector3 posicionFija, float escalaPico, float duracion)
+    {
+        float elapsed = 0f;
+        while (flash != null && elapsed < duracion)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duracion);
+
+            // Crece hasta 1.0 en la primera mitad y se encoge hasta 0 en la segunda mitad
+            float curvaPulso = t < 0.4f
+                ? Mathf.SmoothStep(0f, 1f, t / 0.4f)
+                : Mathf.SmoothStep(1f, 0f, (t - 0.4f) / 0.6f);
+
+            flash.transform.position = posicionFija;
+            flash.transform.localScale = Vector3.one * (escalaPico * curvaPulso);
+            yield return null;
+        }
+
+        if (flash != null)
+            Destroy(flash);
     }
 
     void HandleShootingInput()
@@ -322,6 +410,9 @@ public class LaserShoot : MonoBehaviour
             }
 
             Destroy(projectile, 4.0f);
+
+            SpawnMuzzleFlash(gunPoint, rotation, direction, 1f);
+            EfectosVisuales.Destello(gunPoint.position, EfectosVisuales.ColorEscudo, 1.4f, 0.07f);
         }
     }
 
