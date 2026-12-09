@@ -45,6 +45,7 @@ public class LaserShoot : MonoBehaviour
     public float holdTimer;
     public float chargeThreshold = 1.5f;
 
+
     [Header("Impacto de proyectiles (añadido por AG)")]
     public float chargedExplosionRadius = 4f;   // Daño en área del disparo cargado
     public GameObject laserImpactVfxPrefab;     // Opcional: chispa al impactar
