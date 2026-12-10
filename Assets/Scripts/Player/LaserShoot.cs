@@ -10,6 +10,10 @@ public class LaserShoot : MonoBehaviour
     public Transform[] gunPoints; // GunLeft i GunRight
     public Transform aimPoint;    // L'esfera AimPoint
 
+    [Header("Punta de la Nave (Disparo Cargado)")]
+    public GameObject cargaEnPuntaObjeto;
+    public bool respetarColorOriginalDelPrefab = true;
+
     public float projectileSpeed = 80f;
     public float chargedSpeed = 50f;
     public int normalDamage;
@@ -44,6 +48,15 @@ public class LaserShoot : MonoBehaviour
 
     public float holdTimer;
     public float chargeThreshold = 1.5f;
+    public float chargedReleaseGraceTime = 0.2f;
+
+    [Header("Disparo Cargado Autodirigido (añadido por AG)")]
+    public float radioBusquedaObjetivo = 300;
+    public float anguloMaximoObjetivo = 90f;
+    public float velocidadGiroInnerCarga = 540f;
+    public float escalaMinCarga = 0.25f;
+    public float escalaMaxCarga = 1.5f;
+    public float velocidadGiroAutoguiado = 22f;
 
 
     [Header("Impacto de proyectiles (añadido por AG)")]
@@ -72,10 +85,13 @@ public class LaserShoot : MonoBehaviour
     };
 
     private MaterialPropertyBlock muzzleMpb;
+    private CrosshairFollow crosshairFollow;
 
     private bool isCharging = false;
     private bool chargeReadyPlayed = false;
     private float nextBombTime = 0f;
+
+    private Transform objetivoBloqueado = null;
 
     // Estado inicial para reiniciar mejoras al morir
     private GameObject defaultProjectilePrefab;
@@ -96,6 +112,14 @@ public class LaserShoot : MonoBehaviour
         if (bombDetonationDistance <= 0f) bombDetonationDistance = 60f;
         if (explosionLifetime <= 0f) explosionLifetime = 3f;
 
+        if (aimPoint != null)
+            crosshairFollow = aimPoint.GetComponent<CrosshairFollow>();
+        if (crosshairFollow == null)
+            crosshairFollow = GetComponentInChildren<CrosshairFollow>();
+
+        if (cargaEnPuntaObjeto != null)
+            cargaEnPuntaObjeto.SetActive(false);
+
         currentBombs = Mathf.Clamp(currentBombs, 0, maxBombs);
         muzzleMpb = new MaterialPropertyBlock();
         GuardarEstadoInicialLaser();
@@ -105,6 +129,109 @@ public class LaserShoot : MonoBehaviour
     {
         HandleShootingInput();
         HandleBombInput();
+    }
+
+    private Color ObtenerColorNivelActual()
+    {
+        if (muzzleColorsPorNivel != null && muzzleColorsPorNivel.Length > 0)
+        {
+            int idx = Mathf.Clamp(LaserLevel, 0, muzzleColorsPorNivel.Length - 1);
+            Color c = muzzleColorsPorNivel[idx];
+            c.a = 1f;
+            return c;
+        }
+
+        Color fallback = EfectosVisuales.ColorEscudo;
+        fallback.a = 1f;
+        return fallback;
+    }
+
+    private int ObtenerDanioCargadoActual()
+    {
+        float multiplicador = 1f + damageMultiplierPerLevel * LaserLevel;
+        return Mathf.RoundToInt(chargedDamage * multiplicador);
+    }
+
+    private Transform BuscarEnemigoMasCercano()
+    {
+        Vector3 origen = cargaEnPuntaObjeto != null ? cargaEnPuntaObjeto.transform.position : transform.position;
+        Vector3 forwardReferencia = transform.forward.sqrMagnitude > 0.0001f ? transform.forward.normalized : Vector3.forward;
+
+        Collider[] hits = Physics.OverlapSphere(origen, radioBusquedaObjetivo, ~0, QueryTriggerInteraction.Collide);
+        Transform mejorEnCono = null;
+        float mejorDistConoSqr = float.MaxValue;
+
+        Transform mejorGlobal = null;
+        float mejorDistGlobalSqr = float.MaxValue;
+
+        foreach (Collider hit in hits)
+        {
+            if (hit == null) continue;
+            if (hit.GetComponentInParent<MoveShip>() != null) continue;
+
+            IDaniable daniable = hit.GetComponentInParent<IDaniable>();
+            bool esEnemigo = daniable != null || hit.CompareTag("Enemy") ||
+                (hit.transform.parent != null && hit.transform.parent.CompareTag("Enemy"));
+            if (!esEnemigo) continue;
+
+            Transform candidato = daniable != null ? ((MonoBehaviour)daniable).transform : hit.transform;
+            if (candidato == null || !candidato.gameObject.activeInHierarchy) continue;
+
+            Vector3 haciaEl = candidato.position - origen;
+            float distSqr = haciaEl.sqrMagnitude;
+            if (distSqr <= 0.01f) continue;
+
+            if (distSqr < mejorDistGlobalSqr)
+            {
+                mejorDistGlobalSqr = distSqr;
+                mejorGlobal = candidato;
+            }
+
+            float angulo = Vector3.Angle(forwardReferencia, haciaEl.normalized);
+            if (angulo <= anguloMaximoObjetivo && distSqr < mejorDistConoSqr)
+            {
+                mejorDistConoSqr = distSqr;
+                mejorEnCono = candidato;
+            }
+        }
+
+        return mejorEnCono != null ? mejorEnCono : mejorGlobal;
+    }
+
+    private void MostrarCarga()
+    {
+        if (cargaEnPuntaObjeto != null)
+        {
+            if (!cargaEnPuntaObjeto.activeSelf)
+                cargaEnPuntaObjeto.SetActive(true);
+
+            foreach (ParticleSystem ps in cargaEnPuntaObjeto.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                if (!ps.isPlaying)
+                    ps.Play();
+            }
+        }
+
+        if (crosshairFollow != null && holdTimer >= 0.15f)
+        {
+            crosshairFollow.FijarObjetivoCarga(objetivoBloqueado, ObtenerColorNivelActual(), velocidadGiroInnerCarga);
+        }
+    }
+
+    private void OcultarCarga()
+    {
+        if (cargaEnPuntaObjeto != null)
+        {
+            foreach (ParticleSystem ps in cargaEnPuntaObjeto.GetComponentsInChildren<ParticleSystem>(true))
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            cargaEnPuntaObjeto.SetActive(false);
+        }
+
+        if (crosshairFollow != null)
+            crosshairFollow.LiberarObjetivoCarga();
+
+        objetivoBloqueado = null;
     }
 
     private void GuardarEstadoInicialLaser()
@@ -133,6 +260,7 @@ public class LaserShoot : MonoBehaviour
         holdTimer = 0f;
         isCharging = false;
         chargeReadyPlayed = false;
+        OcultarCarga();
 
         if (gunPoints != null && defaultGunPointsActive != null)
         {
@@ -356,12 +484,20 @@ public class LaserShoot : MonoBehaviour
             isCharging = true;
             chargeReadyPlayed = false;
             holdTimer = 0f;
+            objetivoBloqueado = null;
             PlaySound(chargeStartClip, chargeSoundVolume, useRandomPitch: false);
         }
 
         if (isPressing && isCharging)
         {
             holdTimer += Time.deltaTime;
+            if (holdTimer >= 0.15f)
+            {
+                if (objetivoBloqueado == null || !objetivoBloqueado.gameObject.activeInHierarchy)
+                    objetivoBloqueado = BuscarEnemigoMasCercano();
+
+                MostrarCarga();
+            }
 
             if (!chargeReadyPlayed && holdTimer >= chargeThreshold)
             {
@@ -372,9 +508,14 @@ public class LaserShoot : MonoBehaviour
 
         if (wasReleased)
         {
+            float umbralDisparoCargado = chargeThreshold + Mathf.Max(0f, chargedReleaseGraceTime);
+            bool disparoCargadoValido = isCharging && holdTimer >= umbralDisparoCargado;
+
+            Transform objetivoAlSoltar = objetivoBloqueado;
+            OcultarCarga();
             if (holdTimer >= chargeThreshold)
             {
-                ShootChargedLaser();
+                ShootChargedLaser(objetivoAlSoltar);
             }
             else
             {
@@ -416,34 +557,43 @@ public class LaserShoot : MonoBehaviour
         }
     }
 
-    void ShootChargedLaser()
+    void ShootChargedLaser(Transform objetivoFinal)
     {
         GameObject prefabToUse = chargedProjectilePrefab != null ? chargedProjectilePrefab : normalProjectilePrefab;
-
-        if (prefabToUse == null || gunPoints.Length == 0) return;
+        if (prefabToUse == null) return;
 
         PlaySound(chargedLaserClip, chargedVolume, useRandomPitch: true);
 
-        foreach (Transform gunPoint in gunPoints)
-        {
-            if (!gunPoint.gameObject.activeInHierarchy) continue;
+        Vector3 spawnPos = cargaEnPuntaObjeto != null ? cargaEnPuntaObjeto.transform.position : transform.position;
+        Color colorNivel = ObtenerColorNivelActual();
+        int danioFinal = ObtenerDanioCargadoActual();
 
-            Vector3 direction = (aimPoint != null) ? (aimPoint.position - gunPoint.position).normalized : gunPoint.forward;
-            Quaternion rotation = Quaternion.LookRotation(direction);
+        Vector3 direction = (objetivoFinal != null && objetivoFinal.gameObject.activeInHierarchy)
+            ? (objetivoFinal.position - spawnPos).normalized
+            : (transform.forward.sqrMagnitude > 0.0001f ? transform.forward.normalized : Vector3.forward);
 
-            GameObject heavyProjectile = Instantiate(prefabToUse, gunPoint.position, rotation);
-            ConfigurarProyectil(heavyProjectile, chargedDamage, chargedExplosionRadius);
+        Quaternion rotation = Quaternion.LookRotation(direction);
 
-            Rigidbody rb = heavyProjectile.GetComponent<Rigidbody>();
-            if (rb != null)
-            {
-                rb.linearVelocity = direction * chargedSpeed;
-            }
+        GameObject heavyProjectile = Instantiate(prefabToUse, spawnPos, rotation);
+        if (LaserLevel > 0)
+            heavyProjectile.transform.localScale *= 1f + projectileScalePerLevel * 0.25f * LaserLevel;
 
-            heavyProjectile.transform.localScale *= 1.5f;
+        ProyectilCargadoAutodirigido autodirigida = heavyProjectile.GetComponent<ProyectilCargadoAutodirigido>();
+        if (autodirigida == null)
+            autodirigida = heavyProjectile.AddComponent<ProyectilCargadoAutodirigido>();
 
-            Destroy(heavyProjectile, 5f);
-        }
+        autodirigida.velocidadGiroObjetivo = velocidadGiroAutoguiado;
+        autodirigida.Inicializar(
+            objetivoFinal,
+            direction,
+            chargedSpeed,
+            danioFinal,
+            chargedExplosionRadius,
+            colorNivel,
+            laserImpactVfxPrefab
+        );
+
+        EfectosVisuales.Destello(spawnPos, colorNivel, 1.8f, 0.08f);
     }
 
     void PlaySound(AudioClip clip, float volume, bool useRandomPitch)
