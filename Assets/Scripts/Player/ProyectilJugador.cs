@@ -64,6 +64,7 @@ public class ProyectilJugador : MonoBehaviour
         // Ignora la propia nave, otros proyectiles e ítems
         if (other.GetComponentInParent<SistemaEscudoYVidas>() != null) return false;
         if (other.GetComponentInParent<ProyectilJugador>() != null) return false;
+        if (other.GetComponentInParent<ProyectilCargadoAutodirigido>() != null) return false;
         if (other.GetComponentInParent<ItemRecogible>() != null) return false;
 
         IDaniable objetivo = other.GetComponentInParent<IDaniable>();

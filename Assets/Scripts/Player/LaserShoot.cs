@@ -56,6 +56,8 @@ public class LaserShoot : MonoBehaviour
     public float velocidadGiroInnerCarga = 540f;
     public float escalaMinCarga = 0.25f;
     public float escalaMaxCarga = 1.5f;
+    public float duracionEncogimientoCancelar = 0.14f;
+    private Coroutine encogimientoRoutine;
     public float velocidadGiroAutoguiado = 22f;
 
 
@@ -200,10 +202,20 @@ public class LaserShoot : MonoBehaviour
 
     private void MostrarCarga()
     {
+        if (encogimientoRoutine != null)
+        {
+            StopCoroutine(encogimientoRoutine);
+            encogimientoRoutine = null;
+        }
+
         if (cargaEnPuntaObjeto != null)
         {
             if (!cargaEnPuntaObjeto.activeSelf)
                 cargaEnPuntaObjeto.SetActive(true);
+
+            float progreso = chargeThreshold > 0.001f ? Mathf.Clamp01(holdTimer / chargeThreshold) : 1f;
+            float escalaActual = Mathf.Lerp(escalaMinCarga, escalaMaxCarga, progreso);
+            cargaEnPuntaObjeto.transform.localScale = Vector3.one * escalaActual;
 
             foreach (ParticleSystem ps in cargaEnPuntaObjeto.GetComponentsInChildren<ParticleSystem>(true))
             {
@@ -220,11 +232,18 @@ public class LaserShoot : MonoBehaviour
 
     private void OcultarCarga()
     {
+        if (encogimientoRoutine != null)
+        {
+            StopCoroutine(encogimientoRoutine);
+            encogimientoRoutine = null;
+        }
+
         if (cargaEnPuntaObjeto != null)
         {
             foreach (ParticleSystem ps in cargaEnPuntaObjeto.GetComponentsInChildren<ParticleSystem>(true))
                 ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
+            cargaEnPuntaObjeto.transform.localScale = Vector3.one * escalaMinCarga;
             cargaEnPuntaObjeto.SetActive(false);
         }
 
@@ -232,6 +251,52 @@ public class LaserShoot : MonoBehaviour
             crosshairFollow.LiberarObjetivoCarga();
 
         objetivoBloqueado = null;
+    }
+
+    private void EncogerYDesaparecerCarga()
+    {
+        if (crosshairFollow != null)
+            crosshairFollow.LiberarObjetivoCarga();
+
+        objetivoBloqueado = null;
+
+        if (cargaEnPuntaObjeto == null || !cargaEnPuntaObjeto.activeInHierarchy)
+        {
+            if (cargaEnPuntaObjeto != null)
+                cargaEnPuntaObjeto.SetActive(false);
+            return;
+        }
+
+        if (encogimientoRoutine != null)
+            StopCoroutine(encogimientoRoutine);
+
+        encogimientoRoutine = StartCoroutine(RutinaEncogerCarga());
+    }
+
+    private IEnumerator RutinaEncogerCarga()
+    {
+        Vector3 escalaInicial = cargaEnPuntaObjeto.transform.localScale;
+        float duracion = Mathf.Max(0.03f, duracionEncogimientoCancelar);
+        float tiempo = 0f;
+
+        while (tiempo < duracion && cargaEnPuntaObjeto != null)
+        {
+            tiempo += Time.deltaTime;
+            float t = Mathf.Clamp01(tiempo / duracion);
+            cargaEnPuntaObjeto.transform.localScale = Vector3.Lerp(escalaInicial, Vector3.zero, Mathf.SmoothStep(0f, 1f, t));
+            yield return null;
+        }
+
+        if (cargaEnPuntaObjeto != null)
+        {
+            foreach (ParticleSystem ps in cargaEnPuntaObjeto.GetComponentsInChildren<ParticleSystem>(true))
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            cargaEnPuntaObjeto.transform.localScale = Vector3.one * escalaMinCarga;
+            cargaEnPuntaObjeto.SetActive(false);
+        }
+
+        encogimientoRoutine = null;
     }
 
     private void GuardarEstadoInicialLaser()
@@ -303,6 +368,13 @@ public class LaserShoot : MonoBehaviour
         pj.danio = danio;
         pj.radioExplosion = radio;
         if (pj.vfxImpactoPrefab == null) pj.vfxImpactoPrefab = laserImpactVfxPrefab;
+
+        if (proyectil.GetComponentInChildren<Collider>(true) == null)
+        {
+            SphereCollider col = proyectil.AddComponent<SphereCollider>();
+            col.isTrigger = true;
+            col.radius = 0.25f;
+        }
     }
 
     public void AddBombs(int amount)
@@ -473,6 +545,12 @@ public class LaserShoot : MonoBehaviour
 
     void HandleShootingInput()
     {
+        if (encogimientoRoutine != null)
+        {
+            StopCoroutine(encogimientoRoutine);
+            encogimientoRoutine = null;
+        }
+
         if (Mouse.current == null) return;
 
         bool wasPressed = Mouse.current.leftButton.wasPressedThisFrame;
@@ -512,13 +590,14 @@ public class LaserShoot : MonoBehaviour
             bool disparoCargadoValido = isCharging && holdTimer >= umbralDisparoCargado;
 
             Transform objetivoAlSoltar = objetivoBloqueado;
-            OcultarCarga();
-            if (holdTimer >= chargeThreshold)
+            if (disparoCargadoValido)
             {
+                OcultarCarga();
                 ShootChargedLaser(objetivoAlSoltar);
             }
             else
             {
+                EncogerYDesaparecerCarga();
                 ShootNormalLaser();
             }
             holdTimer = 0.0f;
