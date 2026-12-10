@@ -54,6 +54,7 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
 
         rb.useGravity = false;
         rb.isKinematic = false;
+        rb.constraints = RigidbodyConstraints.FreezeRotation;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
         SphereCollider col = GetComponent<SphereCollider>();
@@ -61,36 +62,7 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
             col = gameObject.AddComponent<SphereCollider>();
 
         col.isTrigger = true;
-        col.radius = Mathf.Max(0.35f, col.radius);
-
-        bool tieneVisual = GetComponentInChildren<Renderer>(true) != null || GetComponentInChildren<ParticleSystem>(true) != null;
-        if (!tieneVisual)
-        {
-            GameObject nucleo = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            nucleo.name = "NucleoCargado";
-            nucleo.transform.SetParent(transform, false);
-            nucleo.transform.localScale = Vector3.one * 0.55f;
-            Collider nucleoCol = nucleo.GetComponent<Collider>();
-            if (nucleoCol != null) Destroy(nucleoCol);
-
-            GameObject psGo = new GameObject("ParticulasBalaCargada");
-            psGo.transform.SetParent(transform, false);
-            ParticleSystem ps = psGo.AddComponent<ParticleSystem>();
-            var main = ps.main;
-            main.loop = true;
-            main.startLifetime = 0.25f;
-            main.startSpeed = 0f;
-            main.startSize = 0.65f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-
-            var emission = ps.emission;
-            emission.rateOverTime = 40f;
-
-            var shape = ps.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.2f;
-        }
+        col.radius = Mathf.Max(0.5f, col.radius);
     }
 
     private void AplicarColor(Color color)
@@ -174,9 +146,13 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
         if (radioExplosion > 0f)
             ProyectilJugador.DanioEnArea(punto, radioExplosion, danio);
 
-        IDaniable directo = golpeado != null ? golpeado.GetComponentInParent<IDaniable>() : null;
-        if (directo != null)
-            directo.RecibirDanio(danio);
+        // El daño en área ya alcanza al enemigo golpeado; el directo solo se aplica si no hay área (evita daño doble)
+        if (radioExplosion <= 0f)
+        {
+            IDaniable directo = golpeado != null ? golpeado.GetComponentInParent<IDaniable>() : null;
+            if (directo != null)
+                directo.RecibirDanio(danio);
+        }
 
         if (vfxImpactoPrefab != null)
         {
