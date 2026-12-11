@@ -2325,7 +2325,7 @@ GameObject:
   - component: {fileID: 614478386677954804}
   - component: {fileID: 5866546160349133057}
   m_Layer: 11
-  m_Name: Charge_Shot
+  m_Name: Laser_Cargado
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
