@@ -175,7 +175,6 @@ public class BossFinal : MonoBehaviour, IDaniable
             if (mejor != null)
             {
                 mejor.AgregarPieza(suelta.gameObject);
-                Debug.Log($"Boss: la parte '{suelta.name}' no tiene collider; se une a '{mejor.name}'.");
             }
             else
             {
@@ -210,7 +209,6 @@ public class BossFinal : MonoBehaviour, IDaniable
     private IEnumerator Entrada()
     {
         estado = Estado.Entrando;
-        Debug.Log("¡Boss activado!");
 
         if (activarAlEmpezar != null)
             foreach (GameObject g in activarAlEmpezar)
@@ -492,7 +490,6 @@ public class BossFinal : MonoBehaviour, IDaniable
         fase = nuevaFase;
         invulnerable = true;
         OnFaseCambiada?.Invoke(fase);
-        Debug.Log("Boss: fase " + fase);
 
         SonarBoss(sonidoCambioFase, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
 
@@ -520,7 +517,6 @@ public class BossFinal : MonoBehaviour, IDaniable
     {
         estado = Estado.Muriendo;
         if (rutinaAtaques != null) StopCoroutine(rutinaAtaques);
-        Debug.Log("¡Boss derrotado!");
 
         // Elimina las balas que queden en pantalla para que el jugador no muera después de ganar
         foreach (BalaEnemiga b in FindObjectsByType<BalaEnemiga>(FindObjectsSortMode.None))
@@ -577,14 +573,19 @@ public class BossFinal : MonoBehaviour, IDaniable
         EstadoPartida.NuevaPartida();
 
         GameFlowController flow = FindFirstObjectByType<GameFlowController>();
-        if (flow != null)
+        System.Action mostrarVictoria = () =>
         {
-            flow.MostrarVictoria();
-        }
-        else if (!EstadoPartida.CargarEscenaSiExiste(escenaVictoria))
-        {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
-        }
+            if (flow != null)
+                flow.MostrarVictoria();
+            else if (!EstadoPartida.CargarEscenaSiExiste(escenaVictoria))
+                UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        };
+
+        // Primero la pantalla de resultados (enemigos derribados y medalla) y después el panel de victoria
+        if (PantallaResultados.Instancia != null)
+            PantallaResultados.Instancia.Mostrar(mostrarVictoria);
+        else
+            mostrarVictoria();
     }
 
     // ---------------------------------------------------------------- Utilidades visuales

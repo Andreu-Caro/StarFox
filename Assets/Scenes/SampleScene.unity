@@ -1146,7 +1146,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1305231877453879210, guid: 3c35fe4e06e204843b0b4a3f25520d3e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 282.1
+      value: 398
       objectReference: {fileID: 0}
     - target: {fileID: 1305231877453879210, guid: 3c35fe4e06e204843b0b4a3f25520d3e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3417,7 +3417,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1305231877453879210, guid: 3c35fe4e06e204843b0b4a3f25520d3e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 282.1001
+      value: 398
       objectReference: {fileID: 0}
     - target: {fileID: 1305231877453879210, guid: 3c35fe4e06e204843b0b4a3f25520d3e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -9299,14 +9299,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 745793584281595443, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-      propertyPath: posicionContador.x
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 745793584281595443, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-      propertyPath: posicionContador.y
-      value: -200
-      objectReference: {fileID: 0}
+    - target: {fileID: 1297000944537438058, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: sonidoConteo
+      value: 
+      objectReference: {fileID: 8300000, guid: cd78a41f50b7fd14ebb9b3859db6a8e0, type: 3}
+    - target: {fileID: 1297000944537438058, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: sonidoMedalla
+      value: 
+      objectReference: {fileID: 8300000, guid: e196b42c4c303274391a99bab3a0d9ab, type: 3}
     - target: {fileID: 5831052375304209307, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -9371,10 +9371,6 @@ PrefabInstance:
       propertyPath: punto0Inicio
       value: 
       objectReference: {fileID: 22092915}
-    - target: {fileID: 7259922294322468088, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-      propertyPath: impactoLaserEnemigo
-      value: 
-      objectReference: {fileID: 8300000, guid: b385fa312bda2834fa4c43dcb12730f5, type: 3}
     - target: {fileID: 7657749290513286232, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: m_Name
       value: Managers
