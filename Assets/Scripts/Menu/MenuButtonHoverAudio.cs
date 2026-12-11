@@ -6,14 +6,17 @@ using UnityEngine.UI;
 public class MenuButtonHoverAudio : MonoBehaviour, IPointerEnterHandler
 {
     public MainMenuController menuController;
+    public GameFlowController gameFlowController;
     private Button button;
 
     void Awake()
     {
         button = GetComponent<Button>();
-        if (menuController == null)
+        if (menuController == null && gameFlowController == null)
         {
             menuController = FindFirstObjectByType<MainMenuController>();
+            if (menuController == null)
+                gameFlowController = FindFirstObjectByType<GameFlowController>();
         }
     }
 
@@ -21,8 +24,8 @@ public class MenuButtonHoverAudio : MonoBehaviour, IPointerEnterHandler
     {
         if (button != null && !button.interactable) return;
         if (menuController != null)
-        {
             menuController.ReproducirHover();
-        }
+        else if (gameFlowController != null)
+            gameFlowController.ReproducirHover();
     }
 }

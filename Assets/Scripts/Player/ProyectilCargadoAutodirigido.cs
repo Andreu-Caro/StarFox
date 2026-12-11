@@ -12,8 +12,13 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
     public float radioExplosion = 4f;
     public GameObject vfxImpactoPrefab;
 
+    [Header("Chispas al Impactar")]
+    public int cantidadChispasEnemigo = 14;
+    public int cantidadChispasPared = 10;
+
     private Transform objetivo;
     private Vector3 direccionActual;
+    private Vector3 posicionAnterior;
     private Rigidbody rb;
     private bool yaImpacto;
 
@@ -35,6 +40,7 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
         danio = danioFinal;
         radioExplosion = radioArea;
         if (vfxImpacto != null) vfxImpactoPrefab = vfxImpacto;
+        posicionAnterior = transform.position;
 
         AsegurarComponentesBasicos();
         AplicarColor(colorNivel);
@@ -112,55 +118,106 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
             rb.linearVelocity = direccionActual * velocidad;
         else
             transform.position += direccionActual * (velocidad * Time.fixedDeltaTime);
+
+        Vector3 actual = transform.position;
+        Vector3 delta = actual - posicionAnterior;
+        float distancia = delta.magnitude;
+
+        if (distancia > 0.001f && distancia < velocidad * Time.fixedDeltaTime * 4f)
+        {
+            RaycastHit[] hits = Physics.RaycastAll(
+                posicionAnterior,
+                delta / distancia,
+                distancia,
+                ~0,
+                QueryTriggerInteraction.Collide
+            );
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            foreach (RaycastHit hit in hits)
+            {
+                if (IntentarImpacto(hit.collider, hit.point))
+                    break;
+            }
+        }
+
+        posicionAnterior = actual;
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (yaImpacto) return;
-        if (other.GetComponentInParent<MoveShip>() != null) return;
-        if (other.GetComponentInParent<ProyectilCargadoAutodirigido>() != null) return;
-
-        if (other.GetComponentInParent<IDaniable>() != null ||
-            other.CompareTag("Building") ||
-            other.CompareTag("Obstacle") ||
-            other.CompareTag("Enemy"))
-        {
-            Detonar(transform.position, other);
-        }
+        IntentarImpacto(other, transform.position);
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (yaImpacto) return;
-        if (collision.transform.GetComponentInParent<MoveShip>() != null) return;
-        if (collision.transform.GetComponentInParent<ProyectilCargadoAutodirigido>() != null) return;
-
+        if (collision == null) return;
         Vector3 punto = collision.contactCount > 0 ? collision.GetContact(0).point : transform.position;
-        Detonar(punto, collision.collider);
+        IntentarImpacto(collision.collider, punto);
     }
 
-    private void Detonar(Vector3 punto, Collider golpeado)
+    private bool IntentarImpacto(Collider other, Vector3 punto)
+    {
+        if (yaImpacto || other == null) return false;
+
+        // Ignora la propia nave, otros proyectiles e ítems (igual que ProyectilJugador)
+        if (other.GetComponentInParent<SistemaEscudoYVidas>() != null) return false;
+        if (other.GetComponentInParent<MoveShip>() != null) return false;
+        if (other.GetComponentInParent<CrosshairFollow>() != null) return false;
+        if (other.GetComponentInParent<ActivadorCheckpoint>() != null) return false;
+        if (other.GetComponentInParent<CheckpointVisual>() != null) return false;
+        if (other.GetComponentInParent<ProyectilJugador>() != null) return false;
+        if (other.GetComponentInParent<ProyectilCargadoAutodirigido>() != null) return false;
+        if (other.GetComponentInParent<ItemRecogible>() != null) return false;
+        if (other.name.Contains("AimPoint") || other.name.Contains("Arco")) return false;
+
+        IDaniable objetivoDaniable = other.GetComponentInParent<IDaniable>();
+        if (objetivoDaniable != null)
+        {
+            Detonar(punto, other, true);
+            return true;
+        }
+
+        // Choca contra el escenario (edificios, suelo, paredes...). Ignora triggers como checkpoints u oleadas.
+        if (!other.isTrigger)
+        {
+            Detonar(punto, other, false);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void Detonar(Vector3 punto, Collider golpeado, bool contraEnemigo)
     {
         yaImpacto = true;
 
         if (radioExplosion > 0f)
             ProyectilJugador.DanioEnArea(punto, radioExplosion, danio);
 
-        // El daño en área ya alcanza al enemigo golpeado; el directo solo se aplica si no hay área (evita daño doble)
-        if (radioExplosion <= 0f)
+        if (radioExplosion <= 0f && contraEnemigo)
         {
             IDaniable directo = golpeado != null ? golpeado.GetComponentInParent<IDaniable>() : null;
             if (directo != null)
                 directo.RecibirDanio(danio);
         }
 
-        if (vfxImpactoPrefab != null)
+        if (contraEnemigo)
         {
-            Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), 3f);
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.impactoLaserEnemigo : null, punto, 0.75f);
+            EfectosVisuales.Chispas(punto, EfectosVisuales.ColorChispa, cantidadChispasEnemigo, 14f);
+            EfectosVisuales.Destello(punto, EfectosVisuales.ColorChispa, Mathf.Max(1.8f, radioExplosion * 0.5f), 0.1f);
         }
         else
         {
-            EfectosVisuales.Destello(punto, EfectosVisuales.ColorEscudo, Mathf.Max(2f, radioExplosion * 0.7f), 0.14f);
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.impactoLaserEscenario : null, punto, 0.5f);
+            EfectosVisuales.Chispas(punto, EfectosVisuales.ColorMetal, cantidadChispasPared, 10f, 0.2f);
+            EfectosVisuales.Destello(punto, EfectosVisuales.ColorMetal, 1.2f, 0.08f);
+        }
+
+        if (vfxImpactoPrefab != null)
+        {
+            Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), 3f);
         }
 
         Destroy(gameObject);
