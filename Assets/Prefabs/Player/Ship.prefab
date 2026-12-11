@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 2435648609742970502}
   - component: {fileID: 3635999701300345369}
   m_Layer: 0
-  m_Name: Ship 1
+  m_Name: Ship
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

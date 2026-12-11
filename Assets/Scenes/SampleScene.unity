@@ -5539,7 +5539,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AlertaCriticaEscudo
   sistemaEscudo: {fileID: 1478448131852623442}
-  humoParticulas: {fileID: 8043472117464832457, guid: 746ecbfaed47f0d488f427ade049ea8e, type: 3}
+  humoParticulas: {fileID: 0}
   imagenBordeRojo: {fileID: 40528646}
   audioAlerta: {fileID: 1478448131852623441}
   clipAlertaCritica: {fileID: 0}
@@ -9371,6 +9371,10 @@ PrefabInstance:
       propertyPath: punto0Inicio
       value: 
       objectReference: {fileID: 22092915}
+    - target: {fileID: 7259922294322468088, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: impactoLaserEnemigo
+      value: 
+      objectReference: {fileID: 8300000, guid: b385fa312bda2834fa4c43dcb12730f5, type: 3}
     - target: {fileID: 7657749290513286232, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: m_Name
       value: Managers
