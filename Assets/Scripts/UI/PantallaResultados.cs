@@ -82,6 +82,7 @@ public class PantallaResultados : MonoBehaviour
         LaserShoot laser = FindFirstObjectByType<LaserShoot>();
         if (laser != null) laser.enabled = false;
 
+        StartCoroutine(RetenerPanelFinPartida());
         StartCoroutine(Secuencia(alTerminar));
     }
 
@@ -211,8 +212,23 @@ public class PantallaResultados : MonoBehaviour
         }
         grupo.gameObject.SetActive(false);
         mostrando = false;
+        yield return null;   // Deja que RetenerPanelFinPartida termine antes de abrir el panel de victoria
 
         alTerminar?.Invoke();
+    }
+
+    // Si algún otro script abre el panel de fin de partida mientras salen los resultados, lo escondemos:
+    // el panel de victoria / reiniciar siempre debe salir después de esta pantalla.
+    private IEnumerator RetenerPanelFinPartida()
+    {
+        GameFlowController flow = FindFirstObjectByType<GameFlowController>();
+        if (flow == null || flow.panelFinPartida == null) yield break;
+
+        while (mostrando)
+        {
+            if (flow.panelFinPartida.activeSelf) flow.panelFinPartida.SetActive(false);
+            yield return null;
+        }
     }
 
     private static bool AlgoPulsado()

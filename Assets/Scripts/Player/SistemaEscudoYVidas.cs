@@ -52,6 +52,9 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
     public bool EstaDestruida => destruida;
 
+    // La activa BossFinal al ganar: nada puede dañar la nave mientras salen los resultados
+    [HideInInspector] public bool invencible = false;
+
     // Aviso para música/diálogos: vidas que quedan tras perder una (0 = game over)
     public static System.Action<int> OnVidaPerdida;
     private Coroutine rutinaParpadeo;
@@ -123,7 +126,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
         {
             if (!humoCriticoActivo)
             {
-                Debug.Log($"[AlertaCritica] ACTIVANDO crítico. escudoActual={escudoActual}, umbral={umbralCritico}, destruida={destruida}");
                 ConfigurarHumoCritico(true, limpiar: false);
                 ConfigurarQuadCritico(true);
             }
@@ -131,21 +133,18 @@ public class SistemaEscudoYVidas : MonoBehaviour
             {
                 if (humoCriticoParticulas != null && !humoCriticoParticulas.isPlaying)
                 {
-                    Debug.Log($"[AlertaCritica] Humo estaba parado en crítico; reanudando Play(). escudoActual={escudoActual}");
                     humoCriticoParticulas.gameObject.SetActive(true);
                     humoCriticoParticulas.Play();
                 }
 
                 if (instanciaQuadCritico == null && prefabQuadCritico != null)
                 {
-                    Debug.Log($"[AlertaCritica] instanciaQuadCritico era null en crítico; recreando. escudoActual={escudoActual}");
                     ConfigurarQuadCritico(true);
                 }
             }
         }
         else if (humoCriticoActivo || instanciaQuadCritico != null || rutinaAnimacionQuad != null)
         {
-            Debug.Log($"[AlertaCritica] APAGANDO crítico. motivo -> destruida={destruida}, escudoActual={escudoActual}, umbral={umbralCritico}");
             ConfigurarHumoCritico(false, limpiar: true);
             ConfigurarQuadCritico(false);
 
@@ -186,7 +185,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
                 instanciaQuadCritico.transform.localPosition = offsetLocalQuad;
                 instanciaQuadCritico.transform.localRotation = Quaternion.identity;
                 instanciaQuadCritico.transform.localScale = Vector3.one * escalaMinimaQuad;
-                Debug.Log($"[AlertaCritica] Instanciado {instanciaQuadCritico.name} en {padre.name}");
             }
 
             if (instanciaQuadCritico != null)
@@ -202,14 +200,12 @@ public class SistemaEscudoYVidas : MonoBehaviour
             {
                 StopCoroutine(rutinaAnimacionQuad);
                 rutinaAnimacionQuad = null;
-                Debug.Log("[AlertaCritica] Detenida rutinaAnimacionQuad.");
             }
 
             if (instanciaQuadCritico != null)
             {
                 Destroy(instanciaQuadCritico);
                 instanciaQuadCritico = null;
-                Debug.Log("[AlertaCritica] Destruida instanciaQuadCritico.");
             }
         }
     }
@@ -248,7 +244,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
             yield return null;
         }
 
-        Debug.Log($"[AlertaCritica] Salió del while de AnimarQuadCritico. destruida={destruida}, escudoActual={escudoActual}");
         rutinaAnimacionQuad = null;
     }
 
@@ -337,7 +332,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
     // Versión con el punto de impacto, para colocar las chispas. Devuelve true si el daño se ha aplicado.
     public bool RecibirDaño(float cantidad, Vector3 punto)
     {
-        if (destruida) return false;
+        if (destruida || invencible) return false;
 
         // Barrel roll: el golpe rebota con chispas metálicas (como en Star Fox) y no hace daño
         if (moveShip != null && moveShip.isRolling)
@@ -368,7 +363,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
             rutinaParpadeo = StartCoroutine(Parpadeo(invulnerabilidadTrasGolpe));
         }
 
-        Debug.Log($"Impacto (-{cantidad}). Escudo: {Mathf.Max(0, escudoActual)}/{escudoMaximo}");
 
         if (escudoActual <= 0f)
         {
@@ -416,7 +410,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
         vidasActuales--;
         EstadoPartida.vidas = vidasActuales;
-        Debug.Log($"¡Nave destruida! Vidas restantes: {vidasActuales}");
 
         // Las mejoras del láser se pierden al morir (además la escena se recarga)
         if (laserShoot != null)
@@ -476,7 +469,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
         else
         {
             // Game Over: vidas al máximo y vuelta al inicio del nivel (o a la escena de Game Over si existe)
-            Debug.Log("GAME OVER");
             EstadoPartida.vidas = vidasIniciales;
 
             GameFlowController flow = FindFirstObjectByType<GameFlowController>();

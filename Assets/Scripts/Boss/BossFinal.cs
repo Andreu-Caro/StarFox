@@ -522,6 +522,19 @@ public class BossFinal : MonoBehaviour, IDaniable
         foreach (BalaEnemiga b in FindObjectsByType<BalaEnemiga>(FindObjectsSortMode.None))
             Destroy(b.gameObject);
 
+        // La partida está ganada: la nave ya no puede recibir daño...
+        if (saludJugador != null) saludJugador.invencible = true;
+
+        // ...y los enemigos que queden (p. ej. los kamikazes de la fase 3) explotan sin contar como hits
+        foreach (MonoBehaviour e in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+        {
+            if (e is EnemigoA || e is EnemigoKamikaze || e is EnemigoTorreta)
+            {
+                if (e.enabled && e.gameObject.activeInHierarchy)
+                    AnimacionMuerteEnemigo.Iniciar(e.gameObject, AnimacionMuerteEnemigo.Tipo.Inmediata, null, null);
+            }
+        }
+
         // Cadena de explosiones mientras tiembla
         float t = 0f;
         float siguienteExplosion = 0f;
@@ -564,7 +577,8 @@ public class BossFinal : MonoBehaviour, IDaniable
         OnBossDerrotado?.Invoke();
 
         yield return new WaitForSeconds(1f);
-        if (pantallaVictoria != null) pantallaVictoria.SetActive(true);
+        // Si hay pantalla de resultados, el panel de victoria lo abre ella al terminar (no aquí)
+        if (pantallaVictoria != null && PantallaResultados.Instancia == null) pantallaVictoria.SetActive(true);
 
         yield return new WaitForSeconds(retardoVictoria);
 
