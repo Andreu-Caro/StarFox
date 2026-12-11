@@ -175,7 +175,6 @@ public class BossFinal : MonoBehaviour, IDaniable
             if (mejor != null)
             {
                 mejor.AgregarPieza(suelta.gameObject);
-                Debug.Log($"Boss: la parte '{suelta.name}' no tiene collider; se une a '{mejor.name}'.");
             }
             else
             {
@@ -210,7 +209,6 @@ public class BossFinal : MonoBehaviour, IDaniable
     private IEnumerator Entrada()
     {
         estado = Estado.Entrando;
-        Debug.Log("¡Boss activado!");
 
         if (activarAlEmpezar != null)
             foreach (GameObject g in activarAlEmpezar)
@@ -492,7 +490,6 @@ public class BossFinal : MonoBehaviour, IDaniable
         fase = nuevaFase;
         invulnerable = true;
         OnFaseCambiada?.Invoke(fase);
-        Debug.Log("Boss: fase " + fase);
 
         SonarBoss(sonidoCambioFase, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
 
@@ -520,11 +517,23 @@ public class BossFinal : MonoBehaviour, IDaniable
     {
         estado = Estado.Muriendo;
         if (rutinaAtaques != null) StopCoroutine(rutinaAtaques);
-        Debug.Log("¡Boss derrotado!");
 
         // Elimina las balas que queden en pantalla para que el jugador no muera después de ganar
         foreach (BalaEnemiga b in FindObjectsByType<BalaEnemiga>(FindObjectsSortMode.None))
             Destroy(b.gameObject);
+
+        // La partida está ganada: la nave ya no puede recibir daño...
+        if (saludJugador != null) saludJugador.invencible = true;
+
+        // ...y los enemigos que queden (p. ej. los kamikazes de la fase 3) explotan sin contar como hits
+        foreach (MonoBehaviour e in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+        {
+            if (e is EnemigoA || e is EnemigoKamikaze || e is EnemigoTorreta)
+            {
+                if (e.enabled && e.gameObject.activeInHierarchy)
+                    AnimacionMuerteEnemigo.Iniciar(e.gameObject, AnimacionMuerteEnemigo.Tipo.Inmediata, null, null);
+            }
+        }
 
         // Cadena de explosiones mientras tiembla
         float t = 0f;
@@ -568,7 +577,8 @@ public class BossFinal : MonoBehaviour, IDaniable
         OnBossDerrotado?.Invoke();
 
         yield return new WaitForSeconds(1f);
-        if (pantallaVictoria != null) pantallaVictoria.SetActive(true);
+        // Si hay pantalla de resultados, el panel de victoria lo abre ella al terminar (no aquí)
+        if (pantallaVictoria != null && PantallaResultados.Instancia == null) pantallaVictoria.SetActive(true);
 
         yield return new WaitForSeconds(retardoVictoria);
 
@@ -577,14 +587,19 @@ public class BossFinal : MonoBehaviour, IDaniable
         EstadoPartida.NuevaPartida();
 
         GameFlowController flow = FindFirstObjectByType<GameFlowController>();
-        if (flow != null)
+        System.Action mostrarVictoria = () =>
         {
-            flow.MostrarVictoria();
-        }
-        else if (!EstadoPartida.CargarEscenaSiExiste(escenaVictoria))
-        {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
-        }
+            if (flow != null)
+                flow.MostrarVictoria();
+            else if (!EstadoPartida.CargarEscenaSiExiste(escenaVictoria))
+                UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        };
+
+        // Primero la pantalla de resultados (enemigos derribados y medalla) y después el panel de victoria
+        if (PantallaResultados.Instancia != null)
+            PantallaResultados.Instancia.Mostrar(mostrarVictoria);
+        else
+            mostrarVictoria();
     }
 
     // ---------------------------------------------------------------- Utilidades visuales

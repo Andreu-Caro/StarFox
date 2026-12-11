@@ -59,7 +59,7 @@ MonoBehaviour:
   explosionNave: {fileID: 8300000, guid: 865a3e7f8bc1a2146b68a939feb3b80a, type: 3}
   umbralAlarma: 0.25
   intervaloAlarma: 0.9
-  impactoLaserEnemigo: {fileID: 8300000, guid: c7da1f33e77c5a7488af33a82aa24d55, type: 3}
+  impactoLaserEnemigo: {fileID: 8300000, guid: b385fa312bda2834fa4c43dcb12730f5, type: 3}
   impactoLaserEscenario: {fileID: 8300000, guid: c7da1f33e77c5a7488af33a82aa24d55, type: 3}
   disparoEnemigo: {fileID: 8300000, guid: c8d36361e35151f419b1f8998646983f, type: 3}
   golpeEnemigo: {fileID: 8300000, guid: d7ecb3f6add3eb14798a88fa176a02c2, type: 3}
@@ -388,8 +388,65 @@ Transform:
   - {fileID: 2953513145809989802}
   - {fileID: 1695072214008627399}
   - {fileID: 4499753222839514837}
+  - {fileID: 857686910237293557}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8302358157197775025
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 857686910237293557}
+  - component: {fileID: 1297000944537438058}
+  m_Layer: 0
+  m_Name: Pantalla Resultados
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &857686910237293557
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8302358157197775025}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1297000944537438058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8302358157197775025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7afe93ec4492d034c8099756446fd09b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PantallaResultados
+  titulo: "MISI\xD3N COMPLETADA"
+  nombreNivel: CORNERIA
+  hitsParaMedalla: 0
+  porcentajeMedalla: 0.8
+  fuente: {fileID: 0}
+  imagenMedalla: {fileID: 0}
+  colorPanel: {r: 0.05, g: 0.08, b: 0.25, a: 0.85}
+  colorTitulo: {r: 1, g: 0.85, b: 0.2, a: 1}
+  duracionConteo: 2.2
+  tiempoMaximo: 9
+  sonidoConteo: {fileID: 0}
+  sonidoMedalla: {fileID: 0}
 --- !u!1 &8513905616734982111
 GameObject:
   m_ObjectHideFlags: 0
@@ -438,7 +495,7 @@ MonoBehaviour:
   colorContador: {r: 0.55, g: 0.8, b: 1, a: 0.9}
   colorPopup: {r: 1, g: 1, b: 1, a: 1}
   mostrarContador: 1
-  posicionContador: {x: 60, y: -150}
+  posicionContador: {x: 50, y: -200}
   tamanoContador: 90
   cifras: 3
   textoExterno: {fileID: 0}
