@@ -9,7 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7468804823553371658}
-  - component: {fileID: 1540671126469581582}
   - component: {fileID: 6570146780340356094}
   - component: {fileID: 6747723817118038110}
   - component: {fileID: 9063679521614576519}
@@ -37,25 +36,6 @@ Transform:
   - {fileID: 1304315220571228120}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1540671126469581582
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9070687109675200006}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cfe9102676d3362478c48619f490e9a2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ObstaculoDinamico
-  direccionMovimiento: {x: 1, y: 0, z: 0}
-  distanciaMovimiento: 2
-  velocidadMovimiento: 2
-  velocidadRotacion: {x: 0, y: 0, z: 0}
-  danio: 20
-  vfxImpactoPrefab: {fileID: 0}
-  sonidoImpacto: {fileID: 0}
 --- !u!65 &6570146780340356094
 BoxCollider:
   m_ObjectHideFlags: 0
