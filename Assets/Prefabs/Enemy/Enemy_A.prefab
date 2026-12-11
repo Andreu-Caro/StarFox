@@ -142,7 +142,7 @@ MonoBehaviour:
   explosionPrefab: {fileID: 2542036086250415612, guid: 4ac22ea833aabe542a99800364d37e71, type: 3}
   sonidoExplosion: {fileID: 0}
   itemsDrop:
-  - {fileID: 712974168885124137, guid: f3dda6941ab1f524fafe8dcb10201b05, type: 3}
+  - {fileID: 2846588079186581625, guid: fca5d4ca6267c034b9054470182a65f9, type: 3}
   - {fileID: 5239906906126833148, guid: 31fdfb1a2a982bb4d9cc4351c9520262, type: 3}
   probabilidadDrop: 0.35
 --- !u!1001 &5255121848900475413

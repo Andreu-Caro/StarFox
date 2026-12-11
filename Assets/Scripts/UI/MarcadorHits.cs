@@ -17,6 +17,8 @@ public class MarcadorHits : MonoBehaviour
     // ------------------------------------------------------------------ Estado de la partida (sobrevive a la recarga)
     public static int Hits { get; private set; }
     private static int hitsEnCheckpoint = 0;
+    public static int AnillosOro { get; private set; }
+    private static int anillosEnCheckpoint = 0;
 
     [Header("Aspecto")]
     public TMP_FontAsset fuente;                          // Vacío = fuente por defecto de TextMeshPro
@@ -36,6 +38,16 @@ public class MarcadorHits : MonoBehaviour
     public float duracionPopup = 1.3f;
     public int bonusBoss = 10;                            // Hits extra al derrotar al boss (0 = ninguno)
 
+    [Header("Anillos dorados (3 = vida extra)")]
+    public bool mostrarAnillos = true;
+    public int anillosParaVida = 3;
+    public Vector2 desplazamientoAnillos = new Vector2(200f, -18f);  // A la derecha del contador
+    public float tamanoAnillo = 54f;
+    public Color colorAnilloVacio = new Color(0.55f, 0.65f, 0.8f, 0.35f);
+    public Color colorAnilloLleno = new Color(1f, 0.82f, 0.2f, 1f);
+    public string personajeVidaExtra = "Slippy";
+    public string textoVidaExtra = "¡Tres anillos dorados! ¡Vida extra!";
+
     // ------------------------------------------------------------------ Agrupación de derribos por ataque
     private static int profundidadAtaque = 0;
     private static int derribosEnAtaque = 0;
@@ -45,9 +57,39 @@ public class MarcadorHits : MonoBehaviour
     private RectTransform raizCanvas;
     private Canvas canvas;
     private readonly List<TextMeshProUGUI> poolPopups = new List<TextMeshProUGUI>();
+    private readonly List<Image> huecosAnillo = new List<Image>();
     private float pulsoContador = 0f;
 
     // ================================================================== API estática (la usan enemigos y proyectiles)
+
+    // Lo llama ItemRecogible al coger un anillo dorado. Al llegar a 3: vida extra y los huecos se vacían.
+    public static void SumarAnilloOro(Vector3 posicion)
+    {
+        int necesarios = Instancia != null ? Mathf.Max(1, Instancia.anillosParaVida) : 3;
+        AnillosOro++;
+
+        if (Instancia != null) Instancia.AnimarHueco(AnillosOro - 1);
+
+        if (AnillosOro >= necesarios)
+        {
+            AnillosOro = 0;
+
+            SistemaEscudoYVidas salud = FindFirstObjectByType<SistemaEscudoYVidas>();
+            if (salud != null)
+            {
+                salud.vidasActuales++;
+                EstadoPartida.vidas = salud.vidasActuales;
+            }
+
+            if (Instancia != null)
+            {
+                Instancia.MostrarTexto(posicion, "1UP");
+                Instancia.StartCoroutine(Instancia.VaciarHuecos());
+                SistemaDialogos.Decir(Instancia.personajeVidaExtra, Instancia.textoVidaExtra, 1f);
+            }
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.recogidaVida : null);
+        }
+    }
 
     // Llamar antes de aplicar el daño de un ataque...
     public static void IniciarAtaque(Vector3 punto)
@@ -121,13 +163,17 @@ public class MarcadorHits : MonoBehaviour
         if (EstadoPartida.esReaparicion)
         {
             Hits = hitsEnCheckpoint;
+            AnillosOro = anillosEnCheckpoint;
         }
         else
         {
             Hits = 0;
             hitsEnCheckpoint = 0;
+            AnillosOro = 0;
+            anillosEnCheckpoint = 0;
         }
         ActualizarContador(false);
+        PintarHuecos();
     }
 
     void Update()
@@ -143,6 +189,7 @@ public class MarcadorHits : MonoBehaviour
     private void AlCruzarCheckpoint(int indice)
     {
         hitsEnCheckpoint = Hits;
+        anillosEnCheckpoint = AnillosOro;
     }
 
     private void AlDerrotarBoss()
@@ -168,6 +215,75 @@ public class MarcadorHits : MonoBehaviour
         t.text = "HIT +" + cantidad;
         GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.bonusHit : null);
         StartCoroutine(AnimarPopup(t, posicionMundo));
+    }
+
+    private void MostrarTexto(Vector3 posicionMundo, string texto)
+    {
+        TextMeshProUGUI t = ObtenerPopup();
+        t.text = texto;
+        StartCoroutine(AnimarPopup(t, posicionMundo));
+    }
+
+    // ------------------------------------------------------------------ Huecos de anillos dorados
+
+    private void PintarHuecos()
+    {
+        for (int i = 0; i < huecosAnillo.Count; i++)
+        {
+            huecosAnillo[i].color = i < AnillosOro ? colorAnilloLleno : colorAnilloVacio;
+            huecosAnillo[i].rectTransform.localScale = Vector3.one;
+        }
+    }
+
+    private void AnimarHueco(int indice)
+    {
+        if (indice < 0 || indice >= huecosAnillo.Count) return;
+        StartCoroutine(PopHueco(huecosAnillo[indice]));
+    }
+
+    // El hueco se llena con un "pop" y un destello blanco
+    private IEnumerator PopHueco(Image hueco)
+    {
+        float t = 0f;
+        while (t < 0.35f)
+        {
+            t += Time.deltaTime;
+            float k = t / 0.35f;
+            hueco.rectTransform.localScale = Vector3.one * (k < 0.4f ? Mathf.Lerp(1f, 1.6f, k / 0.4f) : Mathf.Lerp(1.6f, 1f, (k - 0.4f) / 0.6f));
+            hueco.color = Color.Lerp(Color.white, colorAnilloLleno, k);
+            yield return null;
+        }
+        hueco.rectTransform.localScale = Vector3.one;
+        hueco.color = colorAnilloLleno;
+    }
+
+    // Con los 3 llenos: parpadean juntos y se vacían
+    private IEnumerator VaciarHuecos()
+    {
+        yield return new WaitForSeconds(0.35f);
+        for (int n = 0; n < 6; n++)
+        {
+            foreach (Image h in huecosAnillo) h.color = n % 2 == 0 ? Color.white : colorAnilloLleno;
+            yield return new WaitForSeconds(0.1f);
+        }
+        PintarHuecos();
+    }
+
+    // Aro con borde suave (para no depender de ningún sprite)
+    private static Sprite CrearSpriteAnillo(int res)
+    {
+        Texture2D tex = new Texture2D(res, res, TextureFormat.RGBA32, false);
+        float r = res * 0.5f;
+        float radioExt = r - 1f, radioInt = r * 0.55f;
+        for (int y = 0; y < res; y++)
+            for (int x = 0; x < res; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r));
+                float a = Mathf.Clamp01(radioExt - d) * Mathf.Clamp01(d - radioInt);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, res, res), new Vector2(0.5f, 0.5f));
     }
 
     private IEnumerator AnimarPopup(TextMeshProUGUI t, Vector3 posicionMundo)
@@ -264,6 +380,28 @@ public class MarcadorHits : MonoBehaviour
             textoContador.fontStyle = FontStyles.Bold;
             textoContador.outlineWidth = 0.2f;
             textoContador.outlineColor = new Color32(10, 30, 60, 255);
+        }
+
+        // Huecos de anillos dorados a la derecha del contador (los círculos de Star Fox 64)
+        if (mostrarAnillos)
+        {
+            Sprite aro = CrearSpriteAnillo(64);
+            for (int i = 0; i < Mathf.Max(1, anillosParaVida); i++)
+            {
+                GameObject go = new GameObject("HuecoAnillo_" + i, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(raizCanvas, false);
+                RectTransform rtAro = (RectTransform)go.transform;
+                rtAro.anchorMin = rtAro.anchorMax = new Vector2(0f, 1f);
+                rtAro.pivot = new Vector2(0.5f, 0.5f);
+                rtAro.sizeDelta = new Vector2(tamanoAnillo, tamanoAnillo);
+                rtAro.anchoredPosition = posicionContador + desplazamientoAnillos + new Vector2(i * (tamanoAnillo + 8f), -tamanoAnillo * 0.5f);
+
+                Image img = go.GetComponent<Image>();
+                img.sprite = aro;
+                img.color = colorAnilloVacio;
+                img.raycastTarget = false;
+                huecosAnillo.Add(img);
+            }
         }
     }
 

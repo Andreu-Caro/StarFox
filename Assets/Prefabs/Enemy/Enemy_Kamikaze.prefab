@@ -59,7 +59,7 @@ MonoBehaviour:
   sonidoExplosion: {fileID: 0}
   sonidoAceleracion: {fileID: 0}
   itemsDrop:
-  - {fileID: 712974168885124137, guid: f3dda6941ab1f524fafe8dcb10201b05, type: 3}
+  - {fileID: 2846588079186581625, guid: fca5d4ca6267c034b9054470182a65f9, type: 3}
   - {fileID: 7522451394774747056, guid: 7436522ca1b73a84e856216aa011686e, type: 3}
   probabilidadDrop: 0.25
 --- !u!1001 &3964445326963093543

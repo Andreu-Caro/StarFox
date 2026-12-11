@@ -92,7 +92,8 @@ public class EfectosVisuales : MonoBehaviour
     {
         switch (tipo)
         {
-            case TipoItem.SupplyRing: return ColorOro;
+            case TipoItem.SupplyRing: return ColorMetal;   // Anillo plateado
+            case TipoItem.AnilloOro: return ColorOro;
             case TipoItem.LaserUpgrade: return ColorVerde;
             case TipoItem.Bomba: return ColorLaserEnemigo;
             default: return ColorEscudo;
