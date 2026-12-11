@@ -12,7 +12,10 @@ public class LaserShoot : MonoBehaviour
 
     [Header("Punta de la Nave (Disparo Cargado)")]
     public GameObject cargaEnPuntaObjeto;
-    public bool respetarColorOriginalDelPrefab = true;
+    public bool respetarColorOriginalDelPrefab = false;
+    private Transform padreOriginalCarga;
+    private Vector3 posicionLocalOriginalCarga;
+    private bool tieneReferenciaCargaOriginal = false;
 
     public float projectileSpeed = 80f;
     public float chargedSpeed = 50f;
@@ -54,8 +57,8 @@ public class LaserShoot : MonoBehaviour
     public float radioBusquedaObjetivo = 300;
     public float anguloMaximoObjetivo = 90f;
     public float velocidadGiroInnerCarga = 540f;
-    public float escalaMinCarga = 0.25f;
-    public float escalaMaxCarga = 1.5f;
+    public float escalaMinCarga = 0.02f;
+    public float escalaMaxCarga = 0.05f;
     public float duracionEncogimientoCancelar = 0.14f;
     private Coroutine encogimientoRoutine;
     public float velocidadGiroAutoguiado = 22f;
@@ -120,7 +123,14 @@ public class LaserShoot : MonoBehaviour
             crosshairFollow = GetComponentInChildren<CrosshairFollow>();
 
         if (cargaEnPuntaObjeto != null)
+        {
+            padreOriginalCarga = cargaEnPuntaObjeto.transform.parent;
+            posicionLocalOriginalCarga = cargaEnPuntaObjeto.transform.localPosition;
+            tieneReferenciaCargaOriginal = true;
+
+            cargaEnPuntaObjeto.transform.localScale = Vector3.one * escalaMinCarga;
             cargaEnPuntaObjeto.SetActive(false);
+        }
 
         currentBombs = Mathf.Clamp(currentBombs, 0, maxBombs);
         muzzleMpb = new MaterialPropertyBlock();
@@ -146,6 +156,30 @@ public class LaserShoot : MonoBehaviour
         Color fallback = EfectosVisuales.ColorEscudo;
         fallback.a = 1f;
         return fallback;
+    }
+
+    private void AplicarColorNivel(GameObject objetivo, Color colorNivel)
+    {
+        if (objetivo == null) return;
+        colorNivel.a = 1f;
+
+        foreach (ParticleSystem ps in objetivo.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = ps.main;
+            main.startColor = colorNivel;
+        }
+
+        if (muzzleMpb == null) muzzleMpb = new MaterialPropertyBlock();
+        foreach (Renderer r in objetivo.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null) continue;
+            r.GetPropertyBlock(muzzleMpb);
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_BaseColor"))
+                muzzleMpb.SetColor("_BaseColor", colorNivel);
+            if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_Color"))
+                muzzleMpb.SetColor("_Color", colorNivel);
+            r.SetPropertyBlock(muzzleMpb);
+        }
     }
 
     private int ObtenerDanioCargadoActual()
@@ -208,23 +242,40 @@ public class LaserShoot : MonoBehaviour
             encogimientoRoutine = null;
         }
 
+        Color colorNivel = ObtenerColorNivelActual();
+
         if (cargaEnPuntaObjeto != null)
         {
-            if (!cargaEnPuntaObjeto.activeSelf)
+            if (tieneReferenciaCargaOriginal && padreOriginalCarga != null)
+            {
+                if (cargaEnPuntaObjeto.transform.parent != padreOriginalCarga)
+                    cargaEnPuntaObjeto.transform.SetParent(padreOriginalCarga, false);
+
+                cargaEnPuntaObjeto.transform.localPosition = posicionLocalOriginalCarga;
+            }
+
+            bool recienActivado = !cargaEnPuntaObjeto.activeSelf;
+            if (recienActivado)
                 cargaEnPuntaObjeto.SetActive(true);
 
             float progreso = chargeThreshold > 0.001f ? Mathf.Clamp01(holdTimer / chargeThreshold) : 1f;
-            float escalaActual = Mathf.Lerp(escalaMinCarga, escalaMaxCarga, progreso);
+            float ease = 1f - Mathf.Pow(1f - progreso, 2.5f);
+            float escalaActual = Mathf.Lerp(escalaMinCarga, escalaMaxCarga, ease);
             cargaEnPuntaObjeto.transform.localScale = Vector3.one * escalaActual;
+
+            if (!respetarColorOriginalDelPrefab)
+                AplicarColorNivel(cargaEnPuntaObjeto, colorNivel);
 
             foreach (ParticleSystem ps in cargaEnPuntaObjeto.GetComponentsInChildren<ParticleSystem>(true))
             {
-                if (!ps.isPlaying)
-                    ps.Play();
+                var main = ps.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                if (recienActivado || !ps.isPlaying)
+                    ps.Play(true);
             }
         }
 
-        if (crosshairFollow != null && holdTimer >= 0.15f)
+        if (crosshairFollow != null && holdTimer >= 0.12f)
         {
             crosshairFollow.FijarObjetivoCarga(objetivoBloqueado, ObtenerColorNivelActual(), velocidadGiroInnerCarga);
         }
@@ -452,7 +503,6 @@ public class LaserShoot : MonoBehaviour
         int daniables = 0;
         foreach (Collider c in hits)
             if (c.GetComponentInParent<IDaniable>() != null) daniables++;
-        Debug.Log($"[Bomba] pos {explosionPos}, radio {bombExplosionRadius}, daño {bombDamage}, colliders {hits.Length}, daniables {daniables}");
 
         // Daño en área a enemigos/boss y limpieza de balas enemigas (como en Star Fox)
         ProyectilJugador.DanioEnArea(explosionPos, bombExplosionRadius, bombDamage);
@@ -603,6 +653,7 @@ public class LaserShoot : MonoBehaviour
             holdTimer = 0.0f;
             isCharging = false;
             chargeReadyPlayed = false;
+
         }
     }
 
