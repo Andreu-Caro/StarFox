@@ -6,7 +6,8 @@ public enum TipoItem
     SupplyRing,   // Restaura parte del escudo
     LaserUpgrade, // Mejora el láser (se pierde al morir)
     Bomba,        // Tercer ítem: +1 bomba
-    VidaExtra     // Opcional: 1-UP, +1 vida
+    VidaExtra,    // Opcional: 1-UP, +1 vida
+    AnilloOro     // Restaura escudo y llena un hueco del contador: 3 anillos dorados = vida extra
 }
 
 // Ítem que se puede recoger con la nave. Sirve tanto para ítems que sueltan los enemigos
@@ -156,6 +157,7 @@ public class ItemRecogible : MonoBehaviour
             case TipoItem.SupplyRing: return g.recogidaSupplyRing;
             case TipoItem.LaserUpgrade: return g.recogidaLaser;
             case TipoItem.Bomba: return g.recogidaBomba;
+            case TipoItem.AnilloOro: return g.recogidaAnilloOro != null ? g.recogidaAnilloOro : g.recogidaSupplyRing;
             default: return g.recogidaVida;
         }
     }
@@ -183,9 +185,13 @@ public class ItemRecogible : MonoBehaviour
                     EstadoPartida.vidas = salud.vidasActuales;   // Para que se conserve al reaparecer
                 }
                 break;
+
+            case TipoItem.AnilloOro:
+                if (salud != null) salud.RecuperarEscudo(cantidad);
+                MarcadorHits.SumarAnilloOro(transform.position);
+                break;
         }
 
-        Debug.Log("Ítem recogido: " + tipo);
     }
 
     // En vez de desaparecer sin más: el ítem crece un poco y se encoge hacia la nave mientras gira rápido

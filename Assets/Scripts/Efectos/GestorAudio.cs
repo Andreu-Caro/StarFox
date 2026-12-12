@@ -52,6 +52,7 @@ public class GestorAudio : MonoBehaviour
     public AudioClip recogidaLaser;
     public AudioClip recogidaBomba;
     public AudioClip recogidaVida;
+    public AudioClip recogidaAnilloOro;      // Si está vacío se usa el del Supply Ring
 
     [Header("Nivel")]
     public AudioClip checkpoint;

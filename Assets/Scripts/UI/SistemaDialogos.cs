@@ -140,6 +140,7 @@ public class SistemaDialogos : MonoBehaviour
     public Linea[] itemLaser = { new Linea("ROB", "Láser mejorado.", 0.8f) };
     public Linea[] itemBomba = { new Linea("ROB", "Bomba añadida.", 0.8f) };
     public Linea[] itemVidaExtra = { new Linea("Slippy", "¡Una vida extra! ¡Genial!", 0.8f) };
+    public Linea[] itemAnilloOro = { new Linea("ROB", "Anillo dorado. Reúne tres para conseguir una vida extra.", 1f) };
 
     // ================================================================== Estado interno
 
@@ -267,6 +268,7 @@ public class SistemaDialogos : MonoBehaviour
             case TipoItem.SupplyRing: Encolar(itemSupplyRing, false); break;
             case TipoItem.LaserUpgrade: Encolar(itemLaser, false); break;
             case TipoItem.Bomba: Encolar(itemBomba, false); break;
+            case TipoItem.AnilloOro: Encolar(itemAnilloOro, false); break;
             default: Encolar(itemVidaExtra, false); break;
         }
     }
