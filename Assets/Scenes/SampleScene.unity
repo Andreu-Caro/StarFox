@@ -399,63 +399,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f3dda6941ab1f524fafe8dcb10201b05, type: 3}
---- !u!1 &94473297
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 94473298}
-  - component: {fileID: 94473299}
-  m_Layer: 0
-  m_Name: BarraVisaBoss
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &94473298
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 94473297}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 184211463}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &94473299
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 94473297}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6cce3fbab4ec8304d88f257486eae637, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarraVidaBoss
-  nombreBoss: GRANGA
-  anclaje: {x: 1, y: 1}
-  posicion: {x: -60, y: -70}
-  tamano: {x: 560, y: 34}
-  colorLleno: {r: 1, g: 0.55, b: 0.1, a: 1}
-  colorBajo: {r: 1, g: 0.12, b: 0.1, a: 1}
-  colorEstela: {r: 1, g: 0.95, b: 0.75, a: 1}
-  colorFondo: {r: 0.05, g: 0.05, b: 0.15, a: 0.75}
-  colorMarco: {r: 1, g: 1, b: 1, a: 1}
-  umbralVidaBaja: 0.25
-  retrasoEstela: 0.35
-  velocidadEstela: 0.6
-  fuente: {fileID: 0}
 --- !u!1001 &104883934
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -626,11 +569,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 9206727513459054974, guid: 0d88e8252db2dd24c94ce867bb262df7, type: 3}
   m_PrefabInstance: {fileID: 145660874}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &184211463 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5831052375304209307, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-  m_PrefabInstance: {fileID: 4455665663825956381}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &206371843 stripped
 Transform:
@@ -6520,6 +6458,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1644840970}
     - target: {fileID: 7884379731675257978, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
+      propertyPath: maxY
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7884379731675257978, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
+      propertyPath: minY
+      value: -7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7884379731675257978, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
       propertyPath: deathSmokeParticles
       value: 
       objectReference: {fileID: 8043472117464832457, guid: 8f80102fe01364440869fe94bffb8c3b, type: 3}
@@ -9680,14 +9626,86 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1297000944537438058, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-      propertyPath: sonidoConteo
-      value: 
-      objectReference: {fileID: 8300000, guid: cd78a41f50b7fd14ebb9b3859db6a8e0, type: 3}
-    - target: {fileID: 1297000944537438058, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-      propertyPath: sonidoMedalla
-      value: 
-      objectReference: {fileID: 8300000, guid: e196b42c4c303274391a99bab3a0d9ab, type: 3}
+    - target: {fileID: 1097723360184752580, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: zRescate
+      value: 1550
+      objectReference: {fileID: 0}
+    - target: {fileID: 1097723360184752580, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: modeloPerseguidorMiraAtras
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.size
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[7].z
+      value: 1780
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[8].z
+      value: 2390
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].z
+      value: 2740
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[7].nota
+      value: Oleada 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[8].nota
+      value: Oleada 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].nota
+      value: Antes del boss
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[7].lineas.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].lineas.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[7].lineas.Array.data[0].texto
+      value: "\xA1Esas naves van directas a por ti! Derr\xEDbalas antes de que choquen."
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[8].lineas.Array.data[0].texto
+      value: "Cada vez son m\xE1s. Esto se est\xE1 poniendo interesante."
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].lineas.Array.data[0].texto
+      value: "Alerta: se\xF1al de gran tama\xF1o detectada m\xE1s adelante."
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].lineas.Array.data[1].texto
+      value: Eso no suena nada bien...
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[7].lineas.Array.data[0].personaje
+      value: Peppy
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[8].lineas.Array.data[0].personaje
+      value: Falco
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].lineas.Array.data[0].personaje
+      value: ROB
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].lineas.Array.data[1].personaje
+      value: Slippy
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[9].lineas.Array.data[1].pausaExtra
+      value: 1.4
+      objectReference: {fileID: 0}
     - target: {fileID: 5831052375304209307, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -9756,16 +9774,9 @@ PrefabInstance:
       propertyPath: m_Name
       value: Managers
       objectReference: {fileID: 0}
-    - target: {fileID: 8302358157197775025, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-      propertyPath: m_Name
-      value: PantallaResultados
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 5831052375304209307, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 94473298}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
 --- !u!1 &4549111859352030214
