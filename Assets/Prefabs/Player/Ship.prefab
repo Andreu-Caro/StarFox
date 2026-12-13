@@ -253,7 +253,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19ca2a2106d240041a953672c8376d18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveShip
-  forwardSpeed: 18
+  forwardSpeed: 15
   horizontalSpeed: 12
   verticalSpeed: 12
   moveAction:
