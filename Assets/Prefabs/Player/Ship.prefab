@@ -323,6 +323,17 @@ MonoBehaviour:
   barrelRollAudioSource: {fileID: 2435648609742970502}
   barrelRollClip: {fileID: 8300000, guid: 853236e7214a3b940959148358ba0e9f, type: 3}
   barrelRollVolume: 0.8
+  fadeInRatio: 0.2
+  fadeOutRatio: 0.3
+  maxGhostAlpha: 0.75
+  fallDownSpeed: 10
+  fallForwardMultiplier: 0.25
+  fallLeftRollAngle: 90
+  deathSmokeParticles: {fileID: 0}
+  engineThrusterObject: {fileID: 0}
+  engineParticles: {fileID: 0}
+  colorDestelloMotor: {r: 0.4, g: 0.7, b: 1, a: 1}
+  tamanoDestelloMotor: 2
 --- !u!114 &7670325962356308320
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -356,6 +367,8 @@ MonoBehaviour:
   - {fileID: 496099423624513973}
   - {fileID: 1645681096102082226}
   aimPoint: {fileID: 0}
+  cargaEnPuntaObjeto: {fileID: 0}
+  respetarColorOriginalDelPrefab: 0
   projectileSpeed: 80
   chargedSpeed: 50
   normalDamage: 10
@@ -386,6 +399,14 @@ MonoBehaviour:
   pitchVariation: {x: 0.95, y: 1.05}
   holdTimer: 0
   chargeThreshold: 1.5
+  chargedReleaseGraceTime: 0.2
+  radioBusquedaObjetivo: 300
+  anguloMaximoObjetivo: 90
+  velocidadGiroInnerCarga: 540
+  escalaMinCarga: 0.02
+  escalaMaxCarga: 0.05
+  duracionEncogimientoCancelar: 0.14
+  velocidadGiroAutoguiado: 22
   chargedExplosionRadius: 4
   laserImpactVfxPrefab: {fileID: 0}
   bombContactRadius: 2
@@ -396,6 +417,14 @@ MonoBehaviour:
   - {fileID: 5430843194007029527, guid: 7b3cb318f3254714aa10f3ef36c1589c, type: 3}
   - {fileID: 5227942527899891160, guid: 1292154a7b898e347b3952f3fddd8ec4, type: 3}
   upgradeClip: {fileID: 8300000, guid: ccc23d3c7a3101b42a3c3e9218b0a681, type: 3}
+  muzzleFlashPrefab: {fileID: 0}
+  muzzleFlashLifetime: 0.22
+  muzzleForwardOffset: 0.6
+  muzzleBaseScale: 0.45
+  muzzleColorsPorNivel:
+  - {r: 0.4, g: 0.7, b: 1, a: 1}
+  - {r: 0.35, g: 1, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.25, a: 1}
 --- !u!114 &9108857475728039945
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -415,13 +444,27 @@ MonoBehaviour:
   danioChoquePorDefecto: 25
   multiplicadorDanioLateral: 1
   invulnerabilidadTrasGolpe: 1.5
+  umbralCritico: 25
+  humoCriticoParticulas: {fileID: 0}
+  duracionCaidaMuerte: 1.4
   retardoReaparicion: 2.5
   explosionNavePrefab: {fileID: 2542036086250415612, guid: 8915d9dd023c8394990626276d68a7ae, type: 3}
   sonidoDestruccion: {fileID: 0}
   ocultarNaveAlMorir: 1
   escenaGameOver: 
+  prefabQuadCritico: {fileID: 0}
+  anclaQuadCritico: {fileID: 0}
+  offsetLocalQuad: {x: 0, y: 0, z: -1.5}
+  escalaMinimaQuad: 1.8
+  escalaMaximaQuad: 4.5
+  velocidadPulsoQuad: 5
+  rotarQuadEnZ: 0
+  velocidadRotacionZ: 180
+  framesFireSmoke: []
+  fpsFramesFireSmoke: 12
   intervaloParpadeo: 0.06
   sacudidaPorDanio: 0.012
+  invencible: 0
 --- !u!82 &2435648609742970502
 AudioSource:
   m_ObjectHideFlags: 0
