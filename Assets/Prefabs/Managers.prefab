@@ -70,6 +70,7 @@ MonoBehaviour:
   recogidaLaser: {fileID: 8300000, guid: 2231c9f00aefd1846a7d2a58fb5a48bd, type: 3}
   recogidaBomba: {fileID: 8300000, guid: 4827f0ccea20ce84cab1e50cfd1079a3, type: 3}
   recogidaVida: {fileID: 8300000, guid: e196b42c4c303274391a99bab3a0d9ab, type: 3}
+  recogidaAnilloOro: {fileID: 0}
   checkpoint: {fileID: 8300000, guid: a48475e0c65f5324f975b63409d8b8b5, type: 3}
   edificioCayendo: {fileID: 8300000, guid: 2a140541b130ad84083b5e7817ef0468, type: 3}
   edificioImpacto: {fileID: 8300000, guid: 0a86d24f6b194c54697575e0d5f5e2e3, type: 3}
@@ -354,6 +355,187 @@ MonoBehaviour:
   - personaje: Slippy
     texto: "\xA1Una vida extra! \xA1Genial!"
     pausaExtra: 0.8
+  itemAnilloOro:
+  - personaje: ROB
+    texto: "Anillo dorado. Re\xFAne tres para conseguir una vida extra."
+    pausaExtra: 1
+--- !u!1 &4556605400681063218
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8776491942701775312}
+  - component: {fileID: 6283391618066550661}
+  m_Layer: 0
+  m_Name: BarraVisaBoss
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8776491942701775312
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4556605400681063218}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6283391618066550661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4556605400681063218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cce3fbab4ec8304d88f257486eae637, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarraVidaBoss
+  nombreBoss: GRANGA
+  anclaje: {x: 1, y: 1}
+  posicion: {x: -60, y: -70}
+  tamano: {x: 560, y: 34}
+  colorLleno: {r: 1, g: 0.55, b: 0.1, a: 1}
+  colorBajo: {r: 1, g: 0.12, b: 0.1, a: 1}
+  colorEstela: {r: 1, g: 0.95, b: 0.75, a: 1}
+  colorFondo: {r: 0.05, g: 0.05, b: 0.15, a: 0.75}
+  colorMarco: {r: 1, g: 1, b: 1, a: 1}
+  umbralVidaBaja: 0.25
+  retrasoEstela: 0.35
+  velocidadEstela: 0.6
+  fuente: {fileID: 0}
+--- !u!1 &6356268086679219530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1507924512839362149}
+  - component: {fileID: 1097723360184752580}
+  m_Layer: 0
+  m_Name: Squad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1507924512839362149
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6356268086679219530}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5831052375304209307}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1097723360184752580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6356268086679219530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec98e863409f654086cf2ca5d7e01c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Escuadrilla
+  companeros:
+  - nombre: Falco
+    activo: 1
+    color: {r: 0.2, g: 0.6, b: 1, a: 1}
+    posicionFormacion: {x: -8, y: 2, z: 6}
+    posicionBoss: {x: -14, y: 5, z: 4}
+    quejaFuegoAmigo: "\xA1Eh, Fox! \xBFA qui\xE9n crees que est\xE1s apuntando?"
+  - nombre: Peppy
+    activo: 1
+    color: {r: 0.9, g: 0.15, b: 0.15, a: 1}
+    posicionFormacion: {x: 8, y: 1.5, z: 4}
+    posicionBoss: {x: 14, y: 4, z: 4}
+    quejaFuegoAmigo: "\xA1Cuidado, Fox! Dispara a los enemigos, no a m\xED."
+  - nombre: Slippy
+    activo: 1
+    color: {r: 0.2, g: 0.85, b: 0.25, a: 1}
+    posicionFormacion: {x: 3, y: 4.5, z: 11}
+    posicionBoss: {x: 0, y: 9, z: 2}
+    quejaFuegoAmigo: "\xA1Ay! \xA1Fox, que soy yo!"
+  modeloNave: {fileID: 0}
+  escalaModelo: 1
+  intensidadTinte: 0.35
+  estelaMotor: 1
+  anchoEstela: 0.35
+  suavizado: 0.55
+  amplitudBalanceo: 1.2
+  limiteX: 19
+  alturaMinima: 0.5
+  alturaMaxima: 16
+  distanciaEsquivar: 30
+  margenSobreEdificios: 3
+  inclinacionMaxima: 40
+  entradaDesdeAtras: 1
+  tonelesAleatorios: 1
+  disparar: 1
+  cadenciaDisparo: {x: 1.8, y: 4}
+  alcanceDisparo: 90
+  punteria: 0.55
+  danioDisparo: 10
+  colorLaser: {r: 0.45, g: 1, b: 0.45, a: 1}
+  sonidoDisparo: {fileID: 0}
+  volumenDisparo: 0.2
+  eventoRescate: 1
+  companeroEnApuros: Slippy
+  zRescate: 1250
+  prefabPerseguidor: {fileID: 5783478638524118914, guid: 3c35fe4e06e204843b0b4a3f25520d3e, type: 3}
+  modeloPerseguidorMiraAtras: 1
+  tiempoRescate: 14
+  distanciaDelante: 30
+  cadenciaPerseguidor: 0.7
+  lineasAuxilio:
+  - personaje: Slippy
+    texto: "\xA1Tengo uno pegado a la cola! \xA1Fox, qu\xEDtamelo de encima!"
+    pausaExtra: 1.4
+  - personaje: Falco
+    texto: Siempre igual, Slippy...
+    pausaExtra: 0.8
+  lineasPrisa:
+  - personaje: Slippy
+    texto: "\xA1R\xE1pido, Fox! \xA1No aguanto mucho m\xE1s!"
+    pausaExtra: 0.8
+  lineasRescatado:
+  - personaje: Slippy
+    texto: "\xA1Gracias, Fox! Te debo una."
+    pausaExtra: 1.4
+  - personaje: Peppy
+    texto: Buen disparo.
+    pausaExtra: 0.8
+  lineasRetirada:
+  - personaje: Slippy
+    texto: "\xA1Me han dado! Vuelvo a la base a reparar la nave."
+    pausaExtra: 1.4
+  - personaje: ROB
+    texto: "Slippy abandona la misi\xF3n."
+    pausaExtra: 0.8
+  esperaQueja: 5
 --- !u!1 &7657749290513286232
 GameObject:
   m_ObjectHideFlags: 0
@@ -389,6 +571,8 @@ Transform:
   - {fileID: 1695072214008627399}
   - {fileID: 4499753222839514837}
   - {fileID: 857686910237293557}
+  - {fileID: 8776491942701775312}
+  - {fileID: 1507924512839362149}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8302358157197775025
@@ -402,7 +586,7 @@ GameObject:
   - component: {fileID: 857686910237293557}
   - component: {fileID: 1297000944537438058}
   m_Layer: 0
-  m_Name: Pantalla Resultados
+  m_Name: PantallaResultados
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -445,8 +629,8 @@ MonoBehaviour:
   colorTitulo: {r: 1, g: 0.85, b: 0.2, a: 1}
   duracionConteo: 2.2
   tiempoMaximo: 9
-  sonidoConteo: {fileID: 0}
-  sonidoMedalla: {fileID: 0}
+  sonidoConteo: {fileID: 8300000, guid: cd78a41f50b7fd14ebb9b3859db6a8e0, type: 3}
+  sonidoMedalla: {fileID: 8300000, guid: e196b42c4c303274391a99bab3a0d9ab, type: 3}
 --- !u!1 &8513905616734982111
 GameObject:
   m_ObjectHideFlags: 0
@@ -503,6 +687,14 @@ MonoBehaviour:
   tamanoPopup: 64
   duracionPopup: 1.3
   bonusBoss: 10
+  mostrarAnillos: 1
+  anillosParaVida: 3
+  desplazamientoAnillos: {x: 200, y: -18}
+  tamanoAnillo: 54
+  colorAnilloVacio: {r: 0.55, g: 0.65, b: 0.8, a: 0.35}
+  colorAnilloLleno: {r: 1, g: 0.82, b: 0.2, a: 1}
+  personajeVidaExtra: Slippy
+  textoVidaExtra: "\xA1Tres anillos dorados! \xA1Vida extra!"
 --- !u!1 &8963861382878833215
 GameObject:
   m_ObjectHideFlags: 0

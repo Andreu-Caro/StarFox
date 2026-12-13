@@ -67,8 +67,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e3e815700d7d8a4aab2ec0878c0e811, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemRecogible
-  tipo: 0
-  cantidad: 35
+  tipo: 4
+  cantidad: 20
   modelo: {fileID: 6094461545314908861}
   velocidadGiro: {x: 0, y: 0, z: 120}
   amplitudFlotacion: 0.25
