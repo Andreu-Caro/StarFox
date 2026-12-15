@@ -1380,6 +1380,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 50, y: 14, z: 4}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &591230941 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5522121748337566986, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+  m_PrefabInstance: {fileID: 973661187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &591230946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591230941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfe9102676d3362478c48619f490e9a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstaculoDinamico
+  direccionMovimiento: {x: 1, y: 0, z: 0}
+  distanciaMovimiento: 6
+  velocidadMovimiento: 2
+  velocidadRotacion: {x: 0, y: 0, z: 0}
+  danio: 20
+  vfxImpactoPrefab: {fileID: 0}
+  sonidoImpacto: {fileID: 0}
 --- !u!1001 &704462107
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2300,7 +2324,22 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5944095575037932526, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1696438462}
+    - targetCorrespondingSourceObject: {fileID: 8828896640969831693, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1793063550}
+    - targetCorrespondingSourceObject: {fileID: 1599753820798061171, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1702351234}
+    - targetCorrespondingSourceObject: {fileID: 2156750800337569731, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1983521379}
+    - targetCorrespondingSourceObject: {fileID: 5522121748337566986, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 591230946}
   m_SourcePrefab: {fileID: 100100000, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
 --- !u!1001 &978339945
 PrefabInstance:
@@ -4475,6 +4514,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1696438458 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5944095575037932526, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+  m_PrefabInstance: {fileID: 973661187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1696438462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1696438458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfe9102676d3362478c48619f490e9a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstaculoDinamico
+  direccionMovimiento: {x: 1, y: 0, z: 0}
+  distanciaMovimiento: 6
+  velocidadMovimiento: 2
+  velocidadRotacion: {x: 0, y: 0, z: 0}
+  danio: 20
+  vfxImpactoPrefab: {fileID: 0}
+  sonidoImpacto: {fileID: 0}
+--- !u!1 &1702351229 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1599753820798061171, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+  m_PrefabInstance: {fileID: 973661187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1702351234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702351229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfe9102676d3362478c48619f490e9a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstaculoDinamico
+  direccionMovimiento: {x: 1, y: 0, z: 0}
+  distanciaMovimiento: 6
+  velocidadMovimiento: 2
+  velocidadRotacion: {x: 0, y: 0, z: 0}
+  danio: 20
+  vfxImpactoPrefab: {fileID: 0}
+  sonidoImpacto: {fileID: 0}
 --- !u!1001 &1707984888
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4756,6 +4843,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 50, y: 14, z: 4}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1793063546 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8828896640969831693, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+  m_PrefabInstance: {fileID: 973661187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1793063550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1793063546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfe9102676d3362478c48619f490e9a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstaculoDinamico
+  direccionMovimiento: {x: 1, y: 0, z: 0}
+  distanciaMovimiento: 4
+  velocidadMovimiento: 2
+  velocidadRotacion: {x: 0, y: 0, z: 0}
+  danio: 20
+  vfxImpactoPrefab: {fileID: 0}
+  sonidoImpacto: {fileID: 0}
 --- !u!1001 &1799935634
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5154,6 +5265,30 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3239150597740566021, guid: f3dda6941ab1f524fafe8dcb10201b05, type: 3}
   m_PrefabInstance: {fileID: 285932068}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1983521374 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2156750800337569731, guid: 09725596b7ec4f84eaa666f8034e4f76, type: 3}
+  m_PrefabInstance: {fileID: 973661187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1983521379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983521374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfe9102676d3362478c48619f490e9a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstaculoDinamico
+  direccionMovimiento: {x: 1, y: 0, z: 0}
+  distanciaMovimiento: 2
+  velocidadMovimiento: 2
+  velocidadRotacion: {x: 0, y: 0, z: 0}
+  danio: 20
+  vfxImpactoPrefab: {fileID: 0}
+  sonidoImpacto: {fileID: 0}
 --- !u!4 &1983805044 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3239150597740566021, guid: f3dda6941ab1f524fafe8dcb10201b05, type: 3}
