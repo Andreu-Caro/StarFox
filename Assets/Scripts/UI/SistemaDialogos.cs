@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -62,6 +63,10 @@ public class SistemaDialogos : MonoBehaviour
     public Color colorNombre = new Color(1f, 0.85f, 0.15f);
     public float velocidadTexto = 40f;               // Letras por segundo
     [Range(0f, 1f)] public float volumenVoz = 0.35f;
+    [Tooltip("Tiempo mínimo que se queda cada mensaje en pantalla una vez escrito, aunque haya otros esperando.")]
+    public float tiempoMinimoLectura = 2.5f;
+    [Tooltip("Segundos extra de lectura por cada letra: los mensajes largos se quedan más rato.")]
+    public float lecturaPorLetra = 0.04f;
 
     [Header("Panel de misión")]
     public string tituloMision = "MISIÓN Nº 1";
@@ -189,6 +194,9 @@ public class SistemaDialogos : MonoBehaviour
     void Awake()
     {
         Instancia = this;
+
+        // El guion se recorre en orden de Z: lo ordenamos por si se han añadido entradas al final de la lista
+        if (guion != null) guion = guion.Where(e => e != null).OrderBy(e => e.z).ToArray();
         ConstruirUI();
 
         audioVoz = gameObject.AddComponent<AudioSource>();
@@ -389,7 +397,9 @@ public class SistemaDialogos : MonoBehaviour
         textoDialogo.maxVisibleCharacters = total;
         marcoRetrato.rectTransform.localScale = Vector3.one;
 
-        yield return new WaitForSeconds(linea.pausaExtra);
+        // Tiempo de lectura: nunca menos del mínimo, y más cuanto más largo es el texto
+        float lectura = Mathf.Max(linea.pausaExtra, tiempoMinimoLectura, total * lecturaPorLetra);
+        yield return new WaitForSeconds(lectura);
     }
 
     private IEnumerator AnimarCaja(bool mostrar)

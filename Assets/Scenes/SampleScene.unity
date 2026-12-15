@@ -6422,6 +6422,10 @@ PrefabInstance:
       propertyPath: aimPoint
       value: 
       objectReference: {fileID: 1644840970}
+    - target: {fileID: 7884379731675257978, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
+      propertyPath: forwardSpeed
+      value: 16
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7183,7 +7187,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1097723360184752580, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: zRescate
-      value: 1600
+      value: 1850
+      objectReference: {fileID: 0}
+    - target: {fileID: 1097723360184752580, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: esperaQueja
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 1097723360184752580, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: modeloPerseguidorMiraAtras
@@ -7192,6 +7200,10 @@ PrefabInstance:
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.size
       value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: alEmpezar.Array.size
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[0].z
@@ -7203,7 +7215,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[2].z
-      value: 453
+      value: 400
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[3].z
@@ -7231,11 +7243,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].z
-      value: 420
+      value: 2923
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[10].z
-      value: 2923
+      value: 450
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[7].nota
@@ -7247,7 +7259,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].nota
-      value: ciudad
+      value: Antes del boss
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[10].nota
+      value: Ciudad
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: alEmpezar.Array.data[3].texto
+      value: "Ya se ve la ciudad. Mant\xE9n los ojos abiertos, Fox."
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: alEmpezar.Array.data[3].personaje
+      value: Peppy
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: alEmpezar.Array.data[2].pausaExtra
+      value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: alEmpezar.Array.data[3].pausaExtra
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[7].lineas.Array.size
@@ -7255,6 +7287,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].lineas.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[10].lineas.Array.size
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
@@ -7267,11 +7303,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].lineas.Array.data[0].texto
-      value: "Ya se ve la ciudad. Mant\xE9n los ojos abiertos, Fox."
+      value: "Alerta: se\xF1al de gran tama\xF1o detectada m\xE1s adelante."
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].lineas.Array.data[1].texto
-      value: "Alerta: se\xF1al de gran tama\xF1o detectada m\xE1s adelante."
+      value: Eso no suena nada bien...
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[10].lineas.Array.data[0].texto
+      value: "Ya se ve la ciudad. Mant\xE9n los ojos abiertos, Fox."
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[7].lineas.Array.data[0].personaje
@@ -7283,11 +7323,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].lineas.Array.data[0].personaje
-      value: Peppy
+      value: ROB
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].lineas.Array.data[1].personaje
-      value: ROB
+      value: Slippy
+      objectReference: {fileID: 0}
+    - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
+      propertyPath: guion.Array.data[10].lineas.Array.data[0].personaje
+      value: Peppy
       objectReference: {fileID: 0}
     - target: {fileID: 4653632428310428114, guid: bf7577b750c0ea34c99a85e06d4b9ad2, type: 3}
       propertyPath: guion.Array.data[9].lineas.Array.data[1].pausaExtra
