@@ -3,24 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Compañeros de escuadrilla (Falco, Peppy y Slippy) que vuelan en formación junto a la nave.
-//
-// MONTAJE: añadir este componente al prefab "Managers". No hace falta nada más:
-// las naves de los compañeros se crean al empezar copiando el modelo de la nave del jugador.
-//
-// - Vuelan en formación, se inclinan al girar y suben por encima de los edificios.
-// - Disparan de vez en cuando a los enemigos, pero NUNCA los rematan: el derribo
-//   (y el hit del marcador) siempre es del jugador.
-// - Si el jugador les dispara, se quejan.
-// - Evento de rescate: al pasar zRescate, un enemigo persigue a un compañero. Si el jugador
-//   lo derriba a tiempo, el compañero le da las gracias; si no, se retira a reparar la nave
-//   y no vuelve en lo que queda de partida (se guarda en los checkpoints como los hits).
-// - En el boss se abren hacia los lados y al ganar hacen un tonel y se van volando.
 public class Escuadrilla : MonoBehaviour
 {
     [System.Serializable]
     public class DatosCompanero
     {
-        public string nombre = "Falco";              // Debe coincidir con un personaje de SistemaDialogos
+        public string nombre = "Falco";
         public bool activo = true;
         public Color color = Color.blue;
         public Vector3 posicionFormacion = new Vector3(-8f, 2f, 5f);   // Respecto a la nave (Z+ = delante)
@@ -48,12 +36,12 @@ public class Escuadrilla : MonoBehaviour
     [Tooltip("Vacío = copia el modelo de la nave del jugador. Si pones otro (p. ej. Models/ship.fbx), ajusta Escala Modelo.")]
     public GameObject modeloNave;
     public float escalaModelo = 1f;
-    [Range(0f, 1f)] public float intensidadTinte = 0.35f;   // Cuánto se tiñe la nave del color del compañero
+    [Range(0f, 1f)] public float intensidadTinte = 0.35f;
     public bool estelaMotor = true;
     public float anchoEstela = 0.35f;
 
     [Header("Vuelo")]
-    public float suavizado = 0.55f;               // Segundos que tardan en recolocarse (más = más perezosos)
+    public float suavizado = 0.55f;               // Segundos que tardan en recolocarse
     public float amplitudBalanceo = 1.2f;         // Vaivén suave para que no parezcan pegados a la nave
     public float limiteX = 19f;
     public float alturaMinima = 0.5f;
@@ -72,7 +60,7 @@ public class Escuadrilla : MonoBehaviour
     [Tooltip("Daño por acierto. Nunca rematan: si el disparo mataría al enemigo, solo lo roza.")]
     public int danioDisparo = 10;
     public Color colorLaser = new Color(0.45f, 1f, 0.45f);
-    public AudioClip sonidoDisparo;               // Vacío = el láser normal de la nave
+    public AudioClip sonidoDisparo;              
     [Range(0f, 1f)] public float volumenDisparo = 0.2f;
 
     [Header("Rescate (compañero perseguido)")]
@@ -112,16 +100,14 @@ public class Escuadrilla : MonoBehaviour
     };
 
     [Header("Fuego amigo")]
-    public float esperaQueja = 5f;                // Segundos mínimos entre quejas del mismo compañero
+    public float esperaQueja = 5f;                // Segundos mínimos entre mensajes del mismo compañero
 
-    // ---------------------------------------------------------------- Estado que sobrevive a la recarga
 
     private static readonly HashSet<string> retirados = new HashSet<string>();
     private static readonly HashSet<string> retiradosEnCheckpoint = new HashSet<string>();
     private static bool rescateResuelto;
     private static bool rescateResueltoEnCheckpoint;
 
-    // ---------------------------------------------------------------- Estado
 
     public MoveShip Nave { get; private set; }
     public Transform Jugador { get; private set; }
@@ -137,7 +123,6 @@ public class Escuadrilla : MonoBehaviour
     private bool rescateEnCurso;
     private BossFinal boss;
 
-    // ================================================================== Ciclo de vida
 
     void Awake()
     {
@@ -189,7 +174,6 @@ public class Escuadrilla : MonoBehaviour
             activos.Add(CrearCompanero(d, i));
         }
 
-        // Solo se arma si la nave empieza antes del punto (al reaparecer más adelante no se repite)
         StartCoroutine(ArmarRescate());
     }
 
@@ -211,7 +195,6 @@ public class Escuadrilla : MonoBehaviour
         }
     }
 
-    // ================================================================== Eventos
 
     private void AlActivarseBoss()
     {
@@ -238,7 +221,6 @@ public class Escuadrilla : MonoBehaviour
         retirados.Add(nombre);
     }
 
-    // ================================================================== Creación de las naves
 
     private CompaneroEscuadrilla CrearCompanero(DatosCompanero datos, int indice)
     {
@@ -290,8 +272,6 @@ public class Escuadrilla : MonoBehaviour
         }
         float radio = Mathf.Max(0.8f, Mathf.Max(b.extents.x, Mathf.Max(b.extents.y, b.extents.z)) * 0.8f);
 
-        // Collider trigger + Rigidbody cinemático: solo sirve para detectar el fuego amigo.
-        // No es IDaniable, así que el autoapuntado y las bombas lo ignoran.
         Rigidbody rb = raiz.AddComponent<Rigidbody>();
         rb.isKinematic = true;
         rb.useGravity = false;
@@ -325,7 +305,6 @@ public class Escuadrilla : MonoBehaviour
         return c;
     }
 
-    // Copia solo las mallas visibles de la nave del jugador (sin scripts, colliders ni efectos)
     private void CopiarMallas(Transform origen, Transform destino, HashSet<Transform> excluir)
     {
         CopiarMalla(origen, destino);
@@ -357,7 +336,6 @@ public class Escuadrilla : MonoBehaviour
         nuevo.shadowCastingMode = mr.shadowCastingMode;
     }
 
-    // Si se usa un modelo propio, le quitamos todo lo que no sea visual
     private static void LimpiarCopia(GameObject obj)
     {
         foreach (MonoBehaviour mb in obj.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(mb);
@@ -377,9 +355,7 @@ public class Escuadrilla : MonoBehaviour
         if (s != null) materialBrillo = new Material(s);
     }
 
-    // ================================================================== Disparos
 
-    // Busca un enemigo vivo delante del compañero y a la vista
     public Transform BuscarObjetivo(Vector3 desde)
     {
         if (EnBoss)
@@ -513,7 +489,6 @@ public class Escuadrilla : MonoBehaviour
         GestorAudio.Sonar(clip, posicion, volumenDisparo, 0.12f);
     }
 
-    // ================================================================== Rescate
 
     private IEnumerator Rescate()
     {

@@ -1,8 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Vuelo de un compañero de escuadrilla. Lo crea y configura Escuadrilla al empezar el nivel;
-// no hace falta añadirlo a mano.
+// Vuelo de un compañero de escuadrilla
 public class CompaneroEscuadrilla : MonoBehaviour
 {
     private enum Modo { Formacion, Rescate, Retirada, Celebracion }
@@ -48,7 +47,7 @@ public class CompaneroEscuadrilla : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
-        // Primera vez: aparece detrás de la cámara (o directamente en su sitio) y adelanta a la nave
+        // Primera vez: aparece detrás de la cámara  y adelanta a la nave
         if (!colocado)
         {
             colocado = true;
@@ -57,7 +56,6 @@ public class CompaneroEscuadrilla : MonoBehaviour
             relZ = atras;
             posAnterior = transform.position;
 
-            // Borra el rastro de la estela desde el origen hasta su posición inicial
             foreach (TrailRenderer tr in GetComponentsInChildren<TrailRenderer>()) tr.Clear();
         }
 
@@ -86,7 +84,6 @@ public class CompaneroEscuadrilla : MonoBehaviour
         }
     }
 
-    // ---------------------------------------------------------------- Movimiento
 
     private void VolarSiguiendo(Transform jugador, float dt)
     {
@@ -109,7 +106,7 @@ public class CompaneroEscuadrilla : MonoBehaviour
                 Mathf.Sin(t * 1.1f + fase * 1.3f) * a * 0.6f,
                 Mathf.Sin(t * 0.45f + fase * 0.7f) * a * 1.5f);
 
-            // Si la nave está cayendo (muerte), siguen recto sin bajar con ella
+            // Si la nave está cayendo, siguen recto sin bajar con ella
             Vector3 basePos = jugador.position;
             if (nave != null && nave.IsFallingOnDeath)
                 basePos = new Vector3(transform.position.x - offsetActual.x, transform.position.y - offsetActual.y, jugador.position.z);
@@ -123,8 +120,8 @@ public class CompaneroEscuadrilla : MonoBehaviour
         Vector3 pos = transform.position;
         float suav = modo == Modo.Rescate ? esc.suavizado * 0.6f : esc.suavizado;
 
-        // X e Y se suavizan en coordenadas del mundo (siguen a la nave con retraso natural);
-        // Z se suaviza respecto a la nave para no quedarse atrás mientras el raíl avanza.
+        // X e Y se suavizan, siguen a la nave con retraso;
+        // Z se suaviza respecto a la nave para no quedarse atrás mientras el raíl avanza
         pos.x = Mathf.SmoothDamp(pos.x, objetivo.x, ref velX, suav);
         pos.y = Mathf.SmoothDamp(pos.y, objetivo.y, ref velY, suav);
         relZ = Mathf.SmoothDamp(relZ, objetivo.z - jugador.position.z, ref velRelZ, modo == Modo.Rescate ? 0.7f : suav * 1.6f);
@@ -189,7 +186,6 @@ public class CompaneroEscuadrilla : MonoBehaviour
         pivote.localRotation = rodando ? objetivo : Quaternion.Slerp(pivote.localRotation, objetivo, dt * 8f);
     }
 
-    // ---------------------------------------------------------------- Disparo de apoyo
 
     private void IntentarDisparar()
     {
@@ -214,7 +210,6 @@ public class CompaneroEscuadrilla : MonoBehaviour
         esc.SonarDisparo(transform.position);
     }
 
-    // ---------------------------------------------------------------- Fuego amigo
 
     void OnTriggerEnter(Collider other)
     {
@@ -228,7 +223,6 @@ public class CompaneroEscuadrilla : MonoBehaviour
         EfectosVisuales.Chispas(punto, EfectosVisuales.ColorChispa, 8, 10f, 0.2f, 0.25f);
         sacudida = 1f;
 
-        // El láser normal atraviesa los triggers: lo eliminamos para que se note el impacto
         if (laser != null) Destroy(laser.gameObject);
 
         if (Time.time - ultimaQueja >= esc.esperaQueja)
@@ -239,7 +233,6 @@ public class CompaneroEscuadrilla : MonoBehaviour
         }
     }
 
-    // ---------------------------------------------------------------- Acciones (las llama Escuadrilla)
 
     public void RecibirImpactoVisual(Vector3 punto)
     {
