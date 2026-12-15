@@ -393,7 +393,6 @@ public class LaserShoot : MonoBehaviour
     {
         if (LaserLevel >= maxLaserLevel)
         {
-            Debug.Log("Láser ya al máximo");
             return;
         }
 
@@ -407,7 +406,6 @@ public class LaserShoot : MonoBehaviour
         }
 
         PlaySound(upgradeClip, normalVolume, useRandomPitch: false);
-        Debug.Log($"Láser mejorado a nivel {LaserLevel} (daño {normalDamage})");
     }
 
     // Configura el proyectil recién creado para que haga daño
@@ -733,4 +731,4 @@ public class LaserShoot : MonoBehaviour
         audioSource.pitch = useRandomPitch ? Random.Range(pitchVariation.x, pitchVariation.y) : 1f;
         audioSource.PlayOneShot(clip, volume);
     }
-}
+}
