@@ -10,7 +10,7 @@ public class LaserShoot : MonoBehaviour
     public Transform[] gunPoints; // GunLeft i GunRight
     public Transform aimPoint;    // L'esfera AimPoint
 
-    [Header("Punta de la Nave (Disparo Cargado)")]
+    [Header("Punta de la Nave")]
     public GameObject cargaEnPuntaObjeto;
     public bool respetarColorOriginalDelPrefab = false;
     private Transform padreOriginalCarga;
@@ -52,7 +52,7 @@ public class LaserShoot : MonoBehaviour
     public float chargeThreshold = 1.5f;
     public float chargedReleaseGraceTime = 0.2f;
 
-    [Header("Disparo Cargado Autodirigido (añadido por AG)")]
+    [Header("Disparo Cargado Autodirigido")]
     public float radioBusquedaObjetivo = 300;
     public float anguloMaximoObjetivo = 90f;
     public float velocidadGiroInnerCarga = 540f;
@@ -63,12 +63,12 @@ public class LaserShoot : MonoBehaviour
     public float velocidadGiroAutoguiado = 22f;
 
 
-    [Header("Impacto de proyectiles (añadido por AG)")]
+    [Header("Impacto de proyectiles")]
     public float chargedExplosionRadius = 4f;   // Daño en área del disparo cargado
     public GameObject laserImpactVfxPrefab;     
     public float bombContactRadius = 4f;        // La bomba explota antes si toca a un enemigo
 
-    [Header("Laser Upgrade (añadido por AG)")]
+    [Header("Laser Upgrade")]
     public int maxLaserLevel = 2;                       // 0 = base, 1 = mejora, 2 = hyper
     public float damageMultiplierPerLevel = 1f;         // +100% de daño por nivel
     public float projectileScalePerLevel = 0.35f;       // El láser se ve más gordo con cada nivel

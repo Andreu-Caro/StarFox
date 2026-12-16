@@ -6,10 +6,7 @@ public class ActivadorCheckpoint : MonoBehaviour
     public CheckpointManager gestorCheckpoints;
     public Transform puntoReaparicionAsociado; 
 
-    [Header("Feedback (opcional)")]
     public CheckpointVisual visual;            
-    public AudioClip sonidoCheckpoint;
-    [Range(0f, 1f)] public float volumen = 0.8f;
 
     private bool activado = false;
 
@@ -42,6 +39,5 @@ public class ActivadorCheckpoint : MonoBehaviour
         if (visual != null)
             visual.ActivarEfectoCruce();
 
-        GestorAudio.Sonar(sonidoCheckpoint, GestorAudio.Instancia != null ? GestorAudio.Instancia.checkpoint : null, other.transform.position, volumen);
     }
 }
