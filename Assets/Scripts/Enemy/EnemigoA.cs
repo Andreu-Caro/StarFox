@@ -6,11 +6,11 @@ public class EnemigoA : MonoBehaviour, IDaniable
     public int vida = 30;
     public int danioPorChoque = 20;
 
-    [Header("Movimiento en el Raíl (Eje Z y Zigzag X)")]
+    [Header("Movimiento en el Raíl")]
     public float velocidadZ = 12f;          // Velocidad hacia el jugador (-Z)
     public float amplitudZigZag = 6f;       // Ancho del movimiento lateral
     public float frecuenciaZigZag = 2f;     // Rapidez del vaivén
-    public float limiteLateralX = 18f;      // Evita que salga de tu rango [-20, 20]
+    public float limiteLateralX = 18f;      // Evita que salga del rango
 
     [Header("Activación por Distancia")]
     public float distanciaActivacion = 120f;  // Empieza a moverse/disparar a esta distancia
@@ -18,9 +18,9 @@ public class EnemigoA : MonoBehaviour, IDaniable
 
     [Header("Disparo")]
     public GameObject balaEnemigaPrefab;
-    public Transform puntoDisparo;           // Opcional: un objeto vacío en el morro
+    public Transform puntoDisparo;         
     public float cadenciaDisparo = 2.5f;
-    public float distanciaMinimaDisparo = 28f; // Deja de disparar antes de cruzarse con Ship
+    public float distanciaMinimaDisparo = 28f; 
 
     [Header("Feedback Visual, Audio y Drops")]
     public GameObject explosionPrefab;
@@ -37,15 +37,13 @@ public class EnemigoA : MonoBehaviour, IDaniable
 
     void Awake()
     {
-        // Los colliders del enemigo deben ser trigger: si no, OnTriggerEnter nunca se llama al chocar
-        // con la nave (que tiene collider sólido) y el choque no hacía daño.
         foreach (Collider c in GetComponentsInChildren<Collider>())
             c.isTrigger = true;
     }
 
     void Start()
     {
-        // Busca la nave activa en escena (prioriza el objeto con MoveShip para leer su Z real)
+        // Busca la nave activa en escena 
         MoveShip naveJugador = FindFirstObjectByType<MoveShip>();
         if (naveJugador != null)
         {
@@ -68,27 +66,27 @@ public class EnemigoA : MonoBehaviour, IDaniable
         if (jugador == null) return;
 
         // Distancia positiva = el enemigo está DELANTE de la nave
-        // Distancia negativa = la nave ya SUPERÓ al enemigo
+        // Distancia negativa = la nave SUPERÓ al enemigo
         float distanciaZ = transform.position.z - jugador.position.z;
 
-        // 1. Si está demasiado lejos, espera inactivo
+        // Si está demasiado lejos, espera inactivo
         if (distanciaZ > distanciaActivacion) return;
 
-        // 2. Si el jugador ya lo ha dejado atrás, se elimina para liberar memoria
+        // Si el jugador ya lo ha dejado atrás, se elimina para liberar memoria
         if (distanciaZ < distanciaDestruccion)
         {
             Destroy(gameObject);
             return;
         }
 
-        // 3. Movimiento: avance hacia -Z + oscilación lateral en X limitada al escenario
+        // Movimiento: avance hacia -Z y oscilación lateral
         float nuevaZ = transform.position.z - (velocidadZ * Time.deltaTime);
         float nuevaX = posXInicial + Mathf.Sin(Time.time * frecuenciaZigZag + desfaseAleatorio) * amplitudZigZag;
         nuevaX = Mathf.Clamp(nuevaX, -limiteLateralX, limiteLateralX);
 
         transform.position = new Vector3(nuevaX, transform.position.y, nuevaZ);
 
-        // 4. Solo dispara mientras esté por delante de la nave con margen suficiente
+        // Solo dispara mientras esté por delante de la nave con margen suficiente
         if (JugadorEstaDelante(distanciaZ))
         {
             temporizadorDisparo -= Time.deltaTime;
@@ -109,7 +107,6 @@ public class EnemigoA : MonoBehaviour, IDaniable
     {
         if (balaEnemigaPrefab == null || jugador == null) return;
 
-        // Doble seguridad: si la nave ya está al lado o detrás, cancela el disparo
         float distanciaZ = transform.position.z - jugador.position.z;
         if (!JugadorEstaDelante(distanciaZ)) return;
 
@@ -140,12 +137,12 @@ public class EnemigoA : MonoBehaviour, IDaniable
         if (muerto) return;
         muerto = true;
 
-        // Cuenta para el marcador solo si lo ha derribado el jugador (no si ha chocado contra él)
+        // Cuenta para el marcador solo si lo ha derribado el jugador
         if (!porChoque) MarcadorHits.RegistrarDerribo(transform.position);
 
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 
-        // Animación de muerte en vez de desaparecer de golpe (la explosión y el sonido los lanza la animación)
+        // Animación de muerte en vez de desaparecer de golpe
         AnimacionMuerteEnemigo.Iniciar(gameObject,
             porChoque ? AnimacionMuerteEnemigo.Tipo.Inmediata : AnimacionMuerteEnemigo.Tipo.Caida,
             explosionPrefab, sonidoExplosion);
@@ -165,4 +162,4 @@ public class EnemigoA : MonoBehaviour, IDaniable
         }
     }
 
-}
+}

@@ -4,51 +4,44 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Contador de enemigos derribados ("hits") y mensajes "HIT +N" (estilo Star Fox 64).
-// - Cada enemigo derribado por el jugador suma 1 al contador.
-// - Si un mismo ataque (disparo cargado, bomba, un láser que atraviesa...) derriba a 2 o más enemigos,
-//   aparece "HIT +N" sobre el punto del impacto.
-// - Al morir, el contador vuelve al valor que tenía en el último checkpoint (como en el original).
-// Construye su propia interfaz: basta con ponerlo en un objeto vacío de la escena.
+// Contador de enemigos derribados
 public class MarcadorHits : MonoBehaviour
 {
     public static MarcadorHits Instancia { get; private set; }
 
-    // ------------------------------------------------------------------ Estado de la partida (sobrevive a la recarga)
     public static int Hits { get; private set; }
     private static int hitsEnCheckpoint = 0;
     public static int AnillosOro { get; private set; }
     private static int anillosEnCheckpoint = 0;
 
     [Header("Aspecto")]
-    public TMP_FontAsset fuente;                          // Vacío = fuente por defecto de TextMeshPro
+    public TMP_FontAsset fuente;                         
     public Color colorContador = new Color(0.55f, 0.8f, 1f, 0.9f);
     public Color colorPopup = Color.white;
 
     [Header("Contador")]
     public bool mostrarContador = true;
-    public Vector2 posicionContador = new Vector2(60f, -150f);   // Desde la esquina superior izquierda (en una pantalla de 1920x1080)
+    public Vector2 posicionContador = new Vector2(60f, -150f);   // Desde la esquina superior izquierda 
     public float tamanoContador = 90f;
-    public int cifras = 3;                                // 3 = "007"
-    public TMP_Text textoExterno;                         // Opcional: si la HUD ya tiene un texto para los hits, se escribe también ahí
+    public int cifras = 3;                                
+    public TMP_Text textoExterno;                         
 
     [Header("Mensajes HIT +N")]
-    public int minimoParaMensaje = 2;                     // 1 = también sale "HIT +1" con cada derribo
+    public int minimoParaMensaje = 2;                   
     public float tamanoPopup = 64f;
     public float duracionPopup = 1.3f;
-    public int bonusBoss = 10;                            // Hits extra al derrotar al boss (0 = ninguno)
+    public int bonusBoss = 10;                           
 
-    [Header("Anillos dorados (3 = vida extra)")]
+    [Header("Anillos dorados")]
     public bool mostrarAnillos = true;
     public int anillosParaVida = 3;
-    public Vector2 desplazamientoAnillos = new Vector2(200f, -18f);  // A la derecha del contador
+    public Vector2 desplazamientoAnillos = new Vector2(200f, -18f);  
     public float tamanoAnillo = 54f;
     public Color colorAnilloVacio = new Color(0.55f, 0.65f, 0.8f, 0.35f);
     public Color colorAnilloLleno = new Color(1f, 0.82f, 0.2f, 1f);
     public string personajeVidaExtra = "Slippy";
     public string textoVidaExtra = "¡Tres anillos dorados! ¡Vida extra!";
 
-    // ------------------------------------------------------------------ Agrupación de derribos por ataque
     private static int profundidadAtaque = 0;
     private static int derribosEnAtaque = 0;
     private static Vector3 puntoAtaque;
@@ -60,9 +53,7 @@ public class MarcadorHits : MonoBehaviour
     private readonly List<Image> huecosAnillo = new List<Image>();
     private float pulsoContador = 0f;
 
-    // ================================================================== API estática (la usan enemigos y proyectiles)
 
-    // Lo llama ItemRecogible al coger un anillo dorado. Al llegar a 3: vida extra y los huecos se vacían.
     public static void SumarAnilloOro(Vector3 posicion)
     {
         int necesarios = Instancia != null ? Mathf.Max(1, Instancia.anillosParaVida) : 3;
@@ -91,7 +82,6 @@ public class MarcadorHits : MonoBehaviour
         }
     }
 
-    // Llamar antes de aplicar el daño de un ataque...
     public static void IniciarAtaque(Vector3 punto)
     {
         if (profundidadAtaque == 0)
@@ -102,7 +92,6 @@ public class MarcadorHits : MonoBehaviour
         profundidadAtaque++;
     }
 
-    // ...y justo después. Si el ataque ha derribado a varios enemigos, sale el mensaje.
     public static void FinAtaque()
     {
         profundidadAtaque = Mathf.Max(0, profundidadAtaque - 1);
@@ -114,7 +103,6 @@ public class MarcadorHits : MonoBehaviour
         derribosEnAtaque = 0;
     }
 
-    // Lo llaman los enemigos al ser derribados por el jugador
     public static void RegistrarDerribo(Vector3 posicion)
     {
         Hits++;
@@ -122,7 +110,6 @@ public class MarcadorHits : MonoBehaviour
         if (Instancia != null) Instancia.ActualizarContador(true);
     }
 
-    // Hits extra sueltos (p. ej. al derrotar al boss)
     public static void Bonus(int cantidad, Vector3 posicion)
     {
         if (cantidad <= 0) return;
@@ -134,7 +121,6 @@ public class MarcadorHits : MonoBehaviour
         }
     }
 
-    // ================================================================== Ciclo de vida
 
     void Awake()
     {
@@ -159,7 +145,7 @@ public class MarcadorHits : MonoBehaviour
 
     void Start()
     {
-        // Partida nueva: a cero. Al reaparecer: el valor del último checkpoint.
+        // Partida nueva: a cero
         if (EstadoPartida.esReaparicion)
         {
             Hits = hitsEnCheckpoint;
@@ -178,7 +164,6 @@ public class MarcadorHits : MonoBehaviour
 
     void Update()
     {
-        // Pequeño "latido" del contador al sumar
         if (pulsoContador > 0f && textoContador != null)
         {
             pulsoContador = Mathf.Max(0f, pulsoContador - Time.deltaTime * 4f);
@@ -199,7 +184,6 @@ public class MarcadorHits : MonoBehaviour
         Bonus(bonusBoss, pos);
     }
 
-    // ================================================================== Interfaz
 
     private void ActualizarContador(bool animar)
     {
@@ -224,7 +208,6 @@ public class MarcadorHits : MonoBehaviour
         StartCoroutine(AnimarPopup(t, posicionMundo));
     }
 
-    // ------------------------------------------------------------------ Huecos de anillos dorados
 
     private void PintarHuecos()
     {
@@ -241,7 +224,6 @@ public class MarcadorHits : MonoBehaviour
         StartCoroutine(PopHueco(huecosAnillo[indice]));
     }
 
-    // El hueco se llena con un "pop" y un destello blanco
     private IEnumerator PopHueco(Image hueco)
     {
         float t = 0f;
@@ -257,7 +239,7 @@ public class MarcadorHits : MonoBehaviour
         hueco.color = colorAnilloLleno;
     }
 
-    // Con los 3 llenos: parpadean juntos y se vacían
+    // Con los 3 llenos parpadean y se vacían
     private IEnumerator VaciarHuecos()
     {
         yield return new WaitForSeconds(0.35f);
@@ -269,7 +251,6 @@ public class MarcadorHits : MonoBehaviour
         PintarHuecos();
     }
 
-    // Aro con borde suave (para no depender de ningún sprite)
     private static Sprite CrearSpriteAnillo(int res)
     {
         Texture2D tex = new Texture2D(res, res, TextureFormat.RGBA32, false);
@@ -299,7 +280,6 @@ public class MarcadorHits : MonoBehaviour
             tiempo += Time.deltaTime;
             float k = tiempo / duracionPopup;
 
-            // Aparece con un "pop", sube despacio y se desvanece al final
             float escala = k < 0.12f ? Mathf.Lerp(0.2f, 1.35f, k / 0.12f)
                          : k < 0.25f ? Mathf.Lerp(1.35f, 1f, (k - 0.12f) / 0.13f)
                          : 1f;
@@ -308,7 +288,6 @@ public class MarcadorHits : MonoBehaviour
 
             Color c = colorPopup;
             c.a = k < 0.75f ? 1f : Mathf.Lerp(1f, 0f, (k - 0.75f) / 0.25f);
-            // Parpadeo rápido al principio, como en el original
             if (k < 0.25f && Mathf.Repeat(tiempo, 0.08f) < 0.04f) c = new Color(1f, 0.9f, 0.3f, c.a);
             t.color = c;
 
@@ -318,7 +297,6 @@ public class MarcadorHits : MonoBehaviour
         t.gameObject.SetActive(false);
     }
 
-    // Convierte una posición del mundo a coordenadas del Canvas (si está detrás de la cámara, centro de pantalla)
     private Vector2 APantalla(Vector3 posicionMundo)
     {
         Camera cam = Camera.main;
@@ -382,7 +360,7 @@ public class MarcadorHits : MonoBehaviour
             textoContador.outlineColor = new Color32(10, 30, 60, 255);
         }
 
-        // Huecos de anillos dorados a la derecha del contador (los círculos de Star Fox 64)
+        // Huecos de anillos dorados a la derecha del contador
         if (mostrarAnillos)
         {
             Sprite aro = CrearSpriteAnillo(64);

@@ -1,27 +1,23 @@
 using UnityEngine;
 
 // Bala de los enemigos y del boss.
-// - Apunta al centro REAL de la nave (centro de su collider), no al pivote del objeto,
-//   así no se va hacia el suelo aunque el pivote de la nave esté más abajo que el modelo.
-// - Detecta el impacto con un SphereCast entre frames: no depende del tamaño del collider
-//   del prefab (el de Red medía 0,04 unidades) ni de que la bala vaya muy rápido.
 public class BalaEnemiga : MonoBehaviour
 {
     [Header("Movimiento")]
     public float velocidad = 45f;
     public float tiempoVida = 5f;
-    [Tooltip("Si está activo, la bala se reorienta al nacer hacia el centro de la nave. El boss lo desactiva para sus abanicos y anillos.")]
+    [Tooltip("Bala se reorienta al nacer hacia el centro de la nave")]
     public bool autoApuntar = true;
 
     [Header("Impacto")]
     public int danio = 10;
-    public float radioImpacto = 0.6f;          // Radio de la "bola" de colisión de la bala
-    [Tooltip("Durante estos primeros metros la bala ignora edificios y obstáculos (las torretas están encima de edificios)")]
+    public float radioImpacto = 0.6f;          
+    [Tooltip("Bala ignora edificios y obstáculos")]
     public float distanciaSeguridad = 4f;
-    public GameObject efectoImpactoPrefab;     // Opcional: chispas al chocar
+    public GameObject efectoImpactoPrefab;     
 
-    [Header("Aspecto (opcional)")]
-    public float pulsoEscala = 0.15f;          // Late un poco para que parezca energía
+    [Header("Aspecto")]
+    public float pulsoEscala = 0.15f;          
     public float velocidadPulso = 25f;
 
     private Vector3 direccion;
@@ -35,7 +31,6 @@ public class BalaEnemiga : MonoBehaviour
 
     void Awake()
     {
-        // El prefab Red tenía Rigidbody dinámico con gravedad: lo dejamos kinematic y sin gravedad
         Rigidbody rb = GetComponent<Rigidbody>();
         if (rb != null)
         {
@@ -65,7 +60,6 @@ public class BalaEnemiga : MonoBehaviour
         posicionAnterior = transform.position;
         posicionInicial = transform.position;
 
-        // Fogonazo en la boca del cañón
         EfectosVisuales.Destello(transform.position, EfectosVisuales.ColorLaserEnemigo, 1.5f, 0.08f);
         GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.disparoEnemigo : null, transform.position, 0.45f);
 
@@ -76,7 +70,7 @@ public class BalaEnemiga : MonoBehaviour
     {
         if (usada) return;
 
-        // Avanza en línea recta en la dirección fijada al nacer (en coordenadas de mundo)
+        // Avanza en línea recta en la dirección fijada
         transform.position += direccion * velocidad * Time.deltaTime;
 
         if (pulsoEscala > 0f)
@@ -121,7 +115,6 @@ public class BalaEnemiga : MonoBehaviour
         }
     }
 
-    // Por si acaso el trigger detecta algo que el SphereCast no
     void OnTriggerEnter(Collider other)
     {
         if (usada) return;
@@ -158,7 +151,6 @@ public class BalaEnemiga : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // ------------------------------------------------------------------ Utilidades estáticas
 
     private static void BuscarJugador()
     {
@@ -169,8 +161,6 @@ public class BalaEnemiga : MonoBehaviour
         }
     }
 
-    // Centro visible de la nave: el centro de su collider (o del modelo si no tiene collider).
-    // Los enemigos pueden usarlo para apuntar: bala.transform.LookAt(BalaEnemiga.CentroJugador());
     public static Vector3 CentroJugador()
     {
         BuscarJugador();

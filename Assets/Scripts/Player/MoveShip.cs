@@ -14,7 +14,7 @@ public class MoveShip : MonoBehaviour
     public float maxY = 2.0f;
 
     [Header("Rebote al Chocar")]
-    public float fuerzaReboteFrontal = 26f; // Retroceso hacia atrás antes de atravesar (debe superar forwardSpeed)
+    public float fuerzaReboteFrontal = 26f; // Retroceso hacia atrás antes de atravesar
     public float fuerzaReboteLateral = 16f; // Empuje hacia fuera al chocar con las alas
     public float amortiguacionRebote = 7f;  // Rapidez con la que se disipa el rebote
 
@@ -95,7 +95,6 @@ public class MoveShip : MonoBehaviour
     {
         if (engineThrusterObject == null) return;
 
-        // Si es un prefab de Assets, lo instanciamos como hijo del modelo (conserva su posición local)
         if (!engineThrusterObject.scene.IsValid())
             engineThrusterObject = Instantiate(engineThrusterObject, shipModel);
         else if (!engineThrusterObject.transform.IsChildOf(shipModel))
@@ -105,7 +104,7 @@ public class MoveShip : MonoBehaviour
         parpadeoMotor = engineThrusterObject.GetComponentInChildren<ParpadeoMotor>(true);
     }
 
-    // Ráfaga en el motor: la llama se agranda de golpe y sale un destello
+    // Ráfaga en el motor
     public void DestelloMotor()
     {
         if (parpadeoMotor != null)
@@ -172,7 +171,6 @@ public class MoveShip : MonoBehaviour
             return;
         }
 
-        // Si el objeto está en Assets (no en una escena), lo instanciamos en escena
         if (!deathSmokeParticles.gameObject.scene.IsValid())
         {
             ParticleSystem instancia = Instantiate(deathSmokeParticles, shipModel.position, Quaternion.identity);
@@ -180,7 +178,6 @@ public class MoveShip : MonoBehaviour
             deathSmokeParticles = instancia;
         }
 
-        // Asegura que el objeto y sus padres estén activos
         Transform actual = deathSmokeParticles.transform;
         while (actual != null)
         {
@@ -195,7 +192,6 @@ public class MoveShip : MonoBehaviour
 
         var main = deathSmokeParticles.main;
         var emission = deathSmokeParticles.emission;
-        var rendererPs = deathSmokeParticles.GetComponent<ParticleSystemRenderer>();
 
         deathSmokeParticles.Clear(true);
         deathSmokeParticles.Play(true);
@@ -205,20 +201,6 @@ public class MoveShip : MonoBehaviour
     {
         if (deathSmokeParticles != null)
             deathSmokeParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-    }
-
-    public void Revive()
-    {
-        IsFallingOnDeath = false;
-        caidaTerminada = false;
-        isInvulnerable = false;
-        canStartRoll = true;
-
-        if (engineThrusterObject != null)
-            engineThrusterObject.SetActive(true);
-
-        if (engineParticles != null && !engineParticles.isPlaying)
-            engineParticles.Play();
     }
 
     void HandleBarrelRollInput()
@@ -359,9 +341,6 @@ public class MoveShip : MonoBehaviour
 
     void FixedUpdate()
     {
-        // La nave se mueve solo por código (MovePosition). Si un choque o un obstáculo móvil
-        // la empuja, el Rigidbody se queda con esa velocidad y la nave sigue derivando sola
-        // (sin rozamiento no se frena nunca). La anulamos en cada paso de física.
         if (rb != null)
         {
             rb.linearVelocity = Vector3.zero;
@@ -384,7 +363,7 @@ public class MoveShip : MonoBehaviour
         velocity += input.x * horizontalSpeed * Vector3.right;
         velocity += input.y * verticalSpeed * Vector3.up;
 
-        // Suma el rebote (frontal en -Z y/o lateral en X/Y) y lo amortigua suavemente
+        // Suma el rebote y lo amortigua suavemente
         velocity += velocidadRebote;
         velocidadRebote = Vector3.Lerp(velocidadRebote, Vector3.zero, amortiguacionRebote * Time.fixedDeltaTime);
 
@@ -414,7 +393,7 @@ public class MoveShip : MonoBehaviour
 
         Vector3 normal = collision.GetContact(0).normal;
 
-        // 1. CHOQUE FRONTAL: rebote hacia atrás + desactivar colisión para atravesar el edificio
+        // CHOQUE FRONTAL: rebote hacia atrás y colisión para atravesar el edificio
         if (normal.z < -0.55f)
         {
             AtravesarEdificio(collision.collider);
@@ -429,7 +408,7 @@ public class MoveShip : MonoBehaviour
                 ultimoReboteFrontal = Time.time;
             }
         }
-        // 2. CHOQUE LATERAL / CON LAS ALAS: rebote hacia el lado opuesto manteniendo la pared sólida
+        // CHOQUE LATERAL: rebote hacia el lado opuesto
         else if (Time.time - ultimoReboteLateral >= 0.15f)
         {
             velocidadRebote.x = normal.x * fuerzaReboteLateral;
@@ -441,7 +420,6 @@ public class MoveShip : MonoBehaviour
     private void OnCollisionStay(Collision collision)
     {
         if (IsFallingOnDeath) return;
-        // Evita que las alas se queden rozando/pegadas si el jugador sigue pulsando hacia la pared
         if (!EsObstaculo(collision.transform) || collision.contactCount == 0) return;
 
         Vector3 normal = collision.GetContact(0).normal;
@@ -456,7 +434,6 @@ public class MoveShip : MonoBehaviour
     {
         if (obstaculoCollider == null || shipColliders == null) return;
 
-        // Si el edificio tiene varios colliders hijos bajo el mismo DanioPorChoque, los ignora todos para atravesarlo entero
         DanioPorChoque raizEdificio = obstaculoCollider.GetComponentInParent<DanioPorChoque>();
         Collider[] collidersEdificio = raizEdificio != null
             ? raizEdificio.GetComponentsInChildren<Collider>()

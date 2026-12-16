@@ -8,7 +8,7 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
     public int danioPorChoque = 25;
 
     [Header("Apuntado y Rotación")]
-    public Transform cabezaTorreta;          // Opcional: parte superior que gira (si se deja vacío, gira todo el objeto)
+    public Transform cabezaTorreta;          
     public float velocidadRotacion = 6f;
 
     [Header("Activación y Visibilidad por Distancia")]
@@ -38,8 +38,6 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
 
     void Awake()
     {
-        // Los colliders del enemigo deben ser trigger: si no, OnTriggerEnter nunca se llama al chocar
-        // con la nave (que tiene collider sólido) y el choque no hacía daño.
         foreach (Collider c in GetComponentsInChildren<Collider>())
             c.isTrigger = true;
     }
@@ -70,17 +68,17 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
 
         float distanciaZ = transform.position.z - jugador.position.z;
 
-        // 1. Espera inactiva fuera del rango de niebla
+        // Espera inactiva fuera del rango de niebla
         if (distanciaZ > distanciaActivacion) return;
 
-        // 2. Se destruye cuando queda atrás de la nave
+        // Se destruye cuando queda atrás de la nave
         if (distanciaZ < distanciaDestruccion)
         {
             Destroy(gameObject);
             return;
         }
 
-        // 3. Rota hacia el jugador mientras esté delante
+        // Rota hacia el jugador mientras esté delante
         if (distanciaZ > 5f)
         {
             Vector3 direccion = (jugador.position - cabezaTorreta.position).normalized;
@@ -91,7 +89,7 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
             }
         }
 
-        // 4. Control de ráfaga dentro de la ventana frontal visible
+        // Control de ráfaga dentro de la ventana frontal visible
         if (!disparandoRafaga && EnRangoDeDisparo(distanciaZ))
         {
             temporizadorEnfriamiento -= Time.deltaTime;
@@ -130,8 +128,7 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
     {
         if (balaEnemigaPrefab == null || jugador == null) return;
 
-        // PuntoDisparo estaba en la base de la torreta (dentro del tejado del edificio).
-        // Si está en la base, disparamos desde la cabeza para que la bala no nazca dentro del edificio.
+        // Si está en la base, disparamos desde la cabeza para que la bala no salga del edificio
         Vector3 origen = cabezaTorreta.position;
         if (puntoDisparo != null && (puntoDisparo.position - transform.position).sqrMagnitude > 0.01f)
             origen = puntoDisparo.position;
@@ -160,12 +157,12 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
         if (muerto) return;
         muerto = true;
 
-        // Cuenta para el marcador solo si lo ha derribado el jugador (no si ha chocado contra él)
+        // Cuenta para el marcador solo si lo ha derribado el jugador
         if (!porChoque) MarcadorHits.RegistrarDerribo(transform.position);
 
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 
-        // Animación de muerte en vez de desaparecer de golpe (la explosión y el sonido los lanza la animación)
+        // Animación de muerte en vez de desaparecer de golpe
         AnimacionMuerteEnemigo.Iniciar(gameObject,
             porChoque ? AnimacionMuerteEnemigo.Tipo.Inmediata : AnimacionMuerteEnemigo.Tipo.Torreta,
             explosionPrefab, sonidoExplosion);
@@ -185,4 +182,4 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
     }
 
 
-}
+}

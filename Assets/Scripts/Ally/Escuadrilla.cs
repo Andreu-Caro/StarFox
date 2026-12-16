@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Compañeros de escuadrilla (Falco, Peppy y Slippy) que vuelan en formación junto a la nave.
+// Compañeros de escuadrilla que vuelan junto a la nave.
 public class Escuadrilla : MonoBehaviour
 {
     [System.Serializable]
@@ -11,7 +11,7 @@ public class Escuadrilla : MonoBehaviour
         public string nombre = "Falco";
         public bool activo = true;
         public Color color = Color.blue;
-        public Vector3 posicionFormacion = new Vector3(-8f, 2f, 5f);   // Respecto a la nave (Z+ = delante)
+        public Vector3 posicionFormacion = new Vector3(-8f, 2f, 5f);   // Respecto a la nave (Z+)
         public Vector3 posicionBoss = new Vector3(-13f, 4f, 4f);       // Durante el combate contra el boss
         [TextArea(1, 2)] public string quejaFuegoAmigo = "¡Eh! ¡Que estoy de tu lado!";
 
@@ -33,7 +33,7 @@ public class Escuadrilla : MonoBehaviour
     };
 
     [Header("Modelo")]
-    [Tooltip("Vacío = copia el modelo de la nave del jugador. Si pones otro (p. ej. Models/ship.fbx), ajusta Escala Modelo.")]
+    [Tooltip("Vacío")]
     public GameObject modeloNave;
     public float escalaModelo = 1f;
     [Range(0f, 1f)] public float intensidadTinte = 0.35f;
@@ -54,24 +54,24 @@ public class Escuadrilla : MonoBehaviour
 
     [Header("Disparo de apoyo")]
     public bool disparar = true;
-    public Vector2 cadenciaDisparo = new Vector2(1.8f, 4f);   // Segundos entre disparos (mín, máx)
+    public Vector2 cadenciaDisparo = new Vector2(1.8f, 4f);   // Segundos entre disparos (min, max)
     public float alcanceDisparo = 90f;
     [Range(0f, 1f)] public float punteria = 0.55f;
-    [Tooltip("Daño por acierto. Nunca rematan: si el disparo mataría al enemigo, solo lo roza.")]
+    [Tooltip("Daño por acierto")]
     public int danioDisparo = 10;
     public Color colorLaser = new Color(0.45f, 1f, 0.45f);
     public AudioClip sonidoDisparo;              
     [Range(0f, 1f)] public float volumenDisparo = 0.2f;
 
-    [Header("Rescate (compañero perseguido)")]
+    [Header("Rescate")]
     public bool eventoRescate = true;
     public string companeroEnApuros = "Slippy";
     public float zRescate = 1250f;                // Z de la nave a la que empieza la persecución
-    [Tooltip("Prefab de enemigo que persigue al compañero (p. ej. Enemy_A). Sin prefab no hay evento.")]
+    [Tooltip("Prefab de enemigo")]
     public GameObject prefabPerseguidor;
-    [Tooltip("Actívalo si el modelo del enemigo mira hacia -Z (hacia la nave), como Enemy_A.")]
+    [Tooltip("Si el enemigo mira hacia -Z")]
     public bool modeloPerseguidorMiraAtras = true;
-    [Tooltip("Giro extra del enemigo perseguidor en grados (X = cabeceo, Y = giro, Z = alabeo). Se puede ajustar en Play y se ve al momento. Si va de espaldas, pon Y = 180.")]
+    [Tooltip("Giro extra del enemigo en grados")]
     public Vector3 rotacionPerseguidor = Vector3.zero;
     public float tiempoRescate = 14f;
     [Tooltip("Segundos en los que el compañero se separa y se adelanta antes de que empiece a contar el tiempo.")]
@@ -100,7 +100,7 @@ public class Escuadrilla : MonoBehaviour
     };
 
     [Header("Fuego amigo")]
-    public float esperaQueja = 5f;                // Segundos mínimos entre mensajes del mismo compañero
+    public float esperaQueja = 5f;                // Segundos minimos entre mensajes del mismo compañero
 
 
     private static readonly HashSet<string> retirados = new HashSet<string>();
@@ -146,7 +146,7 @@ public class Escuadrilla : MonoBehaviour
 
     void Start()
     {
-        // Partida nueva: todos vuelven. Al reaparecer: como estaban en el último checkpoint.
+        // Partida nueva: todos vuelven
         if (EstadoPartida.esReaparicion)
         {
             retirados.Clear();
@@ -179,7 +179,7 @@ public class Escuadrilla : MonoBehaviour
 
     private IEnumerator ArmarRescate()
     {
-        yield return null;   // Espera a que CheckpointManager coloque la nave
+        yield return null;
         rescateArmado = Jugador != null && Jugador.position.z < zRescate;
     }
 
@@ -402,7 +402,7 @@ public class Escuadrilla : MonoBehaviour
         enemigosCache.AddRange(FindObjectsByType<EnemigoTorreta>(FindObjectsSortMode.None));
     }
 
-    // Daña al enemigo solo si no lo mata: el derribo se lo dejamos al jugador
+    // Daña al enemigo solo si no lo mata
     public static void DanioSinRematar(Transform objetivo, int danio)
     {
         if (objetivo == null || danio <= 0) return;
@@ -507,7 +507,6 @@ public class Escuadrilla : MonoBehaviour
         float lado = victima.transform.position.x >= Jugador.position.x ? 1f : -1f;
 
         // El enemigo aparece detrás de la cámara, en el lado contrario, y adelanta a la nave
-        // para que se vea bien cómo va a por el compañero. Su script queda desactivado: lo movemos nosotros.
         Vector3 inicio = Jugador.position + new Vector3(-lado * 6f, 3f, -25f);
         GameObject enemigo = Instantiate(prefabPerseguidor, inicio, prefabPerseguidor.transform.rotation);
         Perseguidor = enemigo;
@@ -528,7 +527,7 @@ public class Escuadrilla : MonoBehaviour
 
         Vector3 relEnemigo = inicio - Jugador.position;
         Vector3 velEnemigo = Vector3.zero;
-        float tiempoTotal = 0f;   // Desde que empieza el evento (para el zigzag)
+        float tiempoTotal = 0f;
         float t = 0f;             // Tiempo de rescate: empieza a contar cuando ya están separados
         float proximoDisparo = 0.4f;
         bool avisado = false;
@@ -544,7 +543,7 @@ public class Escuadrilla : MonoBehaviour
             if (enemigo == null || enemigo.GetComponent<AnimacionMuerteEnemigo>() != null) { salvado = true; break; }
             if (EnBoss || Nave == null || Nave.IsFallingOnDeath || victima == null) { abortado = true; break; }
 
-            // El compañero se adelanta y huye zigzagueando, bien separado de la nave
+            // El compañero se adelanta y huye
             float zz = tiempoTotal - duracionSeparacion;
             Vector3 huida;
             if (separando)
@@ -558,7 +557,7 @@ public class Escuadrilla : MonoBehaviour
             huida.y = Mathf.Clamp(huida.y, alturaMinima, alturaMaxima);
             victima.DestinoRescate = huida;
 
-            // El enemigo le sigue a la cola (al principio va más rápido para alcanzarle)
+            // El enemigo le sigue a la cola
             Vector3 objetivoRel = (victima.transform.position + new Vector3(0f, -0.8f, -separacionPerseguidor)) - Jugador.position;
             relEnemigo = Vector3.SmoothDamp(relEnemigo, objetivoRel, ref velEnemigo, separando ? 0.7f : 0.45f);
             enemigo.transform.position = Jugador.position + relEnemigo;
@@ -567,7 +566,7 @@ public class Escuadrilla : MonoBehaviour
             if (dir.sqrMagnitude > 0.01f) ultimaDir = dir.normalized;
             enemigo.transform.rotation = Quaternion.LookRotation(ultimaDir) * Quaternion.Euler(rotacionPerseguidor) * correccion;
 
-            // Le dispara (efecto visual) solo cuando ya le ha alcanzado
+            // Le dispara solo cuando ya le ha alcanzado
             if (!separando)
             {
                 proximoDisparo -= Time.deltaTime;

@@ -47,7 +47,7 @@ public class CompaneroEscuadrilla : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
-        // Primera vez: aparece detrás de la cámara  y adelanta a la nave
+        // Primera vez: aparece detras de la camara  y adelanta a la nave
         if (!colocado)
         {
             colocado = true;
@@ -106,7 +106,7 @@ public class CompaneroEscuadrilla : MonoBehaviour
                 Mathf.Sin(t * 1.1f + fase * 1.3f) * a * 0.6f,
                 Mathf.Sin(t * 0.45f + fase * 0.7f) * a * 1.5f);
 
-            // Si la nave está cayendo, siguen recto sin bajar con ella
+            // Si la nave esta cayendo, siguen recto sin bajar con ella
             Vector3 basePos = jugador.position;
             if (nave != null && nave.IsFallingOnDeath)
                 basePos = new Vector3(transform.position.x - offsetActual.x, transform.position.y - offsetActual.y, jugador.position.z);
@@ -120,8 +120,8 @@ public class CompaneroEscuadrilla : MonoBehaviour
         Vector3 pos = transform.position;
         float suav = modo == Modo.Rescate ? esc.suavizado * 0.6f : esc.suavizado;
 
-        // X e Y se suavizan, siguen a la nave con retraso;
-        // Z se suaviza respecto a la nave para no quedarse atrás mientras el raíl avanza
+        // X e Y se suavizan, siguen a la nave con retraso
+        // Z se suaviza respecto a la nave para no quedarse atras mientras el rail avanza
         pos.x = Mathf.SmoothDamp(pos.x, objetivo.x, ref velX, suav);
         pos.y = Mathf.SmoothDamp(pos.y, objetivo.y, ref velY, suav);
         relZ = Mathf.SmoothDamp(relZ, objetivo.z - jugador.position.z, ref velRelZ, modo == Modo.Rescate ? 0.7f : suav * 1.6f);
@@ -146,7 +146,7 @@ public class CompaneroEscuadrilla : MonoBehaviour
             if (h.collider.GetComponentInParent<BossFinal>() != null) continue;
 
             float techo = h.collider.bounds.max.y + esc.margenSobreEdificios;
-            if (techo > esc.alturaMaxima) continue;   // Muros invisibles o montañas: no intenta pasar por encima
+            if (techo > esc.alturaMaxima) continue;   // No intenta pasar por encima de montañas
             if (techo > y) y = techo;
         }
         return y;

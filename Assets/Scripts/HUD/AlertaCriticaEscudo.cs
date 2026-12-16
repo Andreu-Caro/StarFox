@@ -16,7 +16,7 @@ public class AlertaCriticaEscudo : MonoBehaviour
     [Range(0.05f, 1f)] public float alfaMaximoBorde = 0.7f;
     public Color colorBordeCritico = new Color(1f, 0.08f, 0.08f, 1f);
 
-    [Header("Grosor del marco generado (0.05 a 0.45)")]
+    [Header("Grosor del marco generado")]
     [Range(0.05f, 0.45f)] public float grosorBorde = 0.18f;
 
     private bool enAlertaActiva = false;

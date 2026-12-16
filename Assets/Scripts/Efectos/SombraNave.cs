@@ -1,32 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Sombra de la nave sobre el suelo, como en Star Fox 64: ayuda a saber a qué altura vuelas.
-//
-// MONTAJE: añadir este componente a la nave (Ship 1) y arrastrar el shader
-// Shaders/SombraNave a "Shader Sombra". También funciona si se pone en otro objeto (busca la nave).
-//
-// - Silueta: aplana las mallas de la nave sobre el suelo (tiene la forma de la nave y se inclina con ella).
-// - Mancha: una mancha ovalada difuminada (más simple y suave).
-// En los dos casos la sombra se aclara y se agranda cuanto más alto vuelas.
-// También pueden tener sombra los compañeros de escuadrilla.
+// Sombra de la nave sobre el suelo
 public class SombraNave : MonoBehaviour
 {
     public enum Tipo { Silueta, Mancha }
 
     [Header("Aspecto")]
     public Tipo tipo = Tipo.Silueta;
-    [Tooltip("Arrastra aquí Shaders/SombraNave. Si falta, se busca por nombre y si no se usa uno estándar.")]
+    [Tooltip("SombraNave")]
     public Shader shaderSombra;
     public Color colorSombra = new Color(0f, 0f, 0.05f, 0.55f);
-    [Range(0f, 1f)] public float opacidadMinima = 0.12f;   // Opacidad cuando vuelas a la altura máxima
+    [Range(0f, 1f)] public float opacidadMinima = 0.12f;   
     public float alturaDesvanecer = 30f;                    // A esta altura sobre el suelo la sombra es la más clara
-    public float tamanoMancha = 4f;                         // Solo en modo Mancha
+    public float tamanoMancha = 4f;                        
     [Range(1f, 2f)] public float crecimientoConAltura = 1.4f;
 
     [Header("Suelo")]
     public float distanciaRayo = 120f;
-    [Tooltip("Si no hay ningún collider debajo (p. ej. agua sin collider), usa esta altura como suelo.")]
+    [Tooltip("Si no hay ningún collider debajo, usa esta altura como suelo.")]
     public bool usarAlturaFija = true;
     public float alturaFija = 0f;
     public float separacionSuelo = 0.05f;
@@ -55,7 +47,7 @@ public class SombraNave : MonoBehaviour
 
     void Start()
     {
-        nave = GetComponentInParent<MoveShip>();          // Normalmente está en la propia nave
+        nave = GetComponentInParent<MoveShip>();         
         if (nave == null) nave = FindFirstObjectByType<MoveShip>();
         if (nave == null) { enabled = false; return; }
 
@@ -67,7 +59,6 @@ public class SombraNave : MonoBehaviour
         quad = CrearQuad();
     }
 
-    // Se prepara en el primer LateUpdate, cuando la nave ya ha creado su motor
     private void Preparar()
     {
         preparado = true;
@@ -99,7 +90,7 @@ public class SombraNave : MonoBehaviour
         }
     }
 
-    // Busca de vez en cuando compañeros nuevos (los crea Escuadrilla al empezar)
+    // Busca compañeros nuevos
     private void BuscarCompaneros()
     {
         proximaBusqueda = Time.time + 1f;
@@ -189,7 +180,7 @@ public class SombraNave : MonoBehaviour
         return hay;
     }
 
-    // Aplana cada malla sobre el plano horizontal del suelo (luz vertical, como en el original)
+    // Aplana cada malla sobre el plano horizontal del suelo
     private void DibujarSilueta(Sombreado o, float ySuelo, Color c, float escala)
     {
         matSilueta.SetColor(idColor, c);
@@ -236,13 +227,12 @@ public class SombraNave : MonoBehaviour
         o.mancha.position = punto + normal * separacionSuelo;
         o.mancha.rotation = Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.Euler(0f, giro, 0f);
 
-        // Más ancha que larga, como una nave con alas; se estrecha al inclinarse
+        // Más ancha que larga, como una nave con alas
         float alabeo = Mathf.Abs(Mathf.Cos(o.raiz.eulerAngles.z * Mathf.Deg2Rad));
         float t = tamanoMancha * escala;
         o.mancha.localScale = new Vector3(t * 1.4f * Mathf.Lerp(0.45f, 1f, alabeo), 1f, t);
     }
 
-    // ---------------------------------------------------------------- Recursos generados en código
 
     private static Texture2D CrearTexturaMancha()
     {

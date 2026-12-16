@@ -4,19 +4,19 @@ using UnityEngine;
 public class ExplosionBomba : MonoBehaviour
 {
     [Header("Tiempos")]
-    public float duracionTotal = 2.5f;                       // Duración completa de la animación (segundos)
-    [Range(0.05f, 0.6f)] public float parteCrecer = 0.3f;    // Fracción de la duración que dedica a crecer
-    [Range(0f, 0.4f)] public float parteMantener = 0.1f;     // Fracción que se mantiene al tamaño máximo
+    public float duracionTotal = 2.5f;                       
+    [Range(0.05f, 0.6f)] public float parteCrecer = 0.3f;   
+    [Range(0f, 0.4f)] public float parteMantener = 0.1f;   
 
     [Header("Tamaño")]
     public Vector3 maxScale = new Vector3(1f, 1f, 1f);
     [Range(0.01f, 2f)] public float factorTamano = 0.3f;
     public bool sincronizarConRadio = false;
-    [Tooltip("Al llamar a ConfigurarRadio: escala = radio * 2 * este valor (1 = igual que la zona de daño)")]
+    [Tooltip("Multiplicador de radio")]
     public float multiplicadorRadio = 0.4f;
 
     [Header("Desvanecido")]
-    public bool desvanecer = true;         // Baja el alfa mientras se encoge (el material debe ser Transparent/Additive)
+    public bool desvanecer = true;         
 
     public ParticleSystem trailingParticlesPrefab;
 

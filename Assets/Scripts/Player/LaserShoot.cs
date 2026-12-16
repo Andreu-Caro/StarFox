@@ -21,7 +21,6 @@ public class LaserShoot : MonoBehaviour
     public float chargedSpeed = 50f;
     public int normalDamage;
     public int chargedDamage;
-    public float laserHitRadius;
 
     public GameObject bombPrefab;
     public GameObject bombExplosionVfxPrefab;
@@ -66,14 +65,14 @@ public class LaserShoot : MonoBehaviour
 
     [Header("Impacto de proyectiles (añadido por AG)")]
     public float chargedExplosionRadius = 4f;   // Daño en área del disparo cargado
-    public GameObject laserImpactVfxPrefab;     // Opcional: chispa al impactar
+    public GameObject laserImpactVfxPrefab;     
     public float bombContactRadius = 4f;        // La bomba explota antes si toca a un enemigo
 
     [Header("Laser Upgrade (añadido por AG)")]
     public int maxLaserLevel = 2;                       // 0 = base, 1 = mejora, 2 = hyper
     public float damageMultiplierPerLevel = 1f;         // +100% de daño por nivel
     public float projectileScalePerLevel = 0.35f;       // El láser se ve más gordo con cada nivel
-    public GameObject[] upgradedProjectilePrefabs;      // Opcional: [0] prefab nivel 1, [1] prefab nivel 2 (otro color)
+    public GameObject[] upgradedProjectilePrefabs;      
     public AudioClip upgradeClip;
     public int LaserLevel { get; private set; } = 0;
 
@@ -106,12 +105,10 @@ public class LaserShoot : MonoBehaviour
 
     void Start()
     {
-        // En el prefab Ship estos valores estaban a 0: sin daño los enemigos no mueren
-        // y con maxBombs = 0 no se pueden tener bombas. Ponemos valores por defecto razonables.
-        if (normalDamage <= 0) { normalDamage = 10; Debug.LogWarning("LaserShoot: normalDamage era 0, se usa 10. Ajustadlo en el Inspector."); }
-        if (chargedDamage <= 0) { chargedDamage = 40; Debug.LogWarning("LaserShoot: chargedDamage era 0, se usa 40."); }
-        if (maxBombs <= 0) { maxBombs = 9; currentBombs = Mathf.Max(currentBombs, 3); Debug.LogWarning("LaserShoot: maxBombs era 0, se usa 9 (empezando con 3)."); }
-        if (bombDamage <= 0) { bombDamage = 60; Debug.LogWarning("LaserShoot: bombDamage era 0, se usa 60."); }
+        if (normalDamage <= 0) { normalDamage = 10; Debug.LogWarning("LaserShoot: normalDamage era 0, se usa 10. Ajustar en el Inspector"); }
+        if (chargedDamage <= 0) { chargedDamage = 40; Debug.LogWarning("LaserShoot: chargedDamage era 0, se usa 40"); }
+        if (maxBombs <= 0) { maxBombs = 9; currentBombs = Mathf.Max(currentBombs, 3); Debug.LogWarning("LaserShoot: maxBombs era 0, se usa 9 (empezando con 3)"); }
+        if (bombDamage <= 0) { bombDamage = 60; Debug.LogWarning("LaserShoot: bombDamage era 0, se usa 60"); }
         if (bombExplosionRadius <= 0f) bombExplosionRadius = 12f;
         if (bombSpeed <= 0f) bombSpeed = 60f;
         if (bombDetonationDistance <= 0f) bombDetonationDistance = 60f;
@@ -388,7 +385,7 @@ public class LaserShoot : MonoBehaviour
         }
     }
 
-    // Lo llama el ítem Laser Upgrade. Cada nivel sube el daño y, si hay prefab asignado, cambia el láser.
+    // Lo llama el ítem Laser Upgrade. Cada nivel sube el daño y, si hay prefab asignado, cambia el láser
     public void MejorarLaser()
     {
         if (LaserLevel >= maxLaserLevel)
@@ -502,7 +499,7 @@ public class LaserShoot : MonoBehaviour
         foreach (Collider c in hits)
             if (c.GetComponentInParent<IDaniable>() != null) daniables++;
 
-        // Daño en área a enemigos/boss y limpieza de balas enemigas (como en Star Fox)
+        // Daño en área a enemigos/boss y limpieza de balas enemigas
         ProyectilJugador.DanioEnArea(explosionPos, bombExplosionRadius, bombDamage);
 
         foreach (Collider c in hits)
@@ -520,7 +517,7 @@ public class LaserShoot : MonoBehaviour
             Destroy(explosion, explosionLifetime);
         }
 
-        // Gran destello + explosión + sacudida (añadido por AG)
+        // Gran destello + explosión + sacudida
         EfectosVisuales.Destello(explosionPos, Color.white, 30f, 0.3f);
         EfectosVisuales.Explosion(explosionPos, 3f);
         EfectosVisuales.Sacudir(0.6f);

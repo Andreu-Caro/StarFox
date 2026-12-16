@@ -4,12 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Pantalla de resultados al completar el nivel (estilo Star Fox 64).
-// - "MISIÓN COMPLETADA", enemigos derribados contando de 0 hasta el total, porcentaje del nivel y récord.
-// - Medalla si se llega al mínimo de hits (en Star Fox 64 eran 150 en Corneria; aquí se calcula según
-//   los enemigos que hay en el nivel, o se puede fijar a mano).
-// - Al terminar (clic / tecla o pasados unos segundos) da paso al panel de victoria.
-// Construye su propia interfaz: va en el prefab Managers junto a los demás gestores.
+// Pantalla de resultados al completar el nivel
 public class PantallaResultados : MonoBehaviour
 {
     public static PantallaResultados Instancia { get; private set; }
@@ -19,21 +14,21 @@ public class PantallaResultados : MonoBehaviour
     public string nombreNivel = "CORNERIA";
 
     [Header("Medalla")]
-    [Tooltip("Hits necesarios para la medalla. 0 = automático según el porcentaje de abajo")]
+    [Tooltip("Hits necesarios para la medalla")]
     public int hitsParaMedalla = 0;
-    [Range(0.1f, 1f)] public float porcentajeMedalla = 0.8f;   // 80 % de los enemigos del nivel
+    [Range(0.1f, 1f)] public float porcentajeMedalla = 0.8f;   // 80 % de los enemigos 
 
     [Header("Aspecto")]
-    public TMP_FontAsset fuente;                               // Vacío = fuente por defecto de TextMeshPro
-    public Sprite imagenMedalla;                               // Opcional: si no hay, se dibuja una medalla con texto
+    public TMP_FontAsset fuente;                               
+    public Sprite imagenMedalla;                              
     public Color colorPanel = new Color(0.05f, 0.08f, 0.25f, 0.85f);
     public Color colorTitulo = new Color(1f, 0.85f, 0.2f);
 
     [Header("Ritmo")]
     public float duracionConteo = 2.2f;
-    public float tiempoMaximo = 9f;                            // Pasa sola al panel de victoria tras este tiempo
+    public float tiempoMaximo = 9f;                            
 
-    [Header("Sonido (si se dejan vacíos usa los del GestorAudio)")]
+    [Header("Sonido")]
     public AudioClip sonidoConteo;
     public AudioClip sonidoMedalla;
 
@@ -59,7 +54,7 @@ public class PantallaResultados : MonoBehaviour
 
     void Start()
     {
-        // Contamos todos los enemigos del nivel, también los de oleadas que aún están desactivadas
+        // Contamos todos los enemigos del nivel
         enemigosEnNivel =
             FindObjectsByType<EnemigoA>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length +
             FindObjectsByType<EnemigoKamikaze>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length +
@@ -72,7 +67,7 @@ public class PantallaResultados : MonoBehaviour
         return Mathf.Max(1, Mathf.RoundToInt(enemigosEnNivel * porcentajeMedalla));
     }
 
-    // Lo llama BossFinal al terminar la explosión. 'alTerminar' muestra el panel de victoria.
+    // Lo llama BossFinal al terminar la explosión
     public void Mostrar(System.Action alTerminar)
     {
         if (mostrando) return;
@@ -86,7 +81,6 @@ public class PantallaResultados : MonoBehaviour
         StartCoroutine(Secuencia(alTerminar));
     }
 
-    // ================================================================== Secuencia
 
     private IEnumerator Secuencia(System.Action alTerminar)
     {
@@ -112,7 +106,7 @@ public class PantallaResultados : MonoBehaviour
         txtContinuar.text = "";
         medalla.gameObject.SetActive(false);
 
-        // 1. Aparece el panel y el título con un "pop"
+        // Aparece el panel
         float t = 0f;
         while (t < 0.5f)
         {
@@ -124,7 +118,7 @@ public class PantallaResultados : MonoBehaviour
         }
         yield return Esperar(0.4f);
 
-        // 2. Cuenta de enemigos derribados
+        // Cuenta de enemigos derribados
         AudioClip tic = sonidoConteo != null ? sonidoConteo : (GestorAudio.Instancia != null ? GestorAudio.Instancia.bonusHit : null);
         int mostrado = 0;
         t = 0f;
@@ -153,7 +147,7 @@ public class PantallaResultados : MonoBehaviour
         }
         yield return Esperar(0.5f);
 
-        // 3. Medalla
+        // Medalla
         if (medallaConseguida)
         {
             medalla.gameObject.SetActive(true);
@@ -182,18 +176,16 @@ public class PantallaResultados : MonoBehaviour
         }
         yield return Esperar(0.4f);
 
-        // 4. Récord
+        // Record
         txtRecord.text = nuevoRecord ? "¡NUEVO RÉCORD!" : $"Récord: {recordAnterior}";
         txtRecord.color = nuevoRecord ? colorTitulo : Color.white;
 
-        // 5. Esperar a que el jugador continúe (o pasar solo)
         float espera = 0f;
         float minimo = 0.6f;
         while (espera < tiempoMaximo)
         {
             espera += Time.unscaledDeltaTime;
 
-            // Brillo de la medalla y texto parpadeante
             if (medalla.gameObject.activeSelf)
                 medalla.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 4f) * 0.04f);
             txtContinuar.text = Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f ? "Pulsa cualquier tecla para continuar" : "";
@@ -202,7 +194,6 @@ public class PantallaResultados : MonoBehaviour
             yield return null;
         }
 
-        // 6. Desvanecer y pasar al panel de victoria
         t = 0f;
         while (t < 0.35f)
         {
@@ -212,13 +203,11 @@ public class PantallaResultados : MonoBehaviour
         }
         grupo.gameObject.SetActive(false);
         mostrando = false;
-        yield return null;   // Deja que RetenerPanelFinPartida termine antes de abrir el panel de victoria
+        yield return null;   
 
         alTerminar?.Invoke();
     }
 
-    // Si algún otro script abre el panel de fin de partida mientras salen los resultados, lo escondemos:
-    // el panel de victoria / reiniciar siempre debe salir después de esta pantalla.
     private IEnumerator RetenerPanelFinPartida()
     {
         GameFlowController flow = FindFirstObjectByType<GameFlowController>();
@@ -244,7 +233,6 @@ public class PantallaResultados : MonoBehaviour
         while (t < segundos) { t += Time.unscaledDeltaTime; yield return null; }
     }
 
-    // ================================================================== Interfaz
 
     private void ConstruirUI()
     {
@@ -270,7 +258,6 @@ public class PantallaResultados : MonoBehaviour
         fondo.raycastTarget = false;
 
         txtTitulo = NuevoTexto("Titulo", panel, titulo, 80, colorTitulo, new Vector2(0f, 295f), new Vector2(1040f, 100f), true);
-        // Siempre en una sola línea: si no cabe, la letra se reduce (sin llegar a partirse en dos líneas)
         txtTitulo.enableAutoSizing = true;
         txtTitulo.fontSizeMax = 80f;
         txtTitulo.fontSizeMin = 55f;
@@ -280,7 +267,6 @@ public class PantallaResultados : MonoBehaviour
         txtHits = NuevoTexto("Hits", panel, "0", 120, new Color(0.55f, 0.8f, 1f), new Vector2(-150f, -15f), new Vector2(500f, 140f), true);
         txtPorcentaje = NuevoTexto("Porcentaje", panel, "", 34, new Color(0.8f, 0.85f, 1f), new Vector2(-150f, -105f), new Vector2(700f, 50f), false);
 
-        // Medalla: imagen propia o un círculo dorado con texto
         medalla = NuevoRect("Medalla", panel, new Vector2(230f, 230f), new Vector2(320f, 20f));
         Image imgMedalla = medalla.gameObject.AddComponent<Image>();
         imgMedalla.raycastTarget = false;
@@ -291,7 +277,6 @@ public class PantallaResultados : MonoBehaviour
         }
         else
         {
-            // Medalla dorada de dos tonos con el número de la misión
             imgMedalla.sprite = CrearCirculo(128);
             imgMedalla.color = new Color(1f, 0.78f, 0.15f);
             RectTransform centro = NuevoRect("Centro", medalla, new Vector2(150f, 150f), Vector2.zero);
@@ -336,7 +321,6 @@ public class PantallaResultados : MonoBehaviour
         return t;
     }
 
-    // Círculo con borde suave, para la medalla por defecto
     private Sprite CrearCirculo(int res)
     {
         Texture2D tex = new Texture2D(res, res, TextureFormat.RGBA32, false);

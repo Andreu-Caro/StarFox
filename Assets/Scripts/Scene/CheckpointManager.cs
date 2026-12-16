@@ -4,10 +4,10 @@ using UnityEngine.InputSystem;
 public class CheckpointManager : MonoBehaviour
 {
     [Header("Referencias del Jugador")]
-    public Transform nave;   // Arrastra aquí el objeto Ship
-    public Transform camara; // Arrastra aquí la Main Camera
+    public Transform nave;   
+    public Transform camara;
 
-    [Header("Puntos del Nivel (Teclas 0, 1, 2, 3)")]
+    [Header("Puntos del Nivel")]
     public Transform punto0Inicio;
     public Transform checkpoint1;
     public Transform checkpoint2;
@@ -23,17 +23,13 @@ public class CheckpointManager : MonoBehaviour
     private float alturaInicialCamara;
     private Vector3 offsetCamaraSinTarget;
 
-    public int IndiceUltimoCheckpoint => indiceUltimoCheckpoint;
 
-    // Aviso para los diálogos (1 = checkpoint 1, 2 = checkpoint 2)
     public static System.Action<int> OnCheckpoint;
 
     private Transform[] Puntos => new Transform[] { punto0Inicio, checkpoint1, checkpoint2, punto3Boss };
 
     void Awake()
     {
-        // Awake se ejecuta antes que cualquier Start: decidimos aquí si es una partida nueva
-        // o una recarga tras morir / pulsar 0-3, para que SistemaEscudoYVidas lea bien las vidas.
         vieneDeRecarga = EstadoPartida.recargaPendiente;
         EstadoPartida.esReaparicion = vieneDeRecarga;
         if (!vieneDeRecarga)
@@ -52,14 +48,14 @@ public class CheckpointManager : MonoBehaviour
 
         if (camara != null)
         {
-            alturaInicialCamara = camara.position.y; // Conserva el 1.67 inicial
+            alturaInicialCamara = camara.position.y;
             camController = camara.GetComponent<CameraController>();
         }
 
         if (camController != null && camController.followTarget != null && nave != null)
         {
             posXInicialTarget = camController.followTarget.position.x;
-            alturaInicialTarget = camController.followTarget.position.y; // Conserva el 1.67 inicial
+            alturaInicialTarget = camController.followTarget.position.y;
             offsetZTarget = camController.followTarget.position.z - nave.position.z;
         }
         else if (nave != null && camara != null)
@@ -79,8 +75,7 @@ public class CheckpointManager : MonoBehaviour
     {
         if (Keyboard.current == null || nave == null) return;
 
-        // Teclas 0-3: recargan la escena y empiezan en el punto pedido.
-        // Recargar (en vez de solo teletransportar) garantiza que enemigos, oleadas y boss estén en su estado inicial.
+        // Teclas 0-3: recargan la escena y empiezan en el punto
         if (Keyboard.current.digit0Key.wasPressedThisFrame || Keyboard.current.numpad0Key.wasPressedThisFrame)
         {
             EstadoPartida.RecargarEnPunto(0);
@@ -103,7 +98,6 @@ public class CheckpointManager : MonoBehaviour
     {
         if (destino == null || nave == null) return;
 
-        // 1. Mueve followTarget y la nave manteniendo el 1.67 de altura en followTarget
         if (camController != null && camController.followTarget != null)
         {
             Transform target = camController.followTarget;
@@ -129,7 +123,6 @@ public class CheckpointManager : MonoBehaviour
             nave.position = destino.position;
         }
 
-        // 2. Sincroniza el Rigidbody de la nave
         Rigidbody rb = nave.GetComponent<Rigidbody>();
         if (rb != null)
         {
@@ -137,7 +130,6 @@ public class CheckpointManager : MonoBehaviour
             rb.position = nave.position;
         }
 
-        // 3. Sitúa la cámara a su distancia exacta y bloqueada en la altura inicial (1.67)
         if (camara != null)
         {
             if (camController != null && camController.followTarget != null)
@@ -158,13 +150,10 @@ public class CheckpointManager : MonoBehaviour
         Physics.SyncTransforms();
     }
 
-    // Lo llama ActivadorCheckpoint al cruzar un aro. Solo avanza (nunca retrocede de checkpoint).
     public void RegistrarCheckpoint(Transform punto)
     {
         if (punto == null) return;
 
-        // El punto 3 (boss) solo sirve para la tecla 3: el enunciado pide 2 checkpoints,
-        // así que morir contra el boss devuelve al checkpoint 2.
         int indice = Mathf.Min(IndiceDePunto(punto), 2);
         if (indice > indiceUltimoCheckpoint)
         {
@@ -173,13 +162,12 @@ public class CheckpointManager : MonoBehaviour
         }
     }
 
-    // Tras perder una vida: recarga la escena y reaparece en el último checkpoint
+    // Tras perder una vida recarga la escena y reaparece en el último checkpoint
     public void ReaparecerEnUltimoCheckpoint()
     {
         EstadoPartida.RecargarEnPunto(indiceUltimoCheckpoint);
     }
 
-    // Traduce el Transform que pasa el activador (p. ej. PuntoReaparicion_1) al índice 0-3
     private int IndiceDePunto(Transform t)
     {
         Transform[] puntos = Puntos;
@@ -191,7 +179,6 @@ public class CheckpointManager : MonoBehaviour
             if (t == p || t.IsChildOf(p) || p.IsChildOf(t)) return i;
         }
 
-        // Si no hay relación de jerarquía, usa el punto más cercano en Z
         int mejor = 0;
         float mejorDist = float.MaxValue;
         for (int i = 0; i < puntos.Length; i++)

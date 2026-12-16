@@ -4,14 +4,12 @@ using UnityEngine;
 public enum TipoItem
 {
     SupplyRing,   // Restaura parte del escudo
-    LaserUpgrade, // Mejora el láser (se pierde al morir)
-    Bomba,        // Tercer ítem: +1 bomba
-    VidaExtra,    // Opcional: 1-UP, +1 vida
+    LaserUpgrade, // Mejora el láser
+    Bomba,        // +1 bomba
+    VidaExtra,    //1-UP, +1 vida
     AnilloOro     // Restaura escudo y llena un hueco del contador: 3 anillos dorados = vida extra
 }
 
-// Ítem que se puede recoger con la nave. Sirve tanto para ítems que sueltan los enemigos
-// como para ítems colocados a mano en el nivel (p. ej. Supply Rings en el recorrido).
 public class ItemRecogible : MonoBehaviour
 {
     [Header("Tipo y efecto")]
@@ -20,14 +18,14 @@ public class ItemRecogible : MonoBehaviour
     public float cantidad = 35f;
 
     [Header("Animación en reposo")]
-    public Transform modelo;                       // Parte visual que gira/flota (si vacío, el propio objeto)
+    public Transform modelo;                     
     public Vector3 velocidadGiro = new Vector3(0f, 120f, 0f);
     public float amplitudFlotacion = 0.25f;
     public float velocidadFlotacion = 3f;
-    public float duracionAparicion = 0.35f;        // "Pop" al aparecer cuando lo suelta un enemigo
+    public float duracionAparicion = 0.35f;       
 
     [Header("Imán hacia la nave")]
-    public float radioIman = 9f;                   // A esta distancia el ítem va hacia la nave
+    public float radioIman = 9f;                   
     public float velocidadIman = 30f;
     public float distanciaDestruccion = -15f;      // Se borra si la nave lo deja atrás
 
@@ -37,7 +35,6 @@ public class ItemRecogible : MonoBehaviour
     [Range(0f, 1f)] public float volumen = 0.9f;
     public float duracionRecogida = 0.25f;
 
-    // Para que el HUD (o quien sea) pueda reaccionar: SistemaEscudoYVidas/HUD puede suscribirse
     public static System.Action<TipoItem> OnItemRecogido;
 
     private Transform jugador;
@@ -80,7 +77,7 @@ public class ItemRecogible : MonoBehaviour
 
         tiempoVida += Time.deltaTime;
 
-        // Aparición con un pequeño rebote (overshoot) en vez de aparecer de golpe
+        // Aparición con un pequeño rebote
         if (duracionAparicion > 0f && tiempoVida <= duracionAparicion + 0.01f)
         {
             float t = Mathf.Clamp01(tiempoVida / duracionAparicion);
@@ -104,7 +101,7 @@ public class ItemRecogible : MonoBehaviour
             return;
         }
 
-        // Imán: si la nave pasa cerca, el ítem se acerca a ella (hace los drops más fáciles de recoger)
+        // Imán: si la nave pasa cerca, el ítem se acerca a ella
         float distancia = Vector3.Distance(transform.position, jugador.position);
         if (distancia < radioIman)
         {
@@ -140,7 +137,7 @@ public class ItemRecogible : MonoBehaviour
         if (vfxRecogidaPrefab != null)
             Destroy(Instantiate(vfxRecogidaPrefab, transform.position, Quaternion.identity), 3f);
 
-        // Sonido propio del ítem o, si no tiene, el del GestorAudio según su tipo
+        // Sonido propio del ítem
         GestorAudio.Sonar(sonidoRecogida, SonidoPorDefecto(), transform.position, volumen);
 
         OnItemRecogido?.Invoke(tipo);
@@ -194,7 +191,6 @@ public class ItemRecogible : MonoBehaviour
 
     }
 
-    // En vez de desaparecer sin más: el ítem crece un poco y se encoge hacia la nave mientras gira rápido
     private IEnumerator AnimacionRecogida()
     {
         Vector3 escalaInicio = transform.localScale;

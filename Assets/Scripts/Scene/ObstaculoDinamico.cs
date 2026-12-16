@@ -3,8 +3,8 @@ using UnityEngine;
 public class ObstaculoDinamico : MonoBehaviour
 {
     [Header("Movimiento lateral en el pasillo")]
-    public Vector3 direccionMovimiento = Vector3.right; // Eje X
-    public float distanciaMovimiento = 2f;              // Ajustado al pasillo [-2, 2]
+    public Vector3 direccionMovimiento = Vector3.right; 
+    public float distanciaMovimiento = 2f;             
     public float velocidadMovimiento = 2f;
 
     [Header("Rotación opcional")]
@@ -23,7 +23,7 @@ public class ObstaculoDinamico : MonoBehaviour
     void Start()
     {
         posicionInicial = transform.position;
-        desfase = Random.Range(0f, Mathf.PI * 2f); // Para que dos obstáculos iguales no se muevan sincronizados
+        desfase = Random.Range(0f, Mathf.PI * 2f); // Para que dos obstáculos no se muevan sincronizados
     }
 
     void Update()
@@ -34,8 +34,6 @@ public class ObstaculoDinamico : MonoBehaviour
         transform.position = posicionInicial + (direccionMovimiento.normalized * desplazamiento);
     }
 
-    // Antes se usaba SendMessage("RecibirDanio"), pero el método del jugador se llama RecibirDaño,
-    // así que nunca hacía daño. Ahora llamamos directamente al sistema de escudo.
     void OnTriggerEnter(Collider other)
     {
         Golpear(other);
@@ -51,8 +49,6 @@ public class ObstaculoDinamico : MonoBehaviour
         SistemaEscudoYVidas salud = other.GetComponentInParent<SistemaEscudoYVidas>();
         if (salud == null) return;
 
-        // Si el obstáculo tiene tag Obstacle y collider sólido, SistemaEscudoYVidas ya aplica daño por choque;
-        // la invulnerabilidad tras golpe evita que se cuente dos veces.
         salud.RecibirDaño(danio, other.ClosestPoint(transform.position));
 
         if (vfxImpactoPrefab != null)

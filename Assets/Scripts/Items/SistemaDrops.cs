@@ -1,10 +1,8 @@
 using UnityEngine;
 
-// Lógica común para que los enemigos (y el boss) suelten ítems al morir.
+// Lógica común para que los enemigos suelten ítems al morir
 public static class SistemaDrops
 {
-    // Con probabilidad 'probabilidad' instancia uno de los 'items' (al azar) en 'posicion'.
-    // Devuelve el ítem creado o null.
     public static GameObject Soltar(GameObject[] items, float probabilidad, Vector3 posicion)
     {
         if (items == null || items.Length == 0) return null;
