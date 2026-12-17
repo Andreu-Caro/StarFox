@@ -160,7 +160,7 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
     {
         if (yaImpacto || other == null) return false;
 
-        // Ignora la propia nave, otros proyectiles e ítems (igual que ProyectilJugador)
+        // Ignora la propia nave, otros proyectiles e ítems
         if (other.GetComponentInParent<SistemaEscudoYVidas>() != null) return false;
         if (other.GetComponentInParent<MoveShip>() != null) return false;
         if (other.GetComponentInParent<CrosshairFollow>() != null) return false;
@@ -178,7 +178,7 @@ public class ProyectilCargadoAutodirigido : MonoBehaviour
             return true;
         }
 
-        // Choca contra el escenario (edificios, suelo, paredes...). Ignora triggers como checkpoints u oleadas.
+        // Choca contra el escenario
         if (!other.isTrigger)
         {
             Detonar(punto, other, false);

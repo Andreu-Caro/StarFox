@@ -16,8 +16,8 @@ public class CameraController : MonoBehaviour
     public float minCameraY = 0.5f;
 
     [Header("Giro con la nave")]
-    public MoveShip moveShip;                   // el script MoveShip de la nave (si se deja vacío, se busca en 'player')
-    public Transform shipModel;                 // el hijo que gira (si se deja vacío, se coge el de MoveShip)
+    public MoveShip moveShip;                   // el script MoveShip de la nave
+    public Transform shipModel;                 // el hijo que gira
     [Range(-1f, 1f)] public float rollFollowFactor = 1f; // 1 = gira igual que la nave, negativo = sentido contrario
     public float rollSmoothSpeed = 10f;
 
@@ -71,7 +71,7 @@ public class CameraController : MonoBehaviour
 
         if (congelada)
         {
-            // La posición no cambia; el giro termina de suavizarse hasta el ángulo final y ahí se queda
+            // La posición no cambia
             currentRoll = Mathf.LerpAngle(currentRoll, lastShipRoll * rollFollowFactor, rollSmoothSpeed * Time.deltaTime);
             transform.position = posCongelada;
             transform.rotation = baseRotCongelada * Quaternion.Euler(0f, 0f, currentRoll);

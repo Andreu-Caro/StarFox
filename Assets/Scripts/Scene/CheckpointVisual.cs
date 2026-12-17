@@ -4,7 +4,6 @@ public class CheckpointVisual : MonoBehaviour
 {
     [Header("Piezas del Aro")]
     public Transform anillo;       
-    public Transform cartelTexto;  
 
     [Header("Animación")]
     public float velocidadGiroAnillo = 90f;
@@ -57,4 +56,4 @@ public class CheckpointVisual : MonoBehaviour
             Destroy(vfx, duracionVfx);
         }
     }
-}
+}

@@ -1,11 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Animación de muerte de los enemigos (en vez de desaparecer de golpe).
-// - Caida:     la nave pierde el control, gira sobre sí misma y cae soltando pequeñas explosiones (estilo Star Fox).
-// - Torreta:   tiembla, suelta varias explosiones, se inclina y se hunde.
-// - Inmediata: explota al momento con un pequeño "pop" (p. ej. al chocar contra el jugador).
-// Uso desde el enemigo:  AnimacionMuerteEnemigo.Iniciar(gameObject, AnimacionMuerteEnemigo.Tipo.Caida, explosionPrefab, sonidoExplosion);
+// Animación de muerte de los enemigos 
 public class AnimacionMuerteEnemigo : MonoBehaviour
 {
     public enum Tipo { Caida, Torreta, Inmediata }
@@ -22,7 +18,7 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
         FlashGolpe flash = enemigo.GetComponent<FlashGolpe>();
         if (flash != null) flash.Restaurar();
 
-        // Paramos toda la lógica del enemigo (movimiento, disparos, ráfagas...) y sus colisiones
+        // Paramos toda la lógica del enemigo
         foreach (MonoBehaviour mb in enemigo.GetComponents<MonoBehaviour>())
         {
             if (mb == null) continue;
@@ -44,7 +40,7 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
 
     void Start()
     {
-        // Restablece el color por si la muerte llegó en mitad de un parpadeo de golpe
+        // Restablece el color por si la muerte llega en mitad de un parpadeo de golpe
         foreach (Renderer r in GetComponentsInChildren<Renderer>())
             r.SetPropertyBlock(null);
 
@@ -56,14 +52,12 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
         }
     }
 
-    // ------------------------------------------------------------------ Tipos de muerte
 
     private IEnumerator Caida()
     {
         Explotar(transform.position, 0.45f);
         Destello(0.1f);
 
-        // Sigue viniendo hacia el jugador, con un empujón lateral y hacia arriba al recibir el golpe final
         Vector3 velocidad = new Vector3(Random.Range(-6f, 6f), Random.Range(2f, 5f), -8f);
         float giroAlabeo = Random.value < 0.5f ? -720f : 720f;
         float duracion = 1.1f;
@@ -78,7 +72,7 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
             velocidad += Vector3.down * 22f * dt;
             transform.position += velocidad * dt;
             transform.Rotate(Vector3.forward, giroAlabeo * dt, Space.Self);  // Gira sin control
-            transform.Rotate(Vector3.right, 90f * dt, Space.Self);           // Pica de morro
+            transform.Rotate(Vector3.right, 90f * dt, Space.Self);           // Da de morro
 
             if (t >= siguientePuff)
             {
@@ -148,14 +142,13 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // ------------------------------------------------------------------ Utilidades
 
     private void ExplosionFinal()
     {
         Explotar(transform.position, 1f);
         EfectosVisuales.Explosion(transform.position, tipo == Tipo.Torreta ? 1.3f : 1f);
         EfectosVisuales.Sacudir(0.15f, transform.position, 60f);
-        // Sonido propio del enemigo o, si no tiene, el del GestorAudio
+        // Sonido propio del enemigo
         AudioClip porDefecto = null;
         if (GestorAudio.Instancia != null)
         {
@@ -166,7 +159,7 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
         GestorAudio.Sonar(sonido, porDefecto, transform.position);
     }
 
-    // Crece un poco y desaparece encogiéndose (mejor que desaparecer de golpe)
+    // Crece un poco y desaparece encogiéndose
     private IEnumerator Encoger(float duracion)
     {
         Vector3 inicio = transform.localScale;
@@ -202,8 +195,7 @@ public class AnimacionMuerteEnemigo : MonoBehaviour
             if (r != null) r.SetPropertyBlock(null);
     }
 
-    // Instancia la explosión a un tamaño relativo. BigExplosion usa ExplosionPulse (que fija su propia escala),
-    // así que en ese caso escalamos su maxScale en vez del transform.
+    // Instancia la explosión
     private void Explotar(Vector3 posicion, float factor)
     {
         if (factor < 1f)

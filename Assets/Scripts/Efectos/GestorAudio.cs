@@ -3,14 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Gestor central de audio del nivel.
-// - Música: nivel → boss (con fundido) → jingle de victoria / game over. Baja de volumen en pausa.
-// - Efectos: una "biblioteca" de sonidos para todos los eventos del juego. Cualquier script los lanza con
-//   GestorAudio.Sonar(GestorAudio.Instancia.explosionEnemigo, posicion);
-// - Si un prefab tiene su propio sonido asignado (p. ej. sonidoExplosion de un enemigo), se usa ese;
-//   el del gestor solo es el sonido por defecto.
-// - Los efectos se oyen en 2D (como en Star Fox) pero con un poco de paneo izquierda/derecha según la pantalla.
-//
-// MONTAJE: un objeto vacío "GestorAudio" en la escena del nivel con este script y los clips asignados.
 public class GestorAudio : MonoBehaviour
 {
     public static GestorAudio Instancia { get; private set; }
@@ -22,17 +14,17 @@ public class GestorAudio : MonoBehaviour
     public float duracionFundido = 1.5f;
 
     [Header("Música")]
-    public AudioClip musicaNivel;            // Tema de Corneria
+    public AudioClip musicaNivel;           
     public AudioClip musicaBoss;
     public AudioClip jingleVictoria;
     public AudioClip jingleGameOver;
 
     [Header("Nave del jugador")]
-    public AudioClip impactoNave;            // Bala o golpe que resta escudo
-    public AudioClip choqueNave;             // Contra un edificio u obstáculo
-    public AudioClip desvioTonel;            // Golpe desviado con el barrel roll
-    public AudioClip alarmaEscudoBajo;       // Pitido que se repite con el escudo bajo
-    public AudioClip explosionNave;          // Si SistemaEscudoYVidas no tiene sonidoDestruccion
+    public AudioClip impactoNave;                                                                                                                                               
+    public AudioClip choqueNave;                
+    public AudioClip desvioTonel;          
+    public AudioClip alarmaEscudoBajo;      
+    public AudioClip explosionNave;         
     [Range(0f, 0.5f)] public float umbralAlarma = 0.25f;
     public float intervaloAlarma = 0.9f;
 
@@ -44,7 +36,7 @@ public class GestorAudio : MonoBehaviour
     [Header("Enemigos")]
     public AudioClip golpeEnemigo;           // Recibe un impacto sin morir
     public AudioClip explosionEnemigo;
-    public AudioClip explosionTorreta;       // Si está vacío se usa explosionEnemigo
+    public AudioClip explosionTorreta;       
     public AudioClip cargaKamikaze;
 
     [Header("Ítems")]
@@ -52,15 +44,14 @@ public class GestorAudio : MonoBehaviour
     public AudioClip recogidaLaser;
     public AudioClip recogidaBomba;
     public AudioClip recogidaVida;
-    public AudioClip recogidaAnilloOro;      // Si está vacío se usa el del Supply Ring
 
     [Header("Nivel")]
     public AudioClip checkpoint;
     public AudioClip edificioCayendo;
     public AudioClip edificioImpacto;
-    public AudioClip bonusHit;               // Mensaje "HIT +N"
+    public AudioClip bonusHit;               
     public AudioClip puertaActivada;         // La puerta blindada se ilumina antes de abrirse
-    public AudioClip puertaAbriendo;         // Las hojas se deslizan
+    public AudioClip puertaAbriendo;        
 
     [Header("Boss (si el boss no tiene sus propios sonidos)")]
     public AudioClip bossAlerta;             // Al aparecer
@@ -72,7 +63,6 @@ public class GestorAudio : MonoBehaviour
     [Header("Interfaz")]
     public AudioClip pausa;
 
-    // ------------------------------------------------------------------ Interno
     private AudioSource musicaA, musicaB, fuenteJingle;
     private AudioSource musicaActual;
     private readonly List<AudioSource> pool = new List<AudioSource>();
@@ -86,16 +76,14 @@ public class GestorAudio : MonoBehaviour
     private bool musicaTerminada = false;
     private Coroutine fundido;
 
-    // ================================================================== API estática
 
-    // Reproduce un efecto. Si se pasa una posición, se panea un poco a izquierda/derecha según la pantalla.
+    // Reproduce un efecto
     public static void Sonar(AudioClip clip, Vector3? posicion = null, float volumen = 1f, float variacionTono = 0.06f)
     {
         if (clip == null || Instancia == null) return;
         Instancia.Reproducir(clip, posicion, volumen, variacionTono);
     }
 
-    // Igual, pero usando el primer clip que no sea nulo (el del prefab tiene prioridad sobre el del gestor)
     public static void Sonar(AudioClip propio, AudioClip porDefecto, Vector3? posicion = null, float volumen = 1f)
     {
         if (propio != null)
@@ -107,12 +95,6 @@ public class GestorAudio : MonoBehaviour
         Sonar(porDefecto, posicion, volumen);
     }
 
-    public static void CambiarMusica(AudioClip clip)
-    {
-        if (Instancia != null) Instancia.FundirA(clip);
-    }
-
-    // ================================================================== Ciclo de vida
 
     void Awake()
     {
@@ -155,7 +137,7 @@ public class GestorAudio : MonoBehaviour
 
     void Update()
     {
-        // Pausa: GameFlowController pone timeScale a 0. Bajamos la música y suena el efecto de pausa.
+        // Bajamos la música y suena el efecto de pausa.
         bool pausadoAhora = Time.timeScale == 0f && !musicaTerminada;
         if (pausadoAhora != enPausa)
         {
@@ -165,7 +147,7 @@ public class GestorAudio : MonoBehaviour
                 musicaActual.volume = enPausa ? volumenMusica * volumenMusicaEnPausa : volumenMusica;
         }
 
-        // Alarma de escudo bajo (pitidos repetidos, como en Star Fox)
+        // Alarma de escudo bajo
         if (salud != null && alarmaEscudoBajo != null && !enPausa && !salud.EstaDestruida && salud.escudoMaximo > 0f)
         {
             float ratio = salud.escudoActual / salud.escudoMaximo;
@@ -177,17 +159,10 @@ public class GestorAudio : MonoBehaviour
         }
     }
 
-    // ================================================================== Eventos
 
     private void AlActivarseBoss()
     {
-        AudioClip clip = musicaBoss;
-        if (clip == null)
-        {
-            BossFinal boss = FindFirstObjectByType<BossFinal>();
-            if (boss != null) clip = boss.musicaBoss;
-        }
-        if (clip != null) FundirA(clip);
+        if (musicaBoss != null) FundirA(musicaBoss);
         Sonar(bossAlerta);
     }
 
@@ -204,7 +179,6 @@ public class GestorAudio : MonoBehaviour
         StartCoroutine(TocarJingle(jingleGameOver, 1.5f));
     }
 
-    // ================================================================== Música
 
     private void FundirA(AudioClip clip)
     {
@@ -256,7 +230,7 @@ public class GestorAudio : MonoBehaviour
 
     private IEnumerator TocarJingle(AudioClip jingle, float retardo)
     {
-        // Apaga la música del nivel/boss y, tras un momento, suena el jingle
+        // Apaga la música del nivel y suena el jingle
         if (fundido != null) StopCoroutine(fundido);
         if (musicaActual != null) fundido = StartCoroutine(FundirVolumen(musicaActual, 0f, 1f));
 
@@ -266,11 +240,10 @@ public class GestorAudio : MonoBehaviour
         if (jingle != null) fuenteJingle.PlayOneShot(jingle, volumenMusica * 1.2f);
     }
 
-    // ================================================================== Efectos
 
     private void Reproducir(AudioClip clip, Vector3? posicion, float volumen, float variacionTono)
     {
-        // Mismo sonido demasiado seguido: lo ignoramos
+        // Ignoramos el mismo sonido demasiado seguido 
         if (ultimoUso.TryGetValue(clip, out float t) && Time.unscaledTime - t < separacionMinima) return;
         ultimoUso[clip] = Time.unscaledTime;
 
@@ -296,7 +269,6 @@ public class GestorAudio : MonoBehaviour
         foreach (AudioSource s in pool)
             if (!s.isPlaying) return s;
 
-        // Todas ocupadas: reutilizamos la que lleve más tiempo sonando
         AudioSource masAntigua = pool[0];
         foreach (AudioSource s in pool)
             if (s.time > masAntigua.time) masAntigua = s;

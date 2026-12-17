@@ -7,7 +7,7 @@ public class ParpadeoMotor : MonoBehaviour
     [Range(0f, 1f)] public float intensidadMinima = 0.35f;
     [Range(0.1f, 2f)] public float escalaMaxima = 1.15f;
 
-    [Header("Destello (se lanza con Destello())")]
+    [Header("Destello")]
     public float flashEscala = 1.8f;
     public float flashDuracion = 0.15f;
 

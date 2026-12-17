@@ -4,19 +4,14 @@ public class ActivadorCheckpoint : MonoBehaviour
 {
     [Header("Referencias")]
     public CheckpointManager gestorCheckpoints;
-    public Transform puntoReaparicionAsociado; // Arrastra aquí su hijo PuntoReaparicion_1 o 2
+    public Transform puntoReaparicionAsociado; 
 
-    [Header("Feedback (opcional)")]
-    public CheckpointVisual visual;            // Si se deja vacío se busca en los hijos
-    public AudioClip sonidoCheckpoint;
-    [Range(0f, 1f)] public float volumen = 0.8f;
+    public CheckpointVisual visual;            
 
     private bool activado = false;
 
     void Awake()
     {
-        // El collider de un activador SIEMPRE debe ser trigger.
-        // (Boss_3 tenía un BoxCollider sólido de 50x15 que hacía de pared invisible.)
         foreach (Collider c in GetComponents<Collider>())
         {
             c.isTrigger = true;
@@ -31,7 +26,6 @@ public class ActivadorCheckpoint : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        // Como la escena se recarga al morir, "activado" se reinicia solo en cada vida
         if (activado) return;
         if (!other.CompareTag("Player") && other.GetComponentInParent<MoveShip>() == null) return;
 
@@ -45,6 +39,5 @@ public class ActivadorCheckpoint : MonoBehaviour
         if (visual != null)
             visual.ActivarEfectoCruce();
 
-        GestorAudio.Sonar(sonidoCheckpoint, GestorAudio.Instancia != null ? GestorAudio.Instancia.checkpoint : null, other.transform.position, volumen);
     }
 }

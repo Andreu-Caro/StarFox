@@ -5,23 +5,17 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Panel de misión al empezar el nivel + diálogos de la escuadrilla durante la partida (estilo Star Fox 64).
-// Construye toda su interfaz por código: basta con ponerlo en un objeto vacío de la escena.
-//
-// - Panel de misión: al empezar (título, planeta, vidas y escuadrilla). Al reaparecer solo muestra las vidas.
-// - Guion: líneas que salen al llegar a cierta Z del nivel (avisos de enemigos, ayudas de controles...).
-// - Eventos automáticos: escudo bajo, checkpoints, boss, ítems y victoria.
-// - Desde cualquier script:  SistemaDialogos.Decir("Peppy", "¡Cuidado!");
+
 public class SistemaDialogos : MonoBehaviour
 {
     [System.Serializable]
     public class Personaje
     {
         public string nombre = "Peppy";
-        public Sprite retrato;                       // Si no hay retrato se muestra la inicial
+        public Sprite retrato;                       
         public Color colorMarco = Color.red;
         [Range(0.5f, 2f)] public float tonoVoz = 1f;
-        public bool enEscuadrilla = true;            // Sale en el panel de misión
+        public bool enEscuadrilla = true;            
 
         public Personaje() { }
         public Personaje(string n, Color c, float tono, bool escuadrilla)
@@ -44,8 +38,8 @@ public class SistemaDialogos : MonoBehaviour
     [System.Serializable]
     public class EntradaGuion
     {
-        public string nota = "";                     // Solo para orientarse en el Inspector
-        public float z = 0f;                         // Se dispara cuando la nave pasa esta Z
+        public string nota = "";                     
+        public float z = 0f;                         
         public Linea[] lineas = new Linea[0];
 
         public EntradaGuion() { }
@@ -54,18 +48,16 @@ public class SistemaDialogos : MonoBehaviour
 
     public static SistemaDialogos Instancia { get; private set; }
 
-    // ================================================================== Inspector
 
     [Header("Aspecto")]
-    public TMP_FontAsset fuente;                     // Vacío = fuente por defecto de TextMeshPro
-    public Sprite iconoVidas;                        // Opcional: icono de la nave para "x 3"
+    public TMP_FontAsset fuente;                     
     public Color colorPanel = new Color(0.1f, 0.14f, 0.4f, 0.85f);
     public Color colorNombre = new Color(1f, 0.85f, 0.15f);
-    public float velocidadTexto = 40f;               // Letras por segundo
+    public float velocidadTexto = 40f;               
     [Range(0f, 1f)] public float volumenVoz = 0.35f;
-    [Tooltip("Tiempo mínimo que se queda cada mensaje en pantalla una vez escrito, aunque haya otros esperando.")]
+    [Tooltip("Tiempo mínimo que se queda cada mensaje en pantalla una vez escrito")]
     public float tiempoMinimoLectura = 2.5f;
-    [Tooltip("Segundos extra de lectura por cada letra: los mensajes largos se quedan más rato.")]
+    [Tooltip("Segundos extra de lectura por cada letra")]
     public float lecturaPorLetra = 0.04f;
 
     [Header("Panel de misión")]
@@ -84,9 +76,9 @@ public class SistemaDialogos : MonoBehaviour
     };
 
     [Header("Guion por posición (Z) en el nivel")]
-    [Tooltip("Metros de antelación: cada mensaje sale cuando a la nave le faltan estos metros para llegar a su Z. Súbelo si los avisos llegan tarde.")]
+    [Tooltip("Metros de antelación")]
     public float adelantoGuion = 80f;
-    [Tooltip("Si está activo, los avisos del guion pasan por delante de los mensajes que estén esperando en la cola.")]
+    [Tooltip("Avisos del guion pasan por delante de los mensajes que estén esperando en la cola")]
     public bool guionTienePrioridad = true;
     public EntradaGuion[] guion =
     {
@@ -147,7 +139,6 @@ public class SistemaDialogos : MonoBehaviour
     public Linea[] itemVidaExtra = { new Linea("Slippy", "¡Una vida extra! ¡Genial!", 0.8f) };
     public Linea[] itemAnilloOro = { new Linea("ROB", "Anillo dorado. Reúne tres para conseguir una vida extra.", 1f) };
 
-    // ================================================================== Estado interno
 
     private Transform jugador;
     private SistemaEscudoYVidas salud;
@@ -172,7 +163,6 @@ public class SistemaDialogos : MonoBehaviour
     private AudioSource audioVoz;
     private AudioClip clipVoz;
 
-    // ================================================================== API pública
 
     public static void Decir(string personaje, string texto, float pausa = 1.4f)
     {
@@ -189,13 +179,11 @@ public class SistemaDialogos : MonoBehaviour
         if (rutinaCola == null) rutinaCola = StartCoroutine(ProcesarCola());
     }
 
-    // ================================================================== Ciclo de vida
 
     void Awake()
     {
         Instancia = this;
 
-        // El guion se recorre en orden de Z: lo ordenamos por si se han añadido entradas al final de la lista
         if (guion != null) guion = guion.Where(e => e != null).OrderBy(e => e.z).ToArray();
         ConstruirUI();
 
@@ -231,7 +219,6 @@ public class SistemaDialogos : MonoBehaviour
         salud = FindFirstObjectByType<SistemaEscudoYVidas>();
         if (salud != null) jugador = salud.transform;
 
-        // Saltamos las entradas del guion que ya quedan por detrás (al reaparecer en un checkpoint)
         if (jugador != null)
             while (indiceGuion < guion.Length && guion[indiceGuion].z <= jugador.position.z + adelantoGuion)
                 indiceGuion++;
@@ -250,7 +237,7 @@ public class SistemaDialogos : MonoBehaviour
             indiceGuion++;
         }
 
-        // Aviso de escudo bajo (una vez cada vez que baja del 30 %)
+        // Aviso de escudo bajo
         if (salud != null && salud.escudoMaximo > 0f && !salud.EstaDestruida)
         {
             float ratio = salud.escudoActual / salud.escudoMaximo;
@@ -266,7 +253,6 @@ public class SistemaDialogos : MonoBehaviour
         }
     }
 
-    // ================================================================== Eventos
 
     private void AlRecogerItem(TipoItem tipo)
     {
@@ -296,7 +282,6 @@ public class SistemaDialogos : MonoBehaviour
         Encolar(brazosRotos == 1 ? bossPrimerBrazo : bossSinBrazos, false);
     }
 
-    // ================================================================== Panel de misión
 
     private IEnumerator PanelInicial(bool reaparicion)
     {
@@ -311,7 +296,6 @@ public class SistemaDialogos : MonoBehaviour
         grupoPanel.gameObject.SetActive(true);
         float total = reaparicion ? 2f : duracionPanel;
 
-        // Aparece con un pequeño "zoom" y se desvanece al final
         float t = 0f;
         while (t < total)
         {
@@ -329,7 +313,6 @@ public class SistemaDialogos : MonoBehaviour
         Encolar(reaparicion ? alReaparecer : alEmpezar, true);
     }
 
-    // ================================================================== Cola de diálogos
 
     private IEnumerator ProcesarCola()
     {
@@ -347,7 +330,6 @@ public class SistemaDialogos : MonoBehaviour
         yield return AnimarCaja(false);
         rutinaCola = null;
 
-        // Si llegó algo mientras se escondía la caja, volvemos a empezar
         if (cola.Count > 0) rutinaCola = StartCoroutine(ProcesarCola());
     }
 
@@ -370,7 +352,6 @@ public class SistemaDialogos : MonoBehaviour
             textoInicial.text = string.IsNullOrEmpty(linea.personaje) ? "?" : linea.personaje.Substring(0, 1).ToUpper();
         }
 
-        // Efecto máquina de escribir con "voz" y retrato que se mueve al hablar
         textoDialogo.text = linea.texto;
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
@@ -397,7 +378,6 @@ public class SistemaDialogos : MonoBehaviour
         textoDialogo.maxVisibleCharacters = total;
         marcoRetrato.rectTransform.localScale = Vector3.one;
 
-        // Tiempo de lectura: nunca menos del mínimo, y más cuanto más largo es el texto
         float lectura = Mathf.Max(linea.pausaExtra, tiempoMinimoLectura, total * lecturaPorLetra);
         yield return new WaitForSeconds(lectura);
     }
@@ -431,7 +411,6 @@ public class SistemaDialogos : MonoBehaviour
         return null;
     }
 
-    // ================================================================== Construcción de la UI
 
     private void ConstruirUI()
     {
@@ -508,7 +487,7 @@ public class SistemaDialogos : MonoBehaviour
             t.outlineColor = new Color32(0, 0, 30, 255);
         }
 
-        // Escuadrilla (dentro del bloque principal, para que no salga al reaparecer)
+        // Escuadrilla
         List<Personaje> equipo = new List<Personaje>();
         foreach (Personaje miembro in personajes) if (miembro != null && miembro.enEscuadrilla) equipo.Add(miembro);
         float ancho = 300f;
@@ -536,26 +515,18 @@ public class SistemaDialogos : MonoBehaviour
             nombre.outlineColor = new Color32(0, 0, 30, 255);
         }
 
-        // Vidas (sale siempre, también al reaparecer)
+        // Vidas
         RectTransform bloqueVidas = NuevoRect("BloqueVidas", raiz, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(360f, 110f));
         bloqueVidas.anchoredPosition = new Vector2(0f, -40f);
         Image fondoVidas = bloqueVidas.gameObject.AddComponent<Image>();
         fondoVidas.color = new Color(0f, 0f, 0.05f, 0.45f);
-        if (iconoVidas != null)
-        {
-            Image icono = NuevaImagen("Icono", bloqueVidas, Color.white);
-            icono.sprite = iconoVidas;
-            icono.preserveAspect = true;
-            Colocar(icono.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-95f, 0f), new Vector2(90f, 90f));
-        }
         textoVidasPanel = NuevoTexto("Vidas", bloqueVidas, "x 3", 80, TextAlignmentOptions.Center, Color.white);
-        Colocar(textoVidasPanel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(iconoVidas != null ? 45f : 0f, 0f), new Vector2(220f, 100f));
+        Colocar(textoVidasPanel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(220f, 100f));
         textoVidasPanel.fontStyle = FontStyles.Bold;
 
         raiz.gameObject.SetActive(false);
     }
 
-    // ------------------------------------------------------------------ Ayudantes de UI
 
     private RectTransform NuevoRect(string nombre, Transform padre, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 tamano)
     {
@@ -593,7 +564,6 @@ public class SistemaDialogos : MonoBehaviour
         return t;
     }
 
-    // Coloca un rect con ancla y pivote en 'ancla', en la posición indicada
     private void Colocar(RectTransform rt, Vector2 ancla, Vector2 posicion, Vector2 tamano)
     {
         rt.anchorMin = ancla;
@@ -619,7 +589,7 @@ public class SistemaDialogos : MonoBehaviour
         return 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
     }
 
-    // "Voz" tipo Star Fox: un pitido corto de onda cuadrada que se repite con tonos al azar
+    // Voz
     private AudioClip CrearClipVoz()
     {
         const int frecuenciaMuestreo = 22050;

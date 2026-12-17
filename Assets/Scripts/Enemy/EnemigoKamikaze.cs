@@ -13,15 +13,13 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
 
     [Header("Velocidades")]
     public float velocidadPatrullaZ = 14f;   // Velocidad antes de fijar objetivo
-    public float velocidadSeguimientoXY = 7f;// Qué tan rápido se alinea contigo antes de lanzarse
-    public float velocidadEmbestidaZ = 42f;  // Aceleración brutal en la fase final
-    public float giroAlEmbestir = 360f;      // Rotación sobre su propio eje Z al lanzarse (efecto visual)
+    public float velocidadSeguimientoXY = 7f;
+    public float velocidadEmbestidaZ = 42f;  // Aceleración en la fase final
+    public float giroAlEmbestir = 360f;      // Rotación sobre su propio eje Z al lanzarse
     public float limiteLateralX = 19f;
 
     [Header("Feedback Visual, Audio y Drops")]
     public GameObject explosionPrefab;
-    public AudioClip sonidoExplosion;
-    public AudioClip sonidoAceleracion;      // Opcional: silbido/motor al lanzarse
     public GameObject[] itemsDrop;
     [Range(0f, 1f)] public float probabilidadDrop = 0.25f;
 
@@ -33,8 +31,6 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
 
     void Awake()
     {
-        // Los colliders del enemigo deben ser trigger: si no, OnTriggerEnter nunca se llama al chocar
-        // con la nave (que tiene collider sólido) y el choque no hacía daño.
         foreach (Collider c in GetComponentsInChildren<Collider>())
             c.isTrigger = true;
     }
@@ -60,10 +56,10 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
 
         float distanciaZ = transform.position.z - jugador.position.z;
 
-        // 1. Espera inactivo fuera de la niebla
+        // Espera inactivo fuera de la niebla
         if (distanciaZ > distanciaActivacion) return;
 
-        // 2. Se destruye al quedar atrás
+        // Se destruye al quedar atrás
         if (distanciaZ < distanciaDestruccion)
         {
             Destroy(gameObject);
@@ -87,7 +83,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
             if (!objetivoFijado)
             {
                 objetivoFijado = true;
-                // Calcula la dirección recta hacia donde está la nave en ese instante (para que sea esquivable)
+                // Calcula la dirección recta hacia donde está la nave en ese instante
                 Vector3 puntoImpacto = new Vector3(
                     Mathf.Clamp(jugador.position.x, -limiteLateralX, limiteLateralX),
                     jugador.position.y,
@@ -95,7 +91,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
                 );
                 direccionEmbestida = (puntoImpacto - transform.position).normalized;
 
-                GestorAudio.Sonar(sonidoAceleracion, GestorAudio.Instancia != null ? GestorAudio.Instancia.cargaKamikaze : null, transform.position, 0.8f);
+                GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.cargaKamikaze : null, transform.position, 0.8f);
             }
 
             // Avanza siguiendo la trayectoria fijada + rotación visual sobre sí mismo
@@ -124,15 +120,15 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
         if (muerto) return;
         muerto = true;
 
-        // Cuenta para el marcador solo si lo ha derribado el jugador (no si ha chocado contra él)
+        // Cuenta para el marcador solo si lo ha derribado el jugador
         if (!porChoque) MarcadorHits.RegistrarDerribo(transform.position);
 
         SistemaDrops.Soltar(itemsDrop, probabilidadDrop, transform.position);
 
-        // Animación de muerte en vez de desaparecer de golpe (la explosión y el sonido los lanza la animación)
+        // Animación de muerte en vez de desaparecer de golpe
         AnimacionMuerteEnemigo.Iniciar(gameObject,
             porChoque ? AnimacionMuerteEnemigo.Tipo.Inmediata : AnimacionMuerteEnemigo.Tipo.Caida,
-            explosionPrefab, sonidoExplosion);
+            explosionPrefab, null);
     }
 
     void OnTriggerEnter(Collider other)
@@ -147,4 +143,4 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
             Morir(true);
         }
     }
-}
+}

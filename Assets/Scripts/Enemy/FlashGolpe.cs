@@ -1,8 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Feedback al recibir un impacto: el enemigo se tiñe de color un instante y "late" (crece un poco).
-// Se añade solo la primera vez que se llama a FlashGolpe.Flash(gameObject).
+// Feedback al recibir un impacto
 public class FlashGolpe : MonoBehaviour
 {
     public static Color colorPorDefecto = new Color(1f, 0.35f, 0.3f);
@@ -45,8 +44,8 @@ public class FlashGolpe : MonoBehaviour
         {
             if (r == null) continue;
             r.GetPropertyBlock(mpb);
-            mpb.SetColor("_BaseColor", color);  // URP
-            mpb.SetColor("_Color", color);      // Built-in
+            mpb.SetColor("_BaseColor", color); 
+            mpb.SetColor("_Color", color);      
             r.SetPropertyBlock(mpb);
         }
         transform.localScale = escalaBase * 1.15f;

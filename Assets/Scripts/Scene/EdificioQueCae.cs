@@ -3,14 +3,13 @@ using UnityEngine;
 public class EdificioQueCae : MonoBehaviour
 {
     [Header("Activación")]
-    public float distanciaActivacion = 55f; // A 10 u/s empieza a caer 5,5 s antes de llegar
+    public float distanciaActivacion = 55f; 
 
     [Header("Movimiento de Caída")]
     public float duracionCaida = 1.6f;      // Tiempo que tarda en tumbarse
     public float anguloCaida = 90f;         // 90° para quedar tumbado sobre la carretera
 
-    [Header("Opcional: Sonido")]
-    public AudioSource sonidoDerrumbe;
+    [Header("Sonido")]
 
     private Transform jugador;
     private Quaternion rotacionInicial;
@@ -59,21 +58,14 @@ public class EdificioQueCae : MonoBehaviour
         if (!cayendo && !caido && distanciaZ > 0f && distanciaZ <= distanciaActivacion)
         {
             cayendo = true;
-            if (sonidoDerrumbe != null)
-            {
-                sonidoDerrumbe.Play();
-            }
-            else
-            {
-                GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.edificioCayendo : null, transform.position, 0.8f);
-            }
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.edificioCayendo : null, transform.position, 0.8f);
         }
 
         if (cayendo)
         {
             temporizador += Time.deltaTime;
             float t = Mathf.Clamp01(temporizador / duracionCaida);
-            float curvaGravedad = t * t; // Empieza despacio y golpea fuerte al final
+            float curvaGravedad = t * t;
 
             transform.localRotation = Quaternion.Slerp(rotacionInicial, rotacionFinal, curvaGravedad);
 
@@ -82,7 +74,7 @@ public class EdificioQueCae : MonoBehaviour
                 cayendo = false;
                 caido = true;
 
-                // Golpe contra el suelo: chispas, polvo y temblor (añadido por AG)
+                // Golpe contra el suelo
                 Vector3 impacto = transform.position + transform.up * altura * 0.85f;
                 EfectosVisuales.ChispasDireccionales(impacto, Vector3.up, EfectosVisuales.ColorMetal, 24, 12f);
                 EfectosVisuales.Destello(impacto, EfectosVisuales.ColorFuego, 5f, 0.15f);
@@ -91,4 +83,4 @@ public class EdificioQueCae : MonoBehaviour
             }
         }
     }
-}
+}

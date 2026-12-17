@@ -3,25 +3,20 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Barra de vida del boss (estilo Star Fox 64).
-// - Aparece cuando se activa el boss: entra deslizándose y se llena de 0 al 100 %.
-// - Al recibir daño, la barra baja al momento y una "estela" clara la sigue con retraso, para ver cuánto se ha quitado.
-// - Marcas en los puntos de cambio de fase, parpadeo y temblor al recibir golpes y color rojo intermitente con poca vida.
-// - Al derrotarlo se vacía y desaparece.
-// Escucha los eventos de BossFinal y construye su propia interfaz: va en el prefab Managers.
+// Barra de vida del boss
 public class BarraVidaBoss : MonoBehaviour
 {
     [Header("Textos")]
     public string nombreBoss = "GRANGA";
 
-    [Header("Posición (en una pantalla de 1920x1080)")]
-    public Vector2 anclaje = new Vector2(1f, 1f);           // (1,1) = esquina superior derecha
+    [Header("Posición")]
+    public Vector2 anclaje = new Vector2(1f, 1f);          
     public Vector2 posicion = new Vector2(-60f, -70f);
     public Vector2 tamano = new Vector2(560f, 34f);
 
     [Header("Colores")]
-    public Color colorLleno = new Color(1f, 0.55f, 0.1f);     // Naranja con mucha vida
-    public Color colorBajo = new Color(1f, 0.12f, 0.1f);      // Rojo con poca vida
+    public Color colorLleno = new Color(1f, 0.55f, 0.1f);     
+    public Color colorBajo = new Color(1f, 0.12f, 0.1f);      
     public Color colorEstela = new Color(1f, 0.95f, 0.75f);
     public Color colorFondo = new Color(0.05f, 0.05f, 0.15f, 0.75f);
     public Color colorMarco = Color.white;
@@ -29,7 +24,7 @@ public class BarraVidaBoss : MonoBehaviour
 
     [Header("Ritmo")]
     public float retrasoEstela = 0.35f;
-    public float velocidadEstela = 0.6f;                      // Fracción de barra por segundo
+    public float velocidadEstela = 0.6f;                    
     public TMP_FontAsset fuente;
 
     private CanvasGroup grupo;
@@ -75,7 +70,7 @@ public class BarraVidaBoss : MonoBehaviour
         Ajustar(relleno, valorMostrado);
         Ajustar(estela, valorEstela);
 
-        // Color: naranja → rojo, y parpadeo con poca vida
+        // Naranja a rojo, y parpadeo con poca vida
         Color c = Color.Lerp(colorBajo, colorLleno, Mathf.InverseLerp(umbralVidaBaja, 0.7f, valorMostrado));
         if (valorMostrado <= umbralVidaBaja && Mathf.Repeat(Time.time, 0.4f) < 0.2f)
             c = Color.Lerp(c, Color.white, 0.5f);
@@ -95,7 +90,6 @@ public class BarraVidaBoss : MonoBehaviour
         }
     }
 
-    // ================================================================== Eventos del boss
 
     private void AlActivarse()
     {
@@ -130,13 +124,11 @@ public class BarraVidaBoss : MonoBehaviour
         StartCoroutine(Salida());
     }
 
-    // ================================================================== Animaciones
 
     private IEnumerator Entrada()
     {
         raiz.gameObject.SetActive(true);
 
-        // Entra deslizándose desde fuera de la pantalla
         Vector2 fuera = posicionBase + new Vector2(anclaje.x > 0.5f ? 700f : -700f, 0f);
         float t = 0f;
         while (t < 0.4f)
@@ -149,7 +141,6 @@ public class BarraVidaBoss : MonoBehaviour
         }
         raiz.anchoredPosition = posicionBase;
 
-        // Se llena de 0 hasta la vida real, como al presentar al enemigo
         t = 0f;
         while (t < 1f)
         {
@@ -164,7 +155,6 @@ public class BarraVidaBoss : MonoBehaviour
 
     private IEnumerator Salida()
     {
-        // Se vacía del todo, espera un momento y se desvanece
         valorMostrado = 0f;
         tiempoUltimoGolpe = Time.time;
         temblor = 1f;
@@ -184,7 +174,6 @@ public class BarraVidaBoss : MonoBehaviour
         raiz.gameObject.SetActive(false);
     }
 
-    // ================================================================== Interfaz
 
     private static void Ajustar(RectTransform rt, float valor)
     {
@@ -193,7 +182,6 @@ public class BarraVidaBoss : MonoBehaviour
 
     private void CrearMarcasDeFase(BossFinal boss)
     {
-        // Borra marcas anteriores (por si el boss se activa otra vez tras reaparecer)
         foreach (Transform hijo in contenedorBarra)
             if (hijo.name.StartsWith("MarcaFase")) Destroy(hijo.gameObject);
 
@@ -227,7 +215,6 @@ public class BarraVidaBoss : MonoBehaviour
         cs.referenceResolution = new Vector2(1920f, 1080f);
         cs.matchWidthOrHeight = 0.5f;
 
-        // Raíz anclada a la esquina elegida
         raiz = NuevoRect("BarraBoss", goCanvas.transform);
         raiz.anchorMin = raiz.anchorMax = anclaje;
         raiz.pivot = anclaje;
@@ -256,7 +243,6 @@ public class BarraVidaBoss : MonoBehaviour
         txtNombre.outlineColor = new Color32(40, 10, 0, 255);
         txtNombre.raycastTarget = false;
 
-        // Marco blanco (como la barra de escudo de la nave)
         RectTransform marco = NuevoRect("Marco", raiz);
         marco.anchorMin = new Vector2(0f, 0f);
         marco.anchorMax = new Vector2(1f, 0f);
@@ -267,7 +253,6 @@ public class BarraVidaBoss : MonoBehaviour
         imgMarco.color = colorMarco;
         imgMarco.raycastTarget = false;
 
-        // Contenedor interior (es lo que tiembla)
         contenedorBarra = NuevoRect("Barra", marco);
         contenedorBarra.anchorMin = Vector2.zero;
         contenedorBarra.anchorMax = Vector2.one;
@@ -281,7 +266,6 @@ public class BarraVidaBoss : MonoBehaviour
         relleno = NuevaFranja("Relleno", colorLleno);
         imgRelleno = relleno.GetComponent<Image>();
 
-        // Brillo superior para darle volumen
         RectTransform brillo = NuevoRect("Brillo", relleno);
         brillo.anchorMin = new Vector2(0f, 0.55f);
         brillo.anchorMax = Vector2.one;

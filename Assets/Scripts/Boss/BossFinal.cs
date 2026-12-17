@@ -1,13 +1,7 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
 // Jefe final del nivel.
-// - Se activa cuando la nave se acerca, entra en escena y (opcionalmente) detiene el raíl.
-// - Se mantiene delante de la nave moviéndose en forma de "8" y tiene 3 fases según su vida.
-// - Ataques: ráfaga apuntada, abanico, anillo y lanzamiento de esbirros (kamikazes).
-// - Mientras le queden partes de blindaje (BossParteDestructible) el núcleo recibe menos daño.
-// - Al morir: cadena de explosiones, limpia las balas y carga la escena de victoria/créditos.
 public class BossFinal : MonoBehaviour, IDaniable
 {
     public enum Estado { Esperando, Entrando, Combate, Muriendo, Derrotado }
@@ -16,7 +10,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     public int vidaMaxima = 800;
     [Range(0f, 1f)] public float umbralFase2 = 0.66f;
     [Range(0f, 1f)] public float umbralFase3 = 0.33f;
-    public BossParteDestructible[] partesBlindaje;            // Opcional: alas/cañones que protegen el núcleo
+    public BossParteDestructible[] partesBlindaje;        
     [Range(0f, 1f)] public float multiplicadorDanioConBlindaje = 0.25f;
     public int danioPorContacto = 30;
 
@@ -28,70 +22,54 @@ public class BossFinal : MonoBehaviour, IDaniable
     public float duracionEntrada = 3f;
     public bool detenerRailAlActivar = true;     // Para la nave y la cámara en la zona del boss
     public float duracionFrenado = 1.5f;
-    public GameObject[] activarAlEmpezar;        // Opcional: barra de vida, muros de la arena...
 
     [Header("Movimiento en combate")]
-    public Transform modelo;                     // Parte visual (para temblores). Si vacío, el propio objeto
+    public Transform modelo;                     
     public float amplitudX = 8f;
     public float amplitudY = 3f;
     public float velocidadMovimiento = 0.6f;
     public float suavizado = 3f;
     public float[] multiplicadorVelocidadPorFase = { 1f, 1.4f, 1.9f };
-    [Tooltip("Actívalo para jefes que caminan (como Granga): solo gira a izquierda/derecha y no se inclina hacia arriba/abajo")]
+    [Tooltip("Solo gira a izquierda/derecha y no se inclina hacia arriba/abajo")]
     public bool soloGirarEnY = false;
 
     [Header("Ataques")]
-    public GameObject balaPrefab;                // El prefab Red (BalaEnemiga)
-    public Transform[] puntosDisparo;            // Si vacío dispara desde el centro
+    public GameObject balaPrefab;                
+    public Transform[] puntosDisparo;            
     public float velocidadBala = 35f;
     public int danioBala = 10;
     public float pausaEntreAtaques = 1.8f;
-    public float tiempoAviso = 0.45f;            // Parpadeo rojo antes de cada ataque (telegraphing)
+    public float tiempoAviso = 0.45f;            
     public int balasRafaga = 5;
     public float intervaloRafaga = 0.15f;
     public int balasAbanico = 7;
     public float anguloAbanico = 60f;
     public int balasAnillo = 14;
-    public float aperturaAnillo = 14f;           // Ángulo del cono del anillo: el hueco del centro es la salvación
-    public GameObject[] esbirrosPrefabs;         // Opcional: Enemy_Kamikaze
+    public float aperturaAnillo = 14f;           
+    public GameObject[] esbirrosPrefabs;        
     public int esbirrosPorOleada = 2;
 
     [Header("Feedback")]
-    public Material materialFlash;               // Opcional: material blanco/emisivo para el parpadeo
     public Color colorGolpe = Color.white;
     public Color colorAviso = new Color(1f, 0.25f, 0.2f);
     public float duracionFlash = 0.07f;
     public float intensidadTemblor = 0.25f;
-    public GameObject vfxImpactoPrefab;
     public GameObject explosionPequenaPrefab;
     public GameObject explosionFinalPrefab;
-    public AudioSource audioSource;
-    public AudioClip sonidoDisparo;
-    public AudioClip sonidoImpacto;
-    public AudioClip sonidoCambioFase;
-    public AudioClip sonidoExplosion;
-    public AudioClip musicaBoss;                 // Opcional: se reproduce al activarse
-    public AudioSource musicaNivel;              // Opcional: se para al activarse el boss
-
-    [Header("UI (opcional)")]
-    public Slider barraVida;
-    public GameObject contenedorBarraVida;
 
     [Header("Victoria")]
     public float duracionMuerte = 2.5f;
     public float retardoVictoria = 3.5f;
-    public GameObject pantallaVictoria;          // Opcional: panel "MISSION COMPLETE"
-    public string escenaVictoria = "Creditos";   // Si no existe en Build Profiles, vuelve a la escena 0
+    public GameObject pantallaVictoria;         
+    public string escenaVictoria = "Creditos";   
 
-    // Eventos para el HUD / música (los puede usar AH sin tocar este script)
+    // Eventos para el HUD / música 
     public static System.Action OnBossActivado;
-    public static System.Action<float> OnVidaCambiada;   // 0..1
+    public static System.Action<float> OnVidaCambiada;   
     public static System.Action OnBossDerrotado;
-    public static System.Action<int> OnFaseCambiada;     // 2 o 3
+    public static System.Action<int> OnFaseCambiada;     
     public static System.Action OnParteDestruida;
 
-    public Estado EstadoActual => estado;
-    public int Fase => fase;
     public bool PuedeRecibirDanio => estado == Estado.Combate && !invulnerable;
 
     private Estado estado = Estado.Esperando;
@@ -116,7 +94,6 @@ public class BossFinal : MonoBehaviour, IDaniable
         if (modelo == null) modelo = transform;
         posLocalModelo = modelo.localPosition;
 
-        // El boss y sus partes usan colliders trigger: así la nave no se queda "empujada" contra él
         foreach (Collider c in GetComponentsInChildren<Collider>())
             c.isTrigger = true;
 
@@ -126,13 +103,6 @@ public class BossFinal : MonoBehaviour, IDaniable
             materialesOriginales[i] = renderers[i].sharedMaterials;
         mpb = new MaterialPropertyBlock();
 
-        if (audioSource == null) audioSource = GetComponent<AudioSource>();
-
-        if (activarAlEmpezar != null)
-            foreach (GameObject g in activarAlEmpezar)
-                if (g != null) g.SetActive(false);
-
-        if (contenedorBarraVida != null) contenedorBarraVida.SetActive(false);
         if (pantallaVictoria != null) pantallaVictoria.SetActive(false);
     }
 
@@ -144,8 +114,7 @@ public class BossFinal : MonoBehaviour, IDaniable
         OrganizarPartes();
     }
 
-    // Las partes sin collider no se pueden golpear, así que nunca se romperían y el núcleo recibiría
-    // siempre el daño reducido. Las unimos a la parte con collider más cercana para que salgan con ella.
+    // Las partes sin collider no se pueden golpear, así que nunca se romperían y el núcleo recibiría. Las unimos a la parte con collider más cercana para que salgan con ella.
     private void OrganizarPartes()
     {
         if (partesBlindaje == null) return;
@@ -204,29 +173,12 @@ public class BossFinal : MonoBehaviour, IDaniable
         }
     }
 
-    // ---------------------------------------------------------------- Entrada
 
     private IEnumerator Entrada()
     {
         estado = Estado.Entrando;
 
-        if (activarAlEmpezar != null)
-            foreach (GameObject g in activarAlEmpezar)
-                if (g != null) g.SetActive(true);
-
-        if (contenedorBarraVida != null) contenedorBarraVida.SetActive(true);
         ActualizarUI();
-
-        if (musicaNivel != null) musicaNivel.Stop();
-        // Si hay GestorAudio en la escena, él se encarga de la música del boss (con fundido)
-        if (musicaBoss != null && GestorAudio.Instancia == null)
-        {
-            AudioSource musica = gameObject.AddComponent<AudioSource>();
-            musica.clip = musicaBoss;
-            musica.loop = true;
-            musica.volume = 0.6f;
-            musica.Play();
-        }
 
         OnBossActivado?.Invoke();
 
@@ -245,7 +197,7 @@ public class BossFinal : MonoBehaviour, IDaniable
             yield return null;
         }
 
-        // Aterriza / se planta delante: temblor y polvo
+        // Aterriza
         EfectosVisuales.Sacudir(0.5f);
         EfectosVisuales.ChispasDireccionales(transform.position, Vector3.up, EfectosVisuales.ColorMetal, 30, 10f);
 
@@ -275,7 +227,6 @@ public class BossFinal : MonoBehaviour, IDaniable
         }
     }
 
-    // ---------------------------------------------------------------- Movimiento
 
     private Vector3 PosicionObjetivo()
     {
@@ -299,7 +250,6 @@ public class BossFinal : MonoBehaviour, IDaniable
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 4f * Time.deltaTime);
     }
 
-    // ---------------------------------------------------------------- Ataques
 
     private IEnumerator BucleAtaques()
     {
@@ -331,8 +281,8 @@ public class BossFinal : MonoBehaviour, IDaniable
     {
         switch (fase)
         {
-            case 1: return n % 2;                                   // 0,1,0,1...
-            case 2: return n % 3;                                   // 0,1,2...
+            case 1: return n % 2;                               
+            case 2: return n % 3;                                   
             default:
                 int[] ciclo = { 0, 2, 1, 3 };
                 int a = ciclo[n % ciclo.Length];
@@ -405,10 +355,10 @@ public class BossFinal : MonoBehaviour, IDaniable
         {
             be.velocidad = velocidadBala;
             be.danio = danioBala;
-            be.autoApuntar = false;   // Respeta la dirección del patrón (abanico, anillo...)
+            be.autoApuntar = false;  
         }
 
-        SonarBoss(sonidoDisparo, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossDisparo : null, 0.6f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossDisparo : null, 0.6f);
     }
 
     private Transform PuntoDisparo(int i)
@@ -418,7 +368,6 @@ public class BossFinal : MonoBehaviour, IDaniable
         return p != null ? p : transform;
     }
 
-    // ---------------------------------------------------------------- Daño
 
     public void RecibirDanio(int cantidad)
     {
@@ -461,12 +410,9 @@ public class BossFinal : MonoBehaviour, IDaniable
 
         if (flashActual == null) flashActual = StartCoroutine(Parpadear(colorGolpe, duracionFlash, 1));
 
-        if (vfxImpactoPrefab != null)
-            Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), 2f);
-
         if (Time.time - ultimoSonidoImpacto > 0.06f)
         {
-            SonarBoss(sonidoImpacto, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossImpacto : null, 0.7f);
+            SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossImpacto : null, 0.7f);
             ultimoSonidoImpacto = Time.time;
         }
     }
@@ -482,7 +428,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     public void ParteDestruida(BossParteDestructible parte)
     {
         OnParteDestruida?.Invoke();
-        SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.8f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.8f);
     }
 
     private IEnumerator CambiarFase(int nuevaFase)
@@ -491,7 +437,7 @@ public class BossFinal : MonoBehaviour, IDaniable
         invulnerable = true;
         OnFaseCambiada?.Invoke(fase);
 
-        SonarBoss(sonidoCambioFase, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
 
         if (explosionPequenaPrefab != null)
             Destroy(Instantiate(explosionPequenaPrefab, transform.position, Quaternion.identity), 3f);
@@ -511,7 +457,6 @@ public class BossFinal : MonoBehaviour, IDaniable
         if (s != null) s.RecibirDaño(danioPorContacto);
     }
 
-    // ---------------------------------------------------------------- Muerte y victoria
 
     private IEnumerator Morir()
     {
@@ -522,10 +467,10 @@ public class BossFinal : MonoBehaviour, IDaniable
         foreach (BalaEnemiga b in FindObjectsByType<BalaEnemiga>(FindObjectsSortMode.None))
             Destroy(b.gameObject);
 
-        // La partida está ganada: la nave ya no puede recibir daño...
+        // La partida está ganada y la nave ya no puede recibir daño
         if (saludJugador != null) saludJugador.invencible = true;
 
-        // ...y los enemigos que queden (p. ej. los kamikazes de la fase 3) explotan sin contar como hits
+        // los enemigos que queden explotan
         foreach (MonoBehaviour e in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
         {
             if (e is EnemigoA || e is EnemigoKamikaze || e is EnemigoTorreta)
@@ -551,7 +496,7 @@ public class BossFinal : MonoBehaviour, IDaniable
                 EfectosVisuales.Sacudir(0.25f);
                 if (explosionPequenaPrefab != null)
                     Destroy(Instantiate(explosionPequenaPrefab, p, Quaternion.identity), 3f);
-                SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.5f);
+                SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.5f);
                 StartCoroutine(Parpadear(colorGolpe, 0.06f, 1));
             }
             yield return null;
@@ -564,26 +509,19 @@ public class BossFinal : MonoBehaviour, IDaniable
         EfectosVisuales.Destello(CentroCuerpo(), Color.white, 40f, 0.4f);
         EfectosVisuales.Explosion(CentroCuerpo(), 4f);
         EfectosVisuales.Sacudir(1f);
-        if (sonidoExplosion != null)
-            SonarBoss(sonidoExplosion, null, 1f);
-        else
-            SonarBoss(null, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 1f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 1f);
 
         foreach (Renderer r in renderers) if (r != null) r.enabled = false;
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
-        if (contenedorBarraVida != null) contenedorBarraVida.SetActive(false);
 
         estado = Estado.Derrotado;
         OnBossDerrotado?.Invoke();
 
         yield return new WaitForSeconds(1f);
-        // Si hay pantalla de resultados, el panel de victoria lo abre ella al terminar (no aquí)
         if (pantallaVictoria != null && PantallaResultados.Instancia == null) pantallaVictoria.SetActive(true);
 
         yield return new WaitForSeconds(retardoVictoria);
 
-        // Partida terminada: usamos el panel de fin de partida de GameFlowController si está en la escena;
-        // si no, cargamos la escena de créditos (o la escena 0, que debería ser el menú)
         EstadoPartida.NuevaPartida();
 
         GameFlowController flow = FindFirstObjectByType<GameFlowController>();
@@ -595,25 +533,21 @@ public class BossFinal : MonoBehaviour, IDaniable
                 UnityEngine.SceneManagement.SceneManager.LoadScene(0);
         };
 
-        // Primero la pantalla de resultados (enemigos derribados y medalla) y después el panel de victoria
+        // Primero la pantalla de resultados y después el panel de victoria
         if (PantallaResultados.Instancia != null)
             PantallaResultados.Instancia.Mostrar(mostrarVictoria);
         else
             mostrarVictoria();
     }
 
-    // ---------------------------------------------------------------- Utilidades visuales
 
-    // Sonido del boss: usa su AudioSource si lo tiene; si no, el GestorAudio (con el clip propio o el de por defecto)
-    private void SonarBoss(AudioClip propio, AudioClip porDefecto, float volumen)
+    // Sonido del boss
+    private void SonarBoss(AudioClip clip, float volumen)
     {
-        if (audioSource != null && propio != null)
-            audioSource.PlayOneShot(propio, volumen);
-        else
-            GestorAudio.Sonar(propio, porDefecto, transform.position, volumen);
+        GestorAudio.Sonar(clip, transform.position, volumen);
     }
 
-    // Centro del cuerpo (el pivote de Granga está en los pies): usamos el collider del núcleo
+    // Centro del cuerpo
     private Vector3 CentroCuerpo()
     {
         Collider c = GetComponent<Collider>();
@@ -623,11 +557,10 @@ public class BossFinal : MonoBehaviour, IDaniable
     private void ActualizarUI()
     {
         float p = vidaMaxima > 0 ? (float)vida / vidaMaxima : 0f;
-        if (barraVida != null) barraVida.value = p;
         OnVidaCambiada?.Invoke(p);
     }
 
-    // Parpadeo de color (golpe = blanco, aviso = rojo) con un pequeño temblor del modelo
+    // Parpadeo de color
     private IEnumerator Parpadear(Color color, float duracionTotal, int veces)
     {
         float porVez = duracionTotal / Mathf.Max(1, veces * 2);
@@ -653,33 +586,17 @@ public class BossFinal : MonoBehaviour, IDaniable
             Renderer r = renderers[i];
             if (r == null) continue;
 
-            if (materialFlash != null)
+            // Sin material de flash
+            if (activo)
             {
-                if (activo)
-                {
-                    Material[] mats = new Material[materialesOriginales[i].Length];
-                    for (int m = 0; m < mats.Length; m++) mats[m] = materialFlash;
-                    r.sharedMaterials = mats;
-                }
-                else
-                {
-                    r.sharedMaterials = materialesOriginales[i];
-                }
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor("_BaseColor", color);
+                mpb.SetColor("_Color", color);
+                r.SetPropertyBlock(mpb);
             }
             else
             {
-                // Sin material de flash: teñimos el color base (URP Lit usa _BaseColor, Built-in usa _Color)
-                if (activo)
-                {
-                    r.GetPropertyBlock(mpb);
-                    mpb.SetColor("_BaseColor", color);
-                    mpb.SetColor("_Color", color);
-                    r.SetPropertyBlock(mpb);
-                }
-                else
-                {
-                    r.SetPropertyBlock(null);
-                }
+                r.SetPropertyBlock(null);
             }
         }
     }

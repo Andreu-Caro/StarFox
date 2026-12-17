@@ -16,8 +16,8 @@ public class GameFlowController : MonoBehaviour
     public TMP_Text textoResultado;
 
     [Header("Audio de los menús (pausa y fin de partida)")]
-    public AudioSource sfxSource;               // Opcional: si se deja vacío se crea uno solo
-    public AudioClip sonidoHover;               // Los mismos clips que en MainMenuController
+    private AudioSource sfxSource;               
+    public AudioClip sonidoHover;              
     public AudioClip sonidoClick;
     [Range(0f, 1f)] public float volumenSfx = 0.8f;
     public float delayCambioEscena = 0.12f;
@@ -41,7 +41,7 @@ public class GameFlowController : MonoBehaviour
         {
             sfxSource = gameObject.AddComponent<AudioSource>();
             sfxSource.playOnAwake = false;
-            sfxSource.spatialBlend = 0f; // Sonido 2D de interfaz
+            sfxSource.spatialBlend = 0f; 
         }
     }
 

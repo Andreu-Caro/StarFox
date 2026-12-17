@@ -1,18 +1,12 @@
 using UnityEngine;
 
-// Sistema central de efectos visuales del juego (chispas, destellos, explosiones, anillos de recogida).
-// Crea las partículas por código, así no hace falta un prefab para cada efecto.
-//
-// MONTAJE: un objeto vacío "EfectosVisuales" en la escena con este script y, en "Material Particulas",
-// un material URP Particles/Unlit aditivo (sirve GlowSB). Si no está en la escena, las llamadas no hacen nada.
-//
-// Uso desde cualquier script:  EfectosVisuales.Chispas(punto, EfectosVisuales.ColorFuego);
+// Sistema central de efectos visuales del juego
 public class EfectosVisuales : MonoBehaviour
 {
     public static EfectosVisuales Instancia { get; private set; }
 
     [Header("Material")]
-    public Material materialParticulas;       // Aditivo (p. ej. GlowSB)
+    public Material materialParticulas;      
 
     [Header("Ajustes globales")]
     [Range(0f, 3f)] public float multiplicadorTamano = 1f;
@@ -20,7 +14,6 @@ public class EfectosVisuales : MonoBehaviour
     [Range(0f, 2f)] public float multiplicadorSacudida = 1f;
     public int maximoParticulasPorEfecto = 120;
 
-    // Colores estilo Star Fox
     public static readonly Color ColorFuego = new Color(1f, 0.55f, 0.15f);
     public static readonly Color ColorChispa = new Color(1f, 0.9f, 0.5f);
     public static readonly Color ColorMetal = new Color(0.85f, 0.9f, 1f);
@@ -39,44 +32,43 @@ public class EfectosVisuales : MonoBehaviour
         if (Instancia == this) Instancia = null;
     }
 
-    // ================================================================== API pública
 
-    // Chispas que salen disparadas en todas direcciones (impactos de láser, roces...)
+    // Chispas que salen disparadas en todas direcciones
     public static void Chispas(Vector3 posicion, Color color, int cantidad = 12, float velocidad = 14f, float tamano = 0.25f, float vida = 0.35f)
     {
         if (!Disponible()) return;
         Instancia.CrearChispas(posicion, color, cantidad, velocidad, tamano, vida, 0.5f, null);
     }
 
-    // Chispas en forma de cono hacia una dirección (p. ej. rebotando en una pared)
+    // Chispas en forma de cono hacia una dirección
     public static void ChispasDireccionales(Vector3 posicion, Vector3 direccion, Color color, int cantidad = 16, float velocidad = 16f)
     {
         if (!Disponible()) return;
         Instancia.CrearChispas(posicion, color, cantidad, velocidad, 0.3f, 0.4f, 1.2f, direccion.normalized);
     }
 
-    // Destello breve (un "flash" de luz)
+    // Destello breve
     public static void Destello(Vector3 posicion, Color color, float tamano = 2f, float duracion = 0.12f)
     {
         if (!Disponible()) return;
         Instancia.CrearDestello(posicion, color, tamano, duracion);
     }
 
-    // Explosión completa: destello + bola de fuego + chispas + brasas que caen
+    // Explosión completa
     public static void Explosion(Vector3 posicion, float escala = 1f)
     {
         if (!Disponible()) return;
         Instancia.CrearExplosion(posicion, escala);
     }
 
-    // Efecto de recogida de ítem: anillo de partículas que se expande + destello + chispas
+    // Efecto de recogida de ítem
     public static void Recogida(Vector3 posicion, Color color, float escala = 1f)
     {
         if (!Disponible()) return;
         Instancia.CrearRecogida(posicion, color, escala);
     }
 
-    // Sacudida de cámara (0 = nada, 1 = máxima). Si se pasa un punto, se atenúa con la distancia a la cámara.
+    // Sacudida de cámara
     public static void Sacudir(float cantidad, Vector3? origen = null, float distanciaMaxima = 80f)
     {
         float mult = Instancia != null ? Instancia.multiplicadorSacudida : 1f;
@@ -92,7 +84,7 @@ public class EfectosVisuales : MonoBehaviour
     {
         switch (tipo)
         {
-            case TipoItem.SupplyRing: return ColorMetal;   // Anillo plateado
+            case TipoItem.SupplyRing: return ColorMetal; 
             case TipoItem.AnilloOro: return ColorOro;
             case TipoItem.LaserUpgrade: return ColorVerde;
             case TipoItem.Bomba: return ColorLaserEnemigo;
@@ -105,7 +97,6 @@ public class EfectosVisuales : MonoBehaviour
         return Instancia != null && Instancia.materialParticulas != null;
     }
 
-    // ================================================================== Construcción de efectos
 
     private void CrearChispas(Vector3 pos, Color color, int cantidad, float velocidad, float tamano, float vida, float gravedad, Vector3? direccion)
     {
@@ -157,7 +148,7 @@ public class EfectosVisuales : MonoBehaviour
         // 1. Destello blanco-naranja
         CrearDestello(pos, ColorFuego, 6f * escala, 0.15f);
 
-        // 2. Bola de fuego: partículas grandes y lentas que crecen y se apagan
+        // 2. Bola de fuego
         ParticleSystem fuego = NuevoSistema("BolaFuego", pos, 0.7f, -0.2f, false);
         ParticleSystem.SizeOverLifetimeModule sol = fuego.sizeOverLifetime;
         sol.enabled = true;
@@ -179,7 +170,7 @@ public class EfectosVisuales : MonoBehaviour
         // 3. Chispas rápidas
         CrearChispas(pos, ColorChispa, Mathf.RoundToInt(22 * escala), 18f * Mathf.Sqrt(escala), 0.3f * escala, 0.45f, 0.6f, null);
 
-        // 4. Brasas que caen despacio (más vida y gravedad)
+        // 4. Brasas que caen despacio
         CrearChispas(pos, ColorFuego, Mathf.RoundToInt(10 * escala), 7f * Mathf.Sqrt(escala), 0.2f * escala, 1.1f, 2.5f, Vector3.up);
     }
 
@@ -212,14 +203,12 @@ public class EfectosVisuales : MonoBehaviour
         CrearChispas(pos, Color.Lerp(color, Color.white, 0.5f), 14, 5f * escala, 0.2f * escala, 0.7f, -0.6f, Vector3.up);
     }
 
-    // ================================================================== Utilidades
 
     private int Cantidad(int baseCantidad)
     {
         return Mathf.Clamp(Mathf.RoundToInt(baseCantidad * multiplicadorCantidad), 1, maximoParticulasPorEfecto);
     }
 
-    // Crea un ParticleSystem vacío (sin emisión automática) en el que emitimos a mano con Emit()
     private ParticleSystem NuevoSistema(string nombre, Vector3 pos, float vidaMax, float gravedad, bool estirado)
     {
         GameObject go = new GameObject("FX_" + nombre);

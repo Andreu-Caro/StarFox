@@ -11,24 +11,22 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
     [Header("Daño por Choque con Entorno")]
     public float danioChoquePorDefecto = 25f;
-    [Range(0.1f, 2f)] public float multiplicadorDanioLateral = 1f; // 1 = mismo daño; 0.5 = mitad de daño al rozar con las alas
+    [Range(0.1f, 2f)] public float multiplicadorDanioLateral = 1f;
     public float invulnerabilidadTrasGolpe = 0.8f;
 
     [Header("Alerta Crítica (<= 25)")]
     public float umbralCritico = 25f;
     public ParticleSystem humoCriticoParticulas;
 
-    [Header("Destrucción y reaparición (añadido por AG)")]
+    [Header("Destrucción y reaparición")]
     public float duracionCaidaMuerte = 1.4f;
     public float retardoReaparicion = 2.5f;      // Tiempo entre la explosión y la recarga en el checkpoint
-    public GameObject explosionNavePrefab;       // Opcional: p. ej. BigExplosion
-    public AudioClip sonidoDestruccion;
+    public GameObject explosionNavePrefab;      
     public bool ocultarNaveAlMorir = true;
-    public string escenaGameOver = "";           // Opcional: escena a cargar al quedarse sin vidas (vacío = reiniciar el nivel)
 
-    [Header("Quad Crítico (prefab animado por código)")]
+    [Header("Quad Crítico")]
     public GameObject prefabQuadCritico;
-    public Transform anclaQuadCritico;              // Opcional: si va vacío usa transform de la nave
+    public Transform anclaQuadCritico;            
     public Vector3 offsetLocalQuad = new Vector3(0f, 0f, -1.5f);
     public float escalaMinimaQuad = 1.8f;
     public float escalaMaximaQuad = 4.5f;
@@ -36,7 +34,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
     public bool rotarQuadEnZ = false;
     public float velocidadRotacionZ = 180f;
 
-    [Header("Frames de Fire Smoke (opcional)")]
+    [Header("Frames de Fire Smoke")]
     public Texture[] framesFireSmoke;
     public float fpsFramesFireSmoke = 12f;
 
@@ -46,16 +44,16 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
     private bool humoCriticoActivo = false;
 
-    [Header("Feedback al recibir daño (añadido por AG)")]
-    public float intervaloParpadeo = 0.06f;      // La nave parpadea mientras es invulnerable, como en Star Fox
-    public float sacudidaPorDanio = 0.012f;      // Sacudida de cámara por punto de daño (25 de daño = 0.3)
+    [Header("Feedback al recibir daño")]
+    public float intervaloParpadeo = 0.06f;      // La nave parpadea mientras es invulnerable
+    public float sacudidaPorDanio = 0.012f;     
 
     public bool EstaDestruida => destruida;
 
-    // La activa BossFinal al ganar: nada puede dañar la nave mientras salen los resultados
+    // La activa BossFinal al ganar
     [HideInInspector] public bool invencible = false;
 
-    // Aviso para música/diálogos: vidas que quedan tras perder una (0 = game over)
+    // Aviso para música/diálogos
     public static System.Action<int> OnVidaPerdida;
     private Coroutine rutinaParpadeo;
     private float ultimoDesvio = -1f;
@@ -290,7 +288,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         if (componenteDanio != null)
             danio = componenteDanio.danioEscudo;
 
-        // Comprueba si el impacto es lateral (alas) para aplicar el multiplicador lateral
+        // Comprueba si el impacto es lateral para aplicar el multiplicador lateral
         Vector3 punto = transform.position;
         Vector3 normalChoque = Vector3.back;
         if (collision.contactCount > 0)
@@ -307,7 +305,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
         bool aplicado = RecibirDaño(danio, punto);
 
-        // Chispas rebotando contra la pared (solo cuando el golpe cuenta, no cada frame del roce)
+        // Chispas rebotando contra la pared
         if (aplicado)
         {
             EfectosVisuales.ChispasDireccionales(punto, normalChoque, EfectosVisuales.ColorChispa, 20, 14f);
@@ -323,18 +321,16 @@ public class SistemaEscudoYVidas : MonoBehaviour
         return false;
     }
 
-    // Compatible con balas enemigas (BalaEnemiga / Enemigo_A) y choques
     public void RecibirDaño(float cantidad)
     {
         RecibirDaño(cantidad, transform.position);
     }
 
-    // Versión con el punto de impacto, para colocar las chispas. Devuelve true si el daño se ha aplicado.
     public bool RecibirDaño(float cantidad, Vector3 punto)
     {
         if (destruida || invencible) return false;
 
-        // Barrel roll: el golpe rebota con chispas metálicas (como en Star Fox) y no hace daño
+        // Barrel roll: el golpe rebota con chispas metálicas y no hace daño
         if (moveShip != null && moveShip.isRolling)
         {
             if (Time.time - ultimoDesvio > 0.1f)
@@ -352,7 +348,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         escudoActual -= cantidad;
         timerInvulnerabilidad = invulnerabilidadTrasGolpe;
 
-        // Feedback: chispas + destello en el punto de impacto, sacudida de cámara y parpadeo de la nave
+        // Feedback
         EfectosVisuales.Chispas(punto, EfectosVisuales.ColorFuego, 14, 10f);
         EfectosVisuales.Destello(punto, EfectosVisuales.ColorFuego, 2.5f, 0.1f);
         EfectosVisuales.Sacudir(Mathf.Clamp(cantidad * sacudidaPorDanio, 0.15f, 0.6f));
@@ -411,7 +407,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         vidasActuales--;
         EstadoPartida.vidas = vidasActuales;
 
-        // Las mejoras del láser se pierden al morir (además la escena se recarga)
+        // Las mejoras del láser se pierden al morir
         if (laserShoot != null)
         {
             laserShoot.ResetUpgrades();
@@ -420,9 +416,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
         StartCoroutine(SecuenciaDestruccion());
     }
 
-    // Ya no se reinicia al instante: la nave explota, se queda quieta un momento y después
-    // se recarga la escena en el último checkpoint (así enemigos y oleadas vuelven a aparecer).
-    // AH puede ampliar aquí la animación de muerte (tarjeta de la semana 4).
     private IEnumerator SecuenciaDestruccion()
     {
         if (laserShoot != null) laserShoot.enabled = false;
@@ -447,7 +440,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         EfectosVisuales.Explosion(transform.position, 2.5f);
         EfectosVisuales.Sacudir(1f);
 
-        GestorAudio.Sonar(sonidoDestruccion, GestorAudio.Instancia != null ? GestorAudio.Instancia.explosionNave : null, transform.position);
+        GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.explosionNave : null, transform.position);
         OnVidaPerdida?.Invoke(vidasActuales);
 
         if (ocultarNaveAlMorir)
@@ -460,7 +453,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
 
         if (vidasActuales > 0)
         {
-            // Reaparece en el último checkpoint (0 = inicio, 1 o 2)
+            // Reaparece en el último checkpoint
             if (checkpointManager != null)
                 checkpointManager.ReaparecerEnUltimoCheckpoint();
             else
@@ -468,7 +461,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         }
         else
         {
-            // Game Over: vidas al máximo y vuelta al inicio del nivel (o a la escena de Game Over si existe)
+            // Game Over
             EstadoPartida.vidas = vidasIniciales;
 
             GameFlowController flow = FindFirstObjectByType<GameFlowController>();
@@ -487,4 +480,4 @@ public class SistemaEscudoYVidas : MonoBehaviour
     {
         escudoActual = Mathf.Min(escudoMaximo, escudoActual + cantidad);
     }
-}
+}

@@ -1,14 +1,12 @@
 using UnityEngine;
 
-// Sacudida de cámara basada en "trauma" (cuanto más fuerte el golpe, más tiembla y más tarda en calmarse).
-// Solo gira la cámara unos grados después de que CameraController la coloque, así no altera su seguimiento.
-// No hace falta ponerlo a mano: SacudidaCamara.Sacudir() lo añade a la Main Camera la primera vez.
-[DefaultExecutionOrder(1000)]   // Se ejecuta después de CameraController
+// Sacudida de cámara
+[DefaultExecutionOrder(1000)]   
 public class SacudidaCamara : MonoBehaviour
 {
-    public float anguloMaximo = 4f;      // Grados máximos de temblor con trauma = 1
+    public float anguloMaximo = 4f;      // Grados máximos de temblor
     public float frecuencia = 25f;       // Rapidez del temblor
-    public float recuperacion = 1.6f;    // Trauma que se pierde por segundo
+    public float recuperacion = 1.6f;  
 
     private float trauma = 0f;
     private float semilla;
