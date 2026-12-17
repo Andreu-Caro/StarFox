@@ -359,6 +359,15 @@ public class MoveShip : MonoBehaviour
 
     void FixedUpdate()
     {
+        // La nave se mueve solo por código (MovePosition). Si un choque o un obstáculo móvil
+        // la empuja, el Rigidbody se queda con esa velocidad y la nave sigue derivando sola
+        // (sin rozamiento no se frena nunca). La anulamos en cada paso de física.
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
         if (IsFallingOnDeath)
         {
             if (caidaTerminada) return; // se queda quieta en su sitio

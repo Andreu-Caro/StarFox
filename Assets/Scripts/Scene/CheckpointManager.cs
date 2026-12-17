@@ -169,7 +169,6 @@ public class CheckpointManager : MonoBehaviour
         if (indice > indiceUltimoCheckpoint)
         {
             indiceUltimoCheckpoint = indice;
-            Debug.Log("Checkpoint guardado: " + indice + " (" + punto.name + ")");
             OnCheckpoint?.Invoke(indice);
         }
     }
