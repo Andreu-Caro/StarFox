@@ -9260,6 +9260,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1644840970}
     - target: {fileID: 7279216455572090763, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
+      propertyPath: humoParticulas
+      value: 
+      objectReference: {fileID: 8043472117464832457, guid: 8f80102fe01364440869fe94bffb8c3b, type: 3}
+    - target: {fileID: 7279216455572090763, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
       propertyPath: imagenBordeRojo
       value: 
       objectReference: {fileID: 40528646}
@@ -9270,6 +9274,10 @@ PrefabInstance:
     - target: {fileID: 7884379731675257978, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
       propertyPath: forwardSpeed
       value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 9108857475728039945, guid: 78c5cdea4007e5941a165b99193a583b, type: 3}
+      propertyPath: vidasIniciales
+      value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10618,8 +10626,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
