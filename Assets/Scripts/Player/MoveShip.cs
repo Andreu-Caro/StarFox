@@ -30,8 +30,6 @@ public class MoveShip : MonoBehaviour
 
     /// Barrel Roll
     public GameObject barrelRollEffectObject;
-    public ParticleSystem barrelRollParticles;
-    public GameObject barrelRollVfxPrefab;
     public AudioSource barrelRollAudioSource;
     public AudioClip barrelRollClip;
     public float barrelRollVolume = 0.8f;
@@ -52,7 +50,6 @@ public class MoveShip : MonoBehaviour
 
     [Header("Motores / Propulsores")]
     public GameObject engineThrusterObject;
-    public ParticleSystem engineParticles;
     public Color colorDestelloMotor = new Color(0.4f, 0.7f, 1f);
     public float tamanoDestelloMotor = 2f;
 
@@ -87,8 +84,6 @@ public class MoveShip : MonoBehaviour
 
         PrepararMotor();
 
-        if (engineParticles != null && !engineParticles.isPlaying)
-            engineParticles.Play();
     }
 
     private void PrepararMotor()
@@ -137,16 +132,12 @@ public class MoveShip : MonoBehaviour
         if (barrelRollEffectObject != null)
             barrelRollEffectObject.SetActive(false);
 
-        if (barrelRollParticles != null)
-            barrelRollParticles.Stop();
 
         ActivarHumoCaida();
 
         if (engineThrusterObject != null)
             engineThrusterObject.SetActive(false);
 
-        if (engineParticles != null)
-            engineParticles.Stop();
 
         Quaternion startRot = shipModel.localRotation;
         Quaternion targetRot = Quaternion.Euler(0f, startRot.eulerAngles.y, fallLeftRollAngle);
@@ -288,16 +279,6 @@ public class MoveShip : MonoBehaviour
             AplicarAlfaFantasma(barrelRollEffectObject, 0f);
         }
 
-        if (barrelRollParticles != null)
-            barrelRollParticles.Play();
-
-        GameObject vfx = null;
-        if (barrelRollVfxPrefab != null)
-        {
-            vfx = Instantiate(barrelRollVfxPrefab, shipModel.position, shipModel.rotation, shipModel);
-            AplicarAlfaFantasma(vfx, 0f);
-            Destroy(vfx, rollDuration + 1.5f);
-        }
 
         if (barrelRollAudioSource != null && barrelRollClip != null)
             barrelRollAudioSource.PlayOneShot(barrelRollClip, barrelRollVolume);
@@ -315,7 +296,6 @@ public class MoveShip : MonoBehaviour
 
             float alpha = CalcularAlfaFantasma(t);
             AplicarAlfaFantasma(barrelRollEffectObject, alpha);
-            if (vfx != null) AplicarAlfaFantasma(vfx, alpha);
 
             yield return null;
         }
@@ -331,8 +311,6 @@ public class MoveShip : MonoBehaviour
             barrelRollEffectObject.SetActive(false);
         }
 
-        if (barrelRollParticles != null)
-            barrelRollParticles.Stop();
 
         isInvulnerable = false;
         isRolling = false;

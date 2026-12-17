@@ -24,7 +24,6 @@ public class MarcadorHits : MonoBehaviour
     public Vector2 posicionContador = new Vector2(60f, -150f);   // Desde la esquina superior izquierda 
     public float tamanoContador = 90f;
     public int cifras = 3;                                
-    public TMP_Text textoExterno;                         
 
     [Header("Mensajes HIT +N")]
     public int minimoParaMensaje = 2;                   
@@ -189,7 +188,6 @@ public class MarcadorHits : MonoBehaviour
     {
         string texto = Hits.ToString().PadLeft(cifras, '0');
         if (textoContador != null) textoContador.text = texto;
-        if (textoExterno != null) textoExterno.text = texto;
         if (animar) pulsoContador = 1f;
     }
 

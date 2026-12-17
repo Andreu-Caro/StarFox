@@ -51,7 +51,6 @@ public class SistemaDialogos : MonoBehaviour
 
     [Header("Aspecto")]
     public TMP_FontAsset fuente;                     
-    public Sprite iconoVidas;                      
     public Color colorPanel = new Color(0.1f, 0.14f, 0.4f, 0.85f);
     public Color colorNombre = new Color(1f, 0.85f, 0.15f);
     public float velocidadTexto = 40f;               
@@ -521,15 +520,8 @@ public class SistemaDialogos : MonoBehaviour
         bloqueVidas.anchoredPosition = new Vector2(0f, -40f);
         Image fondoVidas = bloqueVidas.gameObject.AddComponent<Image>();
         fondoVidas.color = new Color(0f, 0f, 0.05f, 0.45f);
-        if (iconoVidas != null)
-        {
-            Image icono = NuevaImagen("Icono", bloqueVidas, Color.white);
-            icono.sprite = iconoVidas;
-            icono.preserveAspect = true;
-            Colocar(icono.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-95f, 0f), new Vector2(90f, 90f));
-        }
         textoVidasPanel = NuevoTexto("Vidas", bloqueVidas, "x 3", 80, TextAlignmentOptions.Center, Color.white);
-        Colocar(textoVidasPanel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(iconoVidas != null ? 45f : 0f, 0f), new Vector2(220f, 100f));
+        Colocar(textoVidasPanel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(220f, 100f));
         textoVidasPanel.fontStyle = FontStyles.Bold;
 
         raiz.gameObject.SetActive(false);

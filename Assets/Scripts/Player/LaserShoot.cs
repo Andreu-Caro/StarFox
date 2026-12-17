@@ -65,7 +65,6 @@ public class LaserShoot : MonoBehaviour
 
     [Header("Impacto de proyectiles")]
     public float chargedExplosionRadius = 4f;   // Daño en área del disparo cargado
-    public GameObject laserImpactVfxPrefab;     
     public float bombContactRadius = 4f;        // La bomba explota antes si toca a un enemigo
 
     [Header("Laser Upgrade")]
@@ -413,7 +412,6 @@ public class LaserShoot : MonoBehaviour
 
         pj.danio = danio;
         pj.radioExplosion = radio;
-        if (pj.vfxImpactoPrefab == null) pj.vfxImpactoPrefab = laserImpactVfxPrefab;
 
         if (proyectil.GetComponentInChildren<Collider>(true) == null)
         {
@@ -715,7 +713,7 @@ public class LaserShoot : MonoBehaviour
             danioFinal,
             chargedExplosionRadius,
             colorNivel,
-            laserImpactVfxPrefab
+            null
         );
 
         EfectosVisuales.Destello(spawnPos, colorNivel, 1.8f, 0.08f);

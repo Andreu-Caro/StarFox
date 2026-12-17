@@ -18,7 +18,6 @@ public class ExplosionBomba : MonoBehaviour
     [Header("Desvanecido")]
     public bool desvanecer = true;         
 
-    public ParticleSystem trailingParticlesPrefab;
 
     [HideInInspector] public float growDuration;
     [HideInInspector] public float holdDuration;
@@ -71,12 +70,6 @@ public class ExplosionBomba : MonoBehaviour
             transform.localScale = escalaFinal * factor;
             if (desvanecer) AplicarAlfa(1f - k);
             yield return null;
-        }
-
-        if (trailingParticlesPrefab != null)
-        {
-            ParticleSystem p = Instantiate(trailingParticlesPrefab, transform.position, Quaternion.identity);
-            Destroy(p.gameObject, 2f);
         }
 
         Destroy(gameObject);

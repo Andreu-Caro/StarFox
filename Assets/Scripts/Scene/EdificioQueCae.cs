@@ -10,7 +10,6 @@ public class EdificioQueCae : MonoBehaviour
     public float anguloCaida = 90f;         // 90° para quedar tumbado sobre la carretera
 
     [Header("Sonido")]
-    public AudioSource sonidoDerrumbe;
 
     private Transform jugador;
     private Quaternion rotacionInicial;
@@ -59,14 +58,7 @@ public class EdificioQueCae : MonoBehaviour
         if (!cayendo && !caido && distanciaZ > 0f && distanciaZ <= distanciaActivacion)
         {
             cayendo = true;
-            if (sonidoDerrumbe != null)
-            {
-                sonidoDerrumbe.Play();
-            }
-            else
-            {
-                GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.edificioCayendo : null, transform.position, 0.8f);
-            }
+            GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.edificioCayendo : null, transform.position, 0.8f);
         }
 
         if (cayendo)

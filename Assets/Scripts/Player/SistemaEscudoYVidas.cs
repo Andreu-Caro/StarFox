@@ -22,7 +22,6 @@ public class SistemaEscudoYVidas : MonoBehaviour
     public float duracionCaidaMuerte = 1.4f;
     public float retardoReaparicion = 2.5f;      // Tiempo entre la explosión y la recarga en el checkpoint
     public GameObject explosionNavePrefab;      
-    public AudioClip sonidoDestruccion;
     public bool ocultarNaveAlMorir = true;
 
     [Header("Quad Crítico")]
@@ -441,7 +440,7 @@ public class SistemaEscudoYVidas : MonoBehaviour
         EfectosVisuales.Explosion(transform.position, 2.5f);
         EfectosVisuales.Sacudir(1f);
 
-        GestorAudio.Sonar(sonidoDestruccion, GestorAudio.Instancia != null ? GestorAudio.Instancia.explosionNave : null, transform.position);
+        GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.explosionNave : null, transform.position);
         OnVidaPerdida?.Invoke(vidasActuales);
 
         if (ocultarNaveAlMorir)

@@ -33,9 +33,6 @@ public class Escuadrilla : MonoBehaviour
     };
 
     [Header("Modelo")]
-    [Tooltip("Vacío")]
-    public GameObject modeloNave;
-    public float escalaModelo = 1f;
     [Range(0f, 1f)] public float intensidadTinte = 0.35f;
     public bool estelaMotor = true;
     public float anchoEstela = 0.35f;
@@ -60,7 +57,6 @@ public class Escuadrilla : MonoBehaviour
     [Tooltip("Daño por acierto")]
     public int danioDisparo = 10;
     public Color colorLaser = new Color(0.45f, 1f, 0.45f);
-    public AudioClip sonidoDisparo;              
     [Range(0f, 1f)] public float volumenDisparo = 0.2f;
 
     [Header("Rescate")]
@@ -233,22 +229,12 @@ public class Escuadrilla : MonoBehaviour
         Transform visual = new GameObject("Visual").transform;
         visual.SetParent(pivote, false);
 
-        if (modeloNave != null)
-        {
-            GameObject m = Instantiate(modeloNave, visual);
-            m.transform.localPosition = Vector3.zero;
-            visual.localScale = Vector3.one * escalaModelo;
-            LimpiarCopia(m);
-        }
-        else
-        {
-            visual.localScale = Jugador.lossyScale;
-            HashSet<Transform> excluir = new HashSet<Transform>();
-            if (Nave.barrelRollEffectObject != null) excluir.Add(Nave.barrelRollEffectObject.transform);
-            if (Nave.engineThrusterObject != null && Nave.engineThrusterObject.scene.IsValid())
-                excluir.Add(Nave.engineThrusterObject.transform);
-            CopiarMallas(Jugador, visual, excluir);
-        }
+        visual.localScale = Jugador.lossyScale;
+        HashSet<Transform> excluir = new HashSet<Transform>();
+        if (Nave.barrelRollEffectObject != null) excluir.Add(Nave.barrelRollEffectObject.transform);
+        if (Nave.engineThrusterObject != null && Nave.engineThrusterObject.scene.IsValid())
+            excluir.Add(Nave.engineThrusterObject.transform);
+        CopiarMallas(Jugador, visual, excluir);
 
         // Tinte suave del color del compañero
         Renderer[] renders = visual.GetComponentsInChildren<Renderer>();
@@ -336,13 +322,6 @@ public class Escuadrilla : MonoBehaviour
         nuevo.shadowCastingMode = mr.shadowCastingMode;
     }
 
-    private static void LimpiarCopia(GameObject obj)
-    {
-        foreach (MonoBehaviour mb in obj.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(mb);
-        foreach (Collider c in obj.GetComponentsInChildren<Collider>(true)) Destroy(c);
-        foreach (Rigidbody r in obj.GetComponentsInChildren<Rigidbody>(true)) Destroy(r);
-        foreach (AudioSource a in obj.GetComponentsInChildren<AudioSource>(true)) Destroy(a);
-    }
 
     private void CrearMaterial()
     {
@@ -480,8 +459,8 @@ public class Escuadrilla : MonoBehaviour
 
     public void SonarDisparo(Vector3 posicion)
     {
-        AudioClip clip = sonidoDisparo;
-        if (clip == null && Nave != null)
+        AudioClip clip = null;
+        if (Nave != null)
         {
             LaserShoot ls = Nave.GetComponent<LaserShoot>();
             if (ls != null) clip = ls.normalLaserClip;

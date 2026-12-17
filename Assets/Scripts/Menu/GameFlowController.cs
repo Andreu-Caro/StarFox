@@ -16,7 +16,7 @@ public class GameFlowController : MonoBehaviour
     public TMP_Text textoResultado;
 
     [Header("Audio de los menús (pausa y fin de partida)")]
-    public AudioSource sfxSource;               
+    private AudioSource sfxSource;               
     public AudioClip sonidoHover;              
     public AudioClip sonidoClick;
     [Range(0f, 1f)] public float volumenSfx = 0.8f;

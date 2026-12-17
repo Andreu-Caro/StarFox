@@ -14,8 +14,6 @@ public class ObstaculoDinamico : MonoBehaviour
     public int danio = 20;
 
     [Header("Feedback al golpear (opcional)")]
-    public GameObject vfxImpactoPrefab;
-    public AudioClip sonidoImpacto;
 
     private Vector3 posicionInicial;
     private float desfase;
@@ -50,11 +48,5 @@ public class ObstaculoDinamico : MonoBehaviour
         if (salud == null) return;
 
         salud.RecibirDaño(danio, other.ClosestPoint(transform.position));
-
-        if (vfxImpactoPrefab != null)
-            Destroy(Instantiate(vfxImpactoPrefab, other.ClosestPoint(transform.position), Quaternion.identity), 3f);
-
-        if (sonidoImpacto != null)
-            AudioSource.PlayClipAtPoint(sonidoImpacto, transform.position);
     }
 }

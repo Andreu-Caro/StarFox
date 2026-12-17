@@ -23,14 +23,11 @@ public class PuertaBlindada : MonoBehaviour
     [Range(0.02f, 0.5f)] public float grosorPuerta = 0.1f; // Grosor de la puerta respecto a la profundidad
 
     [Header("Iluminación antes de abrirse")]
-    public Material materialDestello;                      
     public Color colorDestello = new Color(2.5f, 2.5f, 2.5f, 1f); 
     public float duracionAviso = 0.8f;
     public int parpadeos = 4;
 
     [Header("Sonido")]
-    public AudioClip sonidoActivada;
-    public AudioClip sonidoAbriendo;
 
     [Header("Aviso de la escuadrilla")]
     public bool avisarConDialogo = true;
@@ -118,7 +115,7 @@ public class PuertaBlindada : MonoBehaviour
         abriendo = true;
         Vector3 centro = CentroPuerta();
 
-        GestorAudio.Sonar(sonidoActivada, GestorAudio.Instancia != null ? GestorAudio.Instancia.puertaActivada : null, centro);
+        GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.puertaActivada : null, centro);
         float porParpadeo = duracionAviso / Mathf.Max(1, parpadeos * 2);
         for (int i = 0; i < parpadeos; i++)
         {
@@ -129,7 +126,7 @@ public class PuertaBlindada : MonoBehaviour
         }
 
         if (colliderPuerta != null) colliderPuerta.enabled = false;
-        GestorAudio.Sonar(sonidoAbriendo, GestorAudio.Instancia != null ? GestorAudio.Instancia.puertaAbriendo : null, centro);
+        GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.puertaAbriendo : null, centro);
         EfectosVisuales.ChispasDireccionales(centro + Vector3.down * 2f, Vector3.up, EfectosVisuales.ColorChispa, 24, 10f);
         EfectosVisuales.Destello(centro, Color.white, 6f, 0.2f);
         EfectosVisuales.Sacudir(0.2f, centro, 70f);
@@ -206,20 +203,7 @@ public class PuertaBlindada : MonoBehaviour
         {
             if (r == null) continue;
 
-            if (materialDestello != null)
-            {
-                if (activo)
-                {
-                    Material[] mats = new Material[materialesOriginales[r].Length];
-                    for (int i = 0; i < mats.Length; i++) mats[i] = materialDestello;
-                    r.sharedMaterials = mats;
-                }
-                else
-                {
-                    r.sharedMaterials = materialesOriginales[r];
-                }
-            }
-            else if (activo)
+            if (activo)
             {
                 r.GetPropertyBlock(mpb);
                 mpb.SetColor("_BaseColor", colorDestello);

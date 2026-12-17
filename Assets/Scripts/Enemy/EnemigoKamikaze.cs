@@ -20,8 +20,6 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
 
     [Header("Feedback Visual, Audio y Drops")]
     public GameObject explosionPrefab;
-    public AudioClip sonidoExplosion;
-    public AudioClip sonidoAceleracion;      
     public GameObject[] itemsDrop;
     [Range(0f, 1f)] public float probabilidadDrop = 0.25f;
 
@@ -93,7 +91,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
                 );
                 direccionEmbestida = (puntoImpacto - transform.position).normalized;
 
-                GestorAudio.Sonar(sonidoAceleracion, GestorAudio.Instancia != null ? GestorAudio.Instancia.cargaKamikaze : null, transform.position, 0.8f);
+                GestorAudio.Sonar(GestorAudio.Instancia != null ? GestorAudio.Instancia.cargaKamikaze : null, transform.position, 0.8f);
             }
 
             // Avanza siguiendo la trayectoria fijada + rotación visual sobre sí mismo
@@ -130,7 +128,7 @@ public class EnemigoKamikaze : MonoBehaviour, IDaniable
         // Animación de muerte en vez de desaparecer de golpe
         AnimacionMuerteEnemigo.Iniciar(gameObject,
             porChoque ? AnimacionMuerteEnemigo.Tipo.Inmediata : AnimacionMuerteEnemigo.Tipo.Caida,
-            explosionPrefab, sonidoExplosion);
+            explosionPrefab, null);
     }
 
     void OnTriggerEnter(Collider other)

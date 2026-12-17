@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
 // Jefe final del nivel.
 public class BossFinal : MonoBehaviour, IDaniable
@@ -23,7 +22,6 @@ public class BossFinal : MonoBehaviour, IDaniable
     public float duracionEntrada = 3f;
     public bool detenerRailAlActivar = true;     // Para la nave y la cámara en la zona del boss
     public float duracionFrenado = 1.5f;
-    public GameObject[] activarAlEmpezar; 
 
     [Header("Movimiento en combate")]
     public Transform modelo;                     
@@ -52,25 +50,12 @@ public class BossFinal : MonoBehaviour, IDaniable
     public int esbirrosPorOleada = 2;
 
     [Header("Feedback")]
-    public Material materialFlash;              
     public Color colorGolpe = Color.white;
     public Color colorAviso = new Color(1f, 0.25f, 0.2f);
     public float duracionFlash = 0.07f;
     public float intensidadTemblor = 0.25f;
-    public GameObject vfxImpactoPrefab;
     public GameObject explosionPequenaPrefab;
     public GameObject explosionFinalPrefab;
-    public AudioSource audioSource;
-    public AudioClip sonidoDisparo;
-    public AudioClip sonidoImpacto;
-    public AudioClip sonidoCambioFase;
-    public AudioClip sonidoExplosion;
-    public AudioClip musicaBoss;                 
-    public AudioSource musicaNivel;           
-
-    [Header("UI (opcional)")]
-    public Slider barraVida;
-    public GameObject contenedorBarraVida;
 
     [Header("Victoria")]
     public float duracionMuerte = 2.5f;
@@ -118,13 +103,6 @@ public class BossFinal : MonoBehaviour, IDaniable
             materialesOriginales[i] = renderers[i].sharedMaterials;
         mpb = new MaterialPropertyBlock();
 
-        if (audioSource == null) audioSource = GetComponent<AudioSource>();
-
-        if (activarAlEmpezar != null)
-            foreach (GameObject g in activarAlEmpezar)
-                if (g != null) g.SetActive(false);
-
-        if (contenedorBarraVida != null) contenedorBarraVida.SetActive(false);
         if (pantallaVictoria != null) pantallaVictoria.SetActive(false);
     }
 
@@ -200,22 +178,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     {
         estado = Estado.Entrando;
 
-        if (activarAlEmpezar != null)
-            foreach (GameObject g in activarAlEmpezar)
-                if (g != null) g.SetActive(true);
-
-        if (contenedorBarraVida != null) contenedorBarraVida.SetActive(true);
         ActualizarUI();
-
-        if (musicaNivel != null) musicaNivel.Stop();
-        if (musicaBoss != null && GestorAudio.Instancia == null)
-        {
-            AudioSource musica = gameObject.AddComponent<AudioSource>();
-            musica.clip = musicaBoss;
-            musica.loop = true;
-            musica.volume = 0.6f;
-            musica.Play();
-        }
 
         OnBossActivado?.Invoke();
 
@@ -395,7 +358,7 @@ public class BossFinal : MonoBehaviour, IDaniable
             be.autoApuntar = false;  
         }
 
-        SonarBoss(sonidoDisparo, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossDisparo : null, 0.6f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossDisparo : null, 0.6f);
     }
 
     private Transform PuntoDisparo(int i)
@@ -447,12 +410,9 @@ public class BossFinal : MonoBehaviour, IDaniable
 
         if (flashActual == null) flashActual = StartCoroutine(Parpadear(colorGolpe, duracionFlash, 1));
 
-        if (vfxImpactoPrefab != null)
-            Destroy(Instantiate(vfxImpactoPrefab, punto, Quaternion.identity), 2f);
-
         if (Time.time - ultimoSonidoImpacto > 0.06f)
         {
-            SonarBoss(sonidoImpacto, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossImpacto : null, 0.7f);
+            SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossImpacto : null, 0.7f);
             ultimoSonidoImpacto = Time.time;
         }
     }
@@ -468,7 +428,7 @@ public class BossFinal : MonoBehaviour, IDaniable
     public void ParteDestruida(BossParteDestructible parte)
     {
         OnParteDestruida?.Invoke();
-        SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.8f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.8f);
     }
 
     private IEnumerator CambiarFase(int nuevaFase)
@@ -477,7 +437,7 @@ public class BossFinal : MonoBehaviour, IDaniable
         invulnerable = true;
         OnFaseCambiada?.Invoke(fase);
 
-        SonarBoss(sonidoCambioFase, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossCambioFase : null, 1f);
 
         if (explosionPequenaPrefab != null)
             Destroy(Instantiate(explosionPequenaPrefab, transform.position, Quaternion.identity), 3f);
@@ -536,7 +496,7 @@ public class BossFinal : MonoBehaviour, IDaniable
                 EfectosVisuales.Sacudir(0.25f);
                 if (explosionPequenaPrefab != null)
                     Destroy(Instantiate(explosionPequenaPrefab, p, Quaternion.identity), 3f);
-                SonarBoss(sonidoExplosion, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.5f);
+                SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 0.5f);
                 StartCoroutine(Parpadear(colorGolpe, 0.06f, 1));
             }
             yield return null;
@@ -549,14 +509,10 @@ public class BossFinal : MonoBehaviour, IDaniable
         EfectosVisuales.Destello(CentroCuerpo(), Color.white, 40f, 0.4f);
         EfectosVisuales.Explosion(CentroCuerpo(), 4f);
         EfectosVisuales.Sacudir(1f);
-        if (sonidoExplosion != null)
-            SonarBoss(sonidoExplosion, null, 1f);
-        else
-            SonarBoss(null, GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 1f);
+        SonarBoss(GestorAudio.Instancia != null ? GestorAudio.Instancia.bossExplosion : null, 1f);
 
         foreach (Renderer r in renderers) if (r != null) r.enabled = false;
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
-        if (contenedorBarraVida != null) contenedorBarraVida.SetActive(false);
 
         estado = Estado.Derrotado;
         OnBossDerrotado?.Invoke();
@@ -586,12 +542,9 @@ public class BossFinal : MonoBehaviour, IDaniable
 
 
     // Sonido del boss
-    private void SonarBoss(AudioClip propio, AudioClip porDefecto, float volumen)
+    private void SonarBoss(AudioClip clip, float volumen)
     {
-        if (audioSource != null && propio != null)
-            audioSource.PlayOneShot(propio, volumen);
-        else
-            GestorAudio.Sonar(propio, porDefecto, transform.position, volumen);
+        GestorAudio.Sonar(clip, transform.position, volumen);
     }
 
     // Centro del cuerpo
@@ -604,7 +557,6 @@ public class BossFinal : MonoBehaviour, IDaniable
     private void ActualizarUI()
     {
         float p = vidaMaxima > 0 ? (float)vida / vidaMaxima : 0f;
-        if (barraVida != null) barraVida.value = p;
         OnVidaCambiada?.Invoke(p);
     }
 
@@ -634,33 +586,17 @@ public class BossFinal : MonoBehaviour, IDaniable
             Renderer r = renderers[i];
             if (r == null) continue;
 
-            if (materialFlash != null)
+            // Sin material de flash
+            if (activo)
             {
-                if (activo)
-                {
-                    Material[] mats = new Material[materialesOriginales[i].Length];
-                    for (int m = 0; m < mats.Length; m++) mats[m] = materialFlash;
-                    r.sharedMaterials = mats;
-                }
-                else
-                {
-                    r.sharedMaterials = materialesOriginales[i];
-                }
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor("_BaseColor", color);
+                mpb.SetColor("_Color", color);
+                r.SetPropertyBlock(mpb);
             }
             else
             {
-                // Sin material de flash
-                if (activo)
-                {
-                    r.GetPropertyBlock(mpb);
-                    mpb.SetColor("_BaseColor", color);
-                    mpb.SetColor("_Color", color);
-                    r.SetPropertyBlock(mpb);
-                }
-                else
-                {
-                    r.SetPropertyBlock(null);
-                }
+                r.SetPropertyBlock(null);
             }
         }
     }

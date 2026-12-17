@@ -20,7 +20,6 @@ public class PantallaResultados : MonoBehaviour
 
     [Header("Aspecto")]
     public TMP_FontAsset fuente;                               
-    public Sprite imagenMedalla;                              
     public Color colorPanel = new Color(0.05f, 0.08f, 0.25f, 0.85f);
     public Color colorTitulo = new Color(1f, 0.85f, 0.2f);
 
@@ -270,22 +269,14 @@ public class PantallaResultados : MonoBehaviour
         medalla = NuevoRect("Medalla", panel, new Vector2(230f, 230f), new Vector2(320f, 20f));
         Image imgMedalla = medalla.gameObject.AddComponent<Image>();
         imgMedalla.raycastTarget = false;
-        if (imagenMedalla != null)
-        {
-            imgMedalla.sprite = imagenMedalla;
-            imgMedalla.preserveAspect = true;
-        }
-        else
-        {
-            imgMedalla.sprite = CrearCirculo(128);
-            imgMedalla.color = new Color(1f, 0.78f, 0.15f);
-            RectTransform centro = NuevoRect("Centro", medalla, new Vector2(150f, 150f), Vector2.zero);
-            Image imgCentro = centro.gameObject.AddComponent<Image>();
-            imgCentro.sprite = imgMedalla.sprite;
-            imgCentro.color = new Color(1f, 0.92f, 0.45f);
-            imgCentro.raycastTarget = false;
-            NuevoTexto("TextoMedalla", centro, "1", 110, new Color(0.75f, 0.45f, 0.05f), Vector2.zero, new Vector2(150f, 150f), true);
-        }
+        imgMedalla.sprite = CrearCirculo(128);
+        imgMedalla.color = new Color(1f, 0.78f, 0.15f);
+        RectTransform centro = NuevoRect("Centro", medalla, new Vector2(150f, 150f), Vector2.zero);
+        Image imgCentro = centro.gameObject.AddComponent<Image>();
+        imgCentro.sprite = imgMedalla.sprite;
+        imgCentro.color = new Color(1f, 0.92f, 0.45f);
+        imgCentro.raycastTarget = false;
+        NuevoTexto("TextoMedalla", centro, "1", 110, new Color(0.75f, 0.45f, 0.05f), Vector2.zero, new Vector2(150f, 150f), true);
 
         txtMedallaInfo = NuevoTexto("InfoMedalla", panel, "", 44, colorTitulo, new Vector2(0f, -200f), new Vector2(1060f, 60f), true);
         txtRecord = NuevoTexto("Record", panel, "", 38, Color.white, new Vector2(0f, -265f), new Vector2(1060f, 55f), false);

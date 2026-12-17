@@ -26,7 +26,6 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
 
     [Header("Feedback Visual, Audio y Drops")]
     public GameObject explosionPrefab;
-    public AudioClip sonidoExplosion;
     public GameObject[] itemsDrop;
     [Range(0f, 1f)] public float probabilidadDrop = 0.4f;
 
@@ -165,7 +164,7 @@ public class EnemigoTorreta : MonoBehaviour, IDaniable
         // Animación de muerte en vez de desaparecer de golpe
         AnimacionMuerteEnemigo.Iniciar(gameObject,
             porChoque ? AnimacionMuerteEnemigo.Tipo.Inmediata : AnimacionMuerteEnemigo.Tipo.Torreta,
-            explosionPrefab, sonidoExplosion);
+            explosionPrefab, null);
     }
 
     void OnTriggerEnter(Collider other)

@@ -30,8 +30,6 @@ public class ItemRecogible : MonoBehaviour
     public float distanciaDestruccion = -15f;      // Se borra si la nave lo deja atrás
 
     [Header("Feedback al recoger")]
-    public GameObject vfxRecogidaPrefab;
-    public AudioClip sonidoRecogida;
     [Range(0f, 1f)] public float volumen = 0.9f;
     public float duracionRecogida = 0.25f;
 
@@ -134,11 +132,9 @@ public class ItemRecogible : MonoBehaviour
         EfectosVisuales.Recogida(transform.position, colorItem, tipo == TipoItem.SupplyRing ? 1.4f : 1f);
         if (jugador != null) EfectosVisuales.Destello(jugador.position, colorItem, 3f, 0.15f);
 
-        if (vfxRecogidaPrefab != null)
-            Destroy(Instantiate(vfxRecogidaPrefab, transform.position, Quaternion.identity), 3f);
 
         // Sonido propio del ítem
-        GestorAudio.Sonar(sonidoRecogida, SonidoPorDefecto(), transform.position, volumen);
+        GestorAudio.Sonar(SonidoPorDefecto(), transform.position, volumen);
 
         OnItemRecogido?.Invoke(tipo);
 
@@ -154,7 +150,7 @@ public class ItemRecogible : MonoBehaviour
             case TipoItem.SupplyRing: return g.recogidaSupplyRing;
             case TipoItem.LaserUpgrade: return g.recogidaLaser;
             case TipoItem.Bomba: return g.recogidaBomba;
-            case TipoItem.AnilloOro: return g.recogidaAnilloOro != null ? g.recogidaAnilloOro : g.recogidaSupplyRing;
+            case TipoItem.AnilloOro: return g.recogidaSupplyRing;
             default: return g.recogidaVida;
         }
     }

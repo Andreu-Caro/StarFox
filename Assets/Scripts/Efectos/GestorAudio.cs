@@ -44,7 +44,6 @@ public class GestorAudio : MonoBehaviour
     public AudioClip recogidaLaser;
     public AudioClip recogidaBomba;
     public AudioClip recogidaVida;
-    public AudioClip recogidaAnilloOro;     
 
     [Header("Nivel")]
     public AudioClip checkpoint;
@@ -163,13 +162,7 @@ public class GestorAudio : MonoBehaviour
 
     private void AlActivarseBoss()
     {
-        AudioClip clip = musicaBoss;
-        if (clip == null)
-        {
-            BossFinal boss = FindFirstObjectByType<BossFinal>();
-            if (boss != null) clip = boss.musicaBoss;
-        }
-        if (clip != null) FundirA(clip);
+        if (musicaBoss != null) FundirA(musicaBoss);
         Sonar(bossAlerta);
     }
 

@@ -14,7 +14,6 @@ public class BalaEnemiga : MonoBehaviour
     public float radioImpacto = 0.6f;          
     [Tooltip("Bala ignora edificios y obstáculos")]
     public float distanciaSeguridad = 4f;
-    public GameObject efectoImpactoPrefab;     
 
     [Header("Aspecto")]
     public float pulsoEscala = 0.15f;          
@@ -145,8 +144,6 @@ public class BalaEnemiga : MonoBehaviour
         if (contraEscenario)
             EfectosVisuales.Chispas(punto, EfectosVisuales.ColorLaserEnemigo, 6, 7f, 0.2f);
 
-        if (efectoImpactoPrefab != null)
-            Destroy(Instantiate(efectoImpactoPrefab, punto, Quaternion.identity), 2f);
 
         Destroy(gameObject);
     }
